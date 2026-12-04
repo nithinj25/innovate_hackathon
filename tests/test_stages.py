@@ -142,3 +142,10 @@ def test_coverage_needs_verbatim_quotes():
     r = coverage(instruction, {"B1": "a", "B2": "b", "B3": "c"}, llm)
     assert r.covered == ["B1"] and r.missing == ["B2", "B3"]
     assert r.bad_quotes == ["B2: 'Zero is allowed'"]
+
+
+def test_solver_model_differs_from_implementer():
+    from factory.quality.solvability import SOLVER_TOOLS, check_models
+
+    assert check_models() == ""
+    assert "run_tests" not in SOLVER_TOOLS  # the solver never runs the hidden tests

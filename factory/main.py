@@ -239,6 +239,42 @@ def cmd_quality(only: list[str]) -> int:
     return int(failed)
 
 
+def cmd_solvability(only: list[str]) -> int:
+    """A different model solves each task from instruction.md alone; graded like Harbor."""
+    import json
+
+    from .knowledge.l0_map import CodeMap
+    from .llm import LLM
+    from .quality.solvability import check_models, solve
+    from .repo import base_repo
+
+    if problem := check_models():
+        print(f"solvability: {problem}")
+        return 1
+    out = ROOT / "reports" / "quality"
+    out.mkdir(parents=True, exist_ok=True)
+    llm = LLM(log_file=out / "solvability_llm.jsonl")
+    ok, how = have_credentials(llm.backend)
+    if not ok:
+        print(f"solvability needs a model: {how}")
+        return 1
+    repo = base_repo()
+    code = CodeMap(repo.path)
+    results = {}
+    for task in sorted(p for p in (ROOT / "tasks").glob("task_*") if p.is_dir()):
+        if only and task.name not in only:
+            continue
+        r = solve(task, llm, repo, code)
+        results[task.name] = vars(r)
+        print(f"{task.name}: {r.model} reward {r.reward:.2f} ({r.f2p_passed}/{r.f2p_total} feature "
+              f"tests, {len(r.p2p_failed)} regressions, {r.lines_added} lines, {r.steps} turns, "
+              f"{r.stop})", flush=True)
+        file = out / "solvability.json"
+        old = json.loads(file.read_text()) if file.exists() else {}
+        file.write_text(json.dumps({**old, **results}, indent=1))
+    return 0
+
+
 def cmd_run(mode: str, only: list[str]) -> int:
     from .graph import run
     from .llm import LLM
@@ -260,6 +296,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
     v = sub.add_parser("validate")
     v.add_argument("tasks", nargs="*", help="task names; default all")
+    sv = sub.add_parser("solvability")
+    sv.add_argument("tasks", nargs="*")
     q = sub.add_parser("quality")
     q.add_argument("tasks", nargs="*")
     m = sub.add_parser("mutate")
@@ -275,6 +313,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.cmd == "validate":
         return cmd_validate([Path(t).name for t in args.tasks])
+    if args.cmd == "solvability":
+        return cmd_solvability([Path(t).name for t in args.tasks])
     if args.cmd == "quality":
         return cmd_quality([Path(t).name for t in args.tasks])
     if args.cmd == "mutate":

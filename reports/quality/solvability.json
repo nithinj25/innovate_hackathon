@@ -1,0 +1,57 @@
+{
+ "task_05": {
+  "task": "task_05",
+  "model": "claude-haiku-5-5",
+  "reward": 1.0,
+  "f2p_passed": 34,
+  "f2p_total": 34,
+  "p2p_failed": [],
+  "lines_added": 24,
+  "steps": 22,
+  "stop": "done"
+ },
+ "task_01": {
+  "task": "task_01",
+  "model": "claude-haiku-5-5",
+  "reward": 1.0,
+  "f2p_passed": 48,
+  "f2p_total": 48,
+  "p2p_failed": [],
+  "lines_added": 40,
+  "steps": 13,
+  "stop": "done"
+ },
+ "task_02": {
+  "task": "task_02",
+  "model": "claude-haiku-5-5",
+  "reward": 1.0,
+  "f2p_passed": 31,
+  "f2p_total": 31,
+  "p2p_failed": [],
+  "lines_added": 22,
+  "steps": 23,
+  "stop": "done"
+ },
+ "task_03": {
+  "task": "task_03",
+  "model": "claude-haiku-5-5",
+  "reward": 1.0,
+  "f2p_passed": 30,
+  "f2p_total": 30,
+  "p2p_failed": [],
+  "lines_added": 65,
+  "steps": 31,
+  "stop": "done"
+ },
+ "task_04": {
+  "task": "task_04",
+  "model": "claude-haiku-5-5",
+  "reward": 1.0,
+  "f2p_passed": 33,
+  "f2p_total": 33,
+  "p2p_failed": [],
+  "lines_added": 48,
+  "steps": 37,
+  "stop": "done"
+ }
+}

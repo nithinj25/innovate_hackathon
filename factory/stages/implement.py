@@ -43,10 +43,12 @@ def clip(text: str) -> str:
 class Sandbox:
     """A task container that mirrors the working tree's src/click on demand."""
 
-    def __init__(self, container: Container, repo: Repo, test_file: Path, work: Path):
+    def __init__(self, container: Container, repo: Repo, test_file: Path | None, work: Path):
+        """Without *test_file* the hidden tests never enter the container (solvability)."""
         self.c, self.repo, self.work = container, repo, work
-        self.target = f"tests/{test_file.name}"
-        container.copy_in(test_file, f"/app/{self.target}")
+        self.target = f"tests/{test_file.name}" if test_file else ""
+        if test_file:
+            container.copy_in(test_file, f"/app/{self.target}")
 
     def sync(self) -> str:
         """Reset src in the container and apply the current patch; return an error or ''."""
@@ -65,7 +67,7 @@ class Sandbox:
         return self.c.pytest(self.target)
 
     def suite(self) -> tuple[dict[str, str], str]:
-        return self.c.pytest(f"--ignore={self.target}")
+        return self.c.pytest(*([f"--ignore={self.target}"] if self.target else []))
 
     def explain(self, tests: list[str]) -> str:
         """Short tracebacks of a few failing tests."""

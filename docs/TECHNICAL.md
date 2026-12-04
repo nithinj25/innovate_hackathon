@@ -220,6 +220,33 @@ spec and tests came from the cache of an interrupted run, so its figure is low.
   task_04 the `format_options` change); the behaviours tested are unrelated. Word overlap
   of instructions 0.20-0.29. The check reports this and exits non-zero; we did not loosen it.
 
+- **Solvability** (`make solvability`, `quality/solvability.py`): a different, smaller model
+  (Claude Haiku 5.5; the implementer is Sonnet 5.5) gets only instruction.md and the repo,
+  with tools to read, edit, probe and run click's existing tests, never the hidden tests,
+  spec or patch. Its patch is graded in a fresh container with Harbor's rule.
+
+  | task | reward | feature tests | regressions | lines | turns |
+  |---|---|---|---|---|---|
+  | task_01 | 1.00 | 48/48 | 0 | 40 | 13 |
+  | task_02 | 1.00 | 31/31 | 0 | 22 | 23 |
+  | task_03 | 1.00 | 30/30 | 0 | 65 | 31 |
+  | task_04 | 1.00 | 33/33 | 0 | 48 | 37 |
+  | task_05 | 1.00 | 34/34 | 0 | 24 | 22 |
+
+  Reading: every instruction is sufficient on its own, and the tests accept an independent
+  implementation, so they are not over-fitted to the reference patch. The same result says
+  the tasks are within reach of a small model: difficulty is at the easy end, which is the
+  main open improvement (see "Next steps").
+
+### Next steps (not done)
+
+- Patch coverage gate: F2P tests must execute every added line.
+- Surviving mutants fed back to the test writer, then re-gated.
+- Per-behaviour adversarial implementations: a version that breaks only Bn must fail Bn's
+  tests and pass the others'.
+- Difficulty calibration: rank ideas by interactions with neighbouring features; target a
+  band where a small model scores below 1.0.
+
 ### Failure cases found on the first live run, and fixes (to pipeline code, not output)
 
 1. **Spec broke a pinned existing test.** The first task_01 spec required a new
