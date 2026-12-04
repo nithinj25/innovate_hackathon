@@ -1,0 +1,113 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..be34643 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1054,6 +1054,7 @@ class PathInfoDict(ParamTypeInfoDict):
+     writable: bool
+     readable: bool
+     allow_dash: bool
++    extensions: te.NotRequired[tuple[str, ...]]
+ 
+ 
+ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+@@ -1078,6 +1079,18 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+     :param path_type: Convert the incoming path value to this type. If
+         ``None``, keep Python's default, which is ``str``. Useful to
+         convert to :class:`pathlib.Path`.
++    :param extensions: A sequence of allowed filename suffixes, each
++        starting with a dot, such as ``('.json', '.tar.gz')``. The value
++        must end with one of them, compared case-insensitively, or it is
++        rejected with an "Invalid value" error that lists the allowed
++        suffixes. This check runs before the existence and permission
++        checks and does not depend on ``exists``. It is skipped for
++        ``-`` when ``allow_dash`` is enabled. If ``None`` (the default),
++        no extension check is done. When set, ``to_info_dict()``
++        includes the allowed extensions under the ``extensions`` key.
++
++    .. versionchanged:: 8.5.1
++        Added the ``extensions`` parameter.
+ 
+     .. versionchanged:: 8.5.1
+         Reveal the actual type of the value as converted from raw input.
+@@ -1102,6 +1115,7 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+     executable: bool
+     resolve_path: bool
+     allow_dash: bool
++    extensions: tuple[str, ...] | None
+     name: str
+ 
+     def __init__(
+@@ -1115,7 +1129,21 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+         allow_dash: bool = False,
+         path_type: type[_PathT_co] | None = None,
+         executable: bool = False,
++        extensions: cabc.Sequence[str] | None = None,
+     ) -> None:
++        if extensions is not None:
++            extensions = tuple(extensions)
++
++            if not extensions:
++                raise ValueError("'extensions' must not be empty.")
++
++            for extension in extensions:
++                if not extension.startswith("."):
++                    raise ValueError(
++                        f"Extension {extension!r} must start with '.'."
++                    )
++
++        self.extensions = extensions
+         self.exists = exists
+         self.file_okay = file_okay
+         self.dir_okay = dir_okay
+@@ -1134,7 +1162,7 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+             self.name = _("path")
+ 
+     def to_info_dict(self) -> PathInfoDict:
+-        return {
++        info_dict: PathInfoDict = {
+             "exists": self.exists,
+             "file_okay": self.file_okay,
+             "dir_okay": self.dir_okay,
+@@ -1144,6 +1172,19 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+             **super().to_info_dict(),
+         }
+ 
++        if self.extensions is not None:
++            info_dict["extensions"] = self.extensions
++
++        return info_dict
++
++    def _has_allowed_extension(self, value: str | os.PathLike[str]) -> bool:
++        """Check if the value ends with one of the allowed extensions,
++        ignoring case.
++        """
++        assert self.extensions is not None
++        filename = os.fsdecode(value).lower()
++        return any(filename.endswith(ext.lower()) for ext in self.extensions)
++
+     def coerce_path_result(self, value: str | os.PathLike[str]) -> _PathT_co:
+         path_type: type[t.Any] | None = self.type
+         rv: t.Any = value
+@@ -1170,6 +1211,22 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+         is_dash = self.file_okay and self.allow_dash and rv == dash
+ 
+         if not is_dash:
++            if self.extensions is not None and not self._has_allowed_extension(
++                value
++            ):
++                self.fail(
++                    _(
++                        "{name} {filename!r} does not have an allowed"
++                        " extension: {extensions}."
++                    ).format(
++                        name=self.name.title(),
++                        filename=format_filename(value),
++                        extensions=", ".join(repr(e) for e in self.extensions),
++                    ),
++                    param,
++                    ctx,
++                )
++
+             if self.resolve_path:
+                 rv = os.path.realpath(rv)
+ 

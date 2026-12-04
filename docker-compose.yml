@@ -1,0 +1,22 @@
+# Use scripts/in_docker.sh (make docker-<target>); it sets the variables below.
+services:
+  factory:
+    build: .
+    image: task-factory:local
+    labels:
+      - task-factory=1
+    # Same absolute path inside and out: Harbor bind-mounts trial directories by
+    # path, and those paths are resolved by the host Docker daemon.
+    working_dir: ${PROJECT_DIR:?run through scripts/in_docker.sh}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${PROJECT_DIR}:${PROJECT_DIR}
+    # Host user, so files the factory writes stay the user's.
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    group_add:
+      - "${DOCKER_GID:-0}"
+    environment:
+      - ANTHROPIC_API_KEY
+      - ANTHROPIC_AUTH_TOKEN
+      - COLUMNS=120
+    init: true

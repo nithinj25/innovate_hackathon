@@ -1,0 +1,27 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "task-factory/task-03-command-aliases"
+version = "1.0.0"
+description = "Command aliases registered by Group"
+authors = []
+keywords = ["python", "click", "feature"]
+
+[metadata]
+repo = "https://github.com/pallets/click"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+license = "BSD-3-Clause"
+category = "commands_context"
+
+[verifier]
+timeout_sec = 600.0
+environment_mode = "shared"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"

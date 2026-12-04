@@ -1,0 +1,18 @@
+{
+ "task_id": "task_01",
+ "category": "parameter_types",
+ "title": "Allowed file extensions on Path",
+ "status": "accepted",
+ "reason": "",
+ "files": [
+  "src/click/types.py"
+ ],
+ "lines_added": 50,
+ "attempts": 1,
+ "retries": 0,
+ "nop": 0.0,
+ "oracle": 1.0,
+ "tokens": 70215,
+ "cost": 0.4617,
+ "seconds": 322.1
+}

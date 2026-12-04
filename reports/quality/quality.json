@@ -1,0 +1,119 @@
+{
+ "coverage": {
+  "task_01": {
+   "rate": 1.0,
+   "missing": [],
+   "bad_quotes": []
+  },
+  "task_02": {
+   "rate": 1.0,
+   "missing": [],
+   "bad_quotes": []
+  },
+  "task_03": {
+   "rate": 1.0,
+   "missing": [],
+   "bad_quotes": []
+  },
+  "task_04": {
+   "rate": 1.0,
+   "missing": [],
+   "bad_quotes": []
+  },
+  "task_05": {
+   "rate": 1.0,
+   "missing": [],
+   "bad_quotes": []
+  }
+ },
+ "diversity": [
+  {
+   "a": "task_01",
+   "b": "task_02",
+   "same_category": false,
+   "shared_files": [],
+   "shared_symbols": [],
+   "text_similarity": 0.29
+  },
+  {
+   "a": "task_01",
+   "b": "task_03",
+   "same_category": false,
+   "shared_files": [],
+   "shared_symbols": [],
+   "text_similarity": 0.27
+  },
+  {
+   "a": "task_01",
+   "b": "task_04",
+   "same_category": false,
+   "shared_files": [],
+   "shared_symbols": [],
+   "text_similarity": 0.21
+  },
+  {
+   "a": "task_01",
+   "b": "task_05",
+   "same_category": false,
+   "shared_files": [],
+   "shared_symbols": [],
+   "text_similarity": 0.23
+  },
+  {
+   "a": "task_02",
+   "b": "task_03",
+   "same_category": false,
+   "shared_files": [
+    "src/click/core.py"
+   ],
+   "shared_symbols": [],
+   "text_similarity": 0.26
+  },
+  {
+   "a": "task_02",
+   "b": "task_04",
+   "same_category": false,
+   "shared_files": [
+    "src/click/core.py"
+   ],
+   "shared_symbols": [],
+   "text_similarity": 0.27
+  },
+  {
+   "a": "task_02",
+   "b": "task_05",
+   "same_category": false,
+   "shared_files": [],
+   "shared_symbols": [],
+   "text_similarity": 0.2
+  },
+  {
+   "a": "task_03",
+   "b": "task_04",
+   "same_category": false,
+   "shared_files": [
+    "src/click/core.py"
+   ],
+   "shared_symbols": [
+    "click.core.Command"
+   ],
+   "text_similarity": 0.27
+  },
+  {
+   "a": "task_03",
+   "b": "task_05",
+   "same_category": false,
+   "shared_files": [],
+   "shared_symbols": [],
+   "text_similarity": 0.22
+  },
+  {
+   "a": "task_04",
+   "b": "task_05",
+   "same_category": false,
+   "shared_files": [],
+   "shared_symbols": [],
+   "text_similarity": 0.21
+  }
+ ]
+}

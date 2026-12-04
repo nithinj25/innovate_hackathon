@@ -1,0 +1,127 @@
+id: task_02
+slug: unique_multiple_values
+title: Deduplicated values for multiple options and variadic arguments
+category: options_arguments
+summary: Adds a new `unique` keyword (default False) to `click.Parameter`. It is allowed only on parameters
+  with `multiple=True` or `nargs=-1`. When it is True, `Parameter.process_value` removes repeated values
+  right after `type_cast_value` and before the required check and the callback. Values are compared with
+  `==`, so unhashable values also work. The first occurrence of each value is kept in its original order,
+  and the result is always a tuple. Values from the command line, `default` and `envvar` all go through
+  this step.
+motivation: Today `--tag a --tag b --tag a` gives `('a', 'b', 'a')`, so every command that treats repeated
+  values as a set needs a callback to remove duplicates. A declared keyword does this in one place. Because
+  it runs after type conversion, values that convert to the same thing (for example `1` and `01` with
+  `type=int`) also count as duplicates. It covers values from defaults and environment variables too.
+public_api:
+- click.Option(['--tag'], multiple=True, unique=True)
+- click.Argument(['files'], nargs=-1, unique=True)
+- click.option('--tag', multiple=True, unique=True)
+- click.argument('files', nargs=-1, unique=True)
+- click.core.Parameter.unique  (bool attribute, False by default)
+- Parameter.to_info_dict()['unique']  (present, with value True, only when unique=True)
+behaviours:
+  B1: With `@click.option('--tag', multiple=True, unique=True)`, invoking with ['--tag', 'a', '--tag',
+    'b', '--tag', 'a'] passes the tuple ('a', 'b') to the command. Echoing repr(tag) prints "('a', 'b')"
+    and the exit code is 0.
+  B2: With `@click.argument('files', nargs=-1, unique=True)`, invoking with ['x', 'y', 'x', 'z', 'y']
+    passes ('x', 'y', 'z') to the command. The first occurrence of each value is kept, in its original
+    order.
+  B3: 'When `unique` is not given, `Parameter.unique` is False and nothing changes: `@click.option(''--tag'',
+    multiple=True)` invoked with [''--tag'', ''a'', ''--tag'', ''b'', ''--tag'', ''a''] still passes (''a'',
+    ''b'', ''a''). `click.Option([''--tag''], multiple=True, unique=True).unique` is True.'
+  B4: Duplicates are removed after type conversion. With `@click.option('--n', type=int, multiple=True,
+    unique=True)`, invoking with ['--n', '1', '--n', '01', '--n', '2'] passes (1, 2).
+  B5: With `multiple=True` and `nargs=2`, each converted tuple is compared as a whole. `@click.option('--pt',
+    type=int, nargs=2, multiple=True, unique=True)` invoked with ['--pt', '1', '2', '--pt', '1', '2',
+    '--pt', '2', '1'] passes ((1, 2), (2, 1)).
+  B6: Duplicates in the default are removed. `@click.option('--tag', multiple=True, unique=True, default=('a',
+    'b', 'a'))` invoked with no arguments passes ('a', 'b').
+  B7: 'Duplicates in an environment variable are removed. `@click.option(''--tag'', multiple=True, unique=True,
+    envvar=''TAGS'')` invoked with no arguments and env={''TAGS'': ''a b a''} passes (''a'', ''b'').'
+  B8: 'The callback receives the deduplicated tuple. With `callback=lambda ctx, param, value: value +
+    (''end'',)` on `@click.option(''--tag'', multiple=True, unique=True)`, invoking with [''--tag'', ''a'',
+    ''--tag'', ''a''] passes (''a'', ''end'').'
+  B9: If no values are given, the result is the empty tuple (). `@click.argument('files', nargs=-1, unique=True)`
+    invoked with [] passes (). With `required=True` added, invoking with [] exits with code 2 and the
+    output contains "Missing argument". Invoking with ['x', 'x'] passes ('x',).
+  B10: 'Values are compared with `==`, not by hash, so unhashable values are supported. `@click.option(''--x'',
+    type=lambda s: s.split('',''), multiple=True, unique=True)` invoked with [''--x'', ''a,b'', ''--x'',
+    ''a,b'', ''--x'', ''c''] passes ([''a'', ''b''], [''c'']) and does not raise.'
+  B11: Conversion errors are reported as they are today. `@click.option('--n', type=int, multiple=True,
+    unique=True)` invoked with ['--n', '1', '--n', 'x'] exits with code 2 and the output contains "Invalid
+    value for".
+  B12: '`unique=True` on a parameter that has neither `multiple=True` nor `nargs=-1` raises TypeError
+    with the message "''unique'' is only valid with ''multiple'' or nargs=-1." at construction time. This
+    applies to `click.Option([''--name''], unique=True)`, `click.Option([''--p''], nargs=2, unique=True)`
+    and `click.Argument([''name''], unique=True)`.'
+  B13: '`unique=False` given explicitly is always accepted. `click.Option([''--name''], unique=False)`
+    and `click.Argument([''name''], unique=False)` construct without error and behave as they do today.'
+  B14: '`to_info_dict()` of a parameter created with `unique=True` contains the key ''unique'' with the
+    value True. When unique is False, the key ''unique'' is absent, so the dict is identical to today''s
+    output.'
+  B15: '`unique` does not change help output. The `--help` output of a command with `@click.option(''--tag'',
+    multiple=True, unique=True, help=''Tags.'')` is character for character the same as with `@click.option(''--tag'',
+    multiple=True, help=''Tags.'')`, including when `show_default=True` and `default=(''a'', ''a'')` are
+    set on both.'
+defaults:
+- 'unique: False. Repeated values are kept exactly as today. When True, repeated values (compared with
+  ==) are removed after type conversion, and the first occurrence of each is kept in its original order.'
+exact_messages:
+- '''unique'' is only valid with ''multiple'' or nargs=-1.'
+existing_messages:
+- Missing argument
+- Invalid value for
+- nargs=-1 is not supported for options.
+- '''count'' is not valid with ''multiple''.'
+in_scope:
+- Options with multiple=True, including multiple=True combined with nargs > 1 (compared per tuple)
+- Arguments with nargs=-1
+- Deduplicating values that come from the command line, from default, and from envvar, because all of
+  them pass through Parameter.process_value
+- Callback receives the deduplicated tuple
+- 'Interaction with required: the required check runs on the deduplicated value'
+- TypeError at construction when unique=True is used without multiple or nargs=-1
+- Parameter.unique attribute
+- 'to_info_dict includes ''unique'': True only when unique=True'
+out_of_scope:
+- 'Prompting: no behaviour depends on prompt combined with unique'
+- 'show_default rendering: help text and the displayed default are unchanged and are not deduplicated'
+- 'Shell completion: completion does not filter out values already given'
+- 'Boolean or flag options with multiple=True: no behaviour depends on them'
+- Raising an error or warning when duplicates are found (duplicates are dropped silently)
+- Custom key functions or case-insensitive comparison beyond what type conversion already does
+- Changing type_cast_value or the value_is_missing semantics
+observed_facts:
+- Invoking `@click.option('--tag', multiple=True)` with ['--tag','a','--tag','b','--tag','a'] prints ('a',
+  'b', 'a')
+- 'click.Option([''--tag''], multiple=True, unique=True) raises TypeError: Parameter.__init__() got an
+  unexpected keyword argument ''unique'''
+- Parameter.type_cast_value returns tuple(convert(x) for x in check_iter(value)) when self.multiple is
+  set, and a tuple of converted items when nargs == -1
+- Parameter.process_value calls type_cast_value, then checks required via value_is_missing, then calls
+  the callback
+- Option._validate raises TypeError for bad keyword combinations, for example "'count' is not valid with
+  'multiple'."
+- Parameter.to_info_dict returns name, param_type_name, opts, secondary_opts, type, required, nargs, multiple,
+  default, envvar, help
+- Probe of the new API at the base commit ends with TypeError.
+grounding_symbols:
+- click.core.Parameter.__init__
+- click.core.Parameter.type_cast_value
+- click.core.Parameter.process_value
+- click.core.Parameter.to_info_dict
+- click.core.Option._validate
+- click.core.Option.process_value
+docs_change: "Multiple options and variadic arguments can drop repeated values by passing `unique=True`.\
+  \ Values are compared with `==` after type conversion, so `--n 1 --n 01` with `type=int` gives `(1,)`.\
+  \ The first occurrence of each value is kept in its original order, and the result is always a tuple.\
+  \ This also applies to values from `default` and from an environment variable. The parameter callback\
+  \ receives the deduplicated tuple. `unique` is only valid together with `multiple=True` or `nargs=-1`;\
+  \ any other use raises a :exc:`TypeError` when the parameter is created. Help output is not changed.\
+  \ Example: ``@click.option(\"--tag\", multiple=True, unique=True)`` turns ``--tag a --tag b --tag a``\
+  \ into ``(\"a\", \"b\")``.\n\n.. versionadded:: 8.5.1\n    The ``unique`` parameter."
+existing_names:
+- Argument
+- Option
+- argument
+- option

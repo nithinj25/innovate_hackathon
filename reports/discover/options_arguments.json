@@ -1,0 +1,158 @@
+{
+ "run": {
+  "steps": 18,
+  "stop": "done",
+  "repaired": false
+ },
+ "verdicts": [
+  {
+   "idea": {
+    "title": "Deduplicated values for multiple options and variadic arguments",
+    "category": "options_arguments",
+    "summary": "A new `unique=True` setting on options with `multiple=True` and on arguments with `nargs=-1` removes repeated values after type conversion. The first occurrence of each value is kept, in its original order.",
+    "motivation": "Today `--tag a --tag b --tag a` gives `('a', 'b', 'a')`, so every command that treats repeated values as a set has to write a callback to remove duplicates. A declared flag makes this one keyword and also covers values that come from defaults and environment variables.",
+    "public_api": [
+     "click.Option(param_decls, multiple=True, unique=True)",
+     "click.Argument(param_decls, nargs=-1, unique=True)",
+     "click.option('--tag', multiple=True, unique=True)",
+     "click.core.Parameter.unique",
+     "Parameter.to_info_dict()['unique']"
+    ],
+    "primary_symbol": "click.core.Parameter.process_value",
+    "grounding_symbols": [
+     "click.core.Parameter.__init__",
+     "click.core.Parameter.type_cast_value",
+     "click.core.Parameter.process_value",
+     "click.core.Parameter.to_info_dict",
+     "click.core.Option._validate",
+     "click.core.Option.process_value"
+    ],
+    "observed_facts": [
+     "Invoking `@click.option('--tag', multiple=True)` with ['--tag','a','--tag','b','--tag','a'] prints ('a', 'b', 'a')",
+     "click.Option(['--tag'], multiple=True, unique=True) raises TypeError: Parameter.__init__() got an unexpected keyword argument 'unique'",
+     "Parameter.type_cast_value returns tuple(convert(x) for x in check_iter(value)) when self.multiple is set, and a tuple of converted items when nargs == -1",
+     "Parameter.process_value calls type_cast_value, then checks required via value_is_missing, then calls the callback",
+     "Option._validate raises TypeError for bad keyword combinations, for example \"'count' is not valid with 'multiple'.\"",
+     "Parameter.to_info_dict returns name, param_type_name, opts, secondary_opts, type, required, nargs, multiple, default, envvar, help"
+    ],
+    "search_terms": [
+     "unique=True",
+     "self\\.unique",
+     "'unique' requires",
+     "\"unique\":"
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n@click.command()\n@click.option('--tag', multiple=True, unique=True)\n@click.argument('files', nargs=-1, unique=True)\ndef c(tag, files):\n    click.echo(repr(tag)); click.echo(repr(files))\nr = CliRunner().invoke(c, ['--tag', 'a', '--tag', 'b', '--tag', 'a', 'x', 'y', 'x'])\nassert r.output == \"('a', 'b')\\n('x', 'y')\\n\", r.output\ntry:\n    click.Option(['--name'], unique=True)\n    raise AssertionError('expected TypeError')\nexcept TypeError as e:\n    assert 'unique' in str(e)\nprint('ok')",
+    "estimated_lines": 45
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": ""
+   }
+  },
+  {
+   "idea": {
+    "title": "Per-parameter environment variable list separator",
+    "category": "options_arguments",
+    "summary": "Options and arguments that take several values accept `envvar_separator=','`. Their environment variable value is then split on that string instead of the type's built-in splitter, with whitespace stripped from each item and empty items dropped.",
+    "motivation": "Today a multiple string option reading `TAGS='a,b c'` gets `('a,b', 'c')`, because only the ParamType's class-level `envvar_list_splitter` decides how to split, and changing that requires subclassing the type. Comma-separated environment variables are common in container and CI setups, so users want to choose the separator per parameter.",
+    "public_api": [
+     "click.Option(param_decls, multiple=True, envvar='TAGS', envvar_separator=',')",
+     "click.Argument(param_decls, nargs=-1, envvar='FILES', envvar_separator=',')",
+     "click.core.Parameter.envvar_separator",
+     "Parameter.to_info_dict()['envvar_separator']"
+    ],
+    "primary_symbol": "click.core.Parameter.value_from_envvar",
+    "grounding_symbols": [
+     "click.core.Parameter.value_from_envvar",
+     "click.core.Option.value_from_envvar",
+     "click.core.Parameter.resolve_envvar_value",
+     "click.core.Option.resolve_envvar_value",
+     "click.types.ParamType.split_envvar_value",
+     "click.core.Parameter.__init__"
+    ],
+    "observed_facts": [
+     "With `@click.option('--tag', multiple=True, envvar='TAGS')` and TAGS='a,b c', the command receives ('a,b', 'c')",
+     "With `@click.argument('files', nargs=-1, envvar='FILES')` and FILES='a:b c', the command receives ('a:b', 'c')",
+     "ParamType.split_envvar_value returns (rv or '').split(self.envvar_list_splitter)",
+     "click.Path.envvar_list_splitter is ':' (os.pathsep) and click.STRING.envvar_list_splitter is None",
+     "Option.value_from_envvar calls self.type.split_envvar_value(rv) when (nargs != 1) + bool(multiple) > 0, then batches by nargs when multiple and nargs != 1",
+     "Parameter.value_from_envvar splits only when self.nargs != 1",
+     "click.Option(['--tag'], multiple=True, envvar_separator=',') raises TypeError: unexpected keyword argument 'envvar_separator'"
+    ],
+    "search_terms": [
+     "envvar_separator",
+     "'envvar_separator' must",
+     "'envvar_separator' requires"
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n@click.command()\n@click.option('--tag', multiple=True, envvar='TAGS', envvar_separator=',')\ndef c(tag):\n    click.echo(repr(tag))\nr = CliRunner().invoke(c, [], env={'TAGS': 'a, b c,,d'})\nassert r.output == \"('a', 'b c', 'd')\\n\", r.output\ntry:\n    click.Option(['--name'], envvar_separator=',')\n    raise AssertionError('expected TypeError')\nexcept TypeError as e:\n    assert 'envvar_separator' in str(e)\nprint('ok')",
+    "estimated_lines": 50
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": ""
+   }
+  },
+  {
+   "idea": {
+    "title": "Deprecated aliases for option names",
+    "category": "options_arguments",
+    "summary": "`Option(['--output', '--out'], deprecated_aliases=['--out'])` keeps `--out` working but hides it from help. When `--out` is used, it prints `DeprecationWarning: The option '--out' is deprecated. Use '--output' instead.` to stderr once per invocation.",
+    "motivation": "Renaming a flag in a CLI currently means either breaking users or keeping the old spelling silently. The existing `deprecated=` setting deprecates the whole option, not just one of its names. Users want to move people to a new name gradually, warning only when the old spelling is typed.",
+    "public_api": [
+     "click.Option(['--output', '--out'], deprecated_aliases=['--out'])",
+     "click.option('--output', '--out', deprecated_aliases=['--out'])",
+     "click.core.Option.deprecated_aliases"
+    ],
+    "primary_symbol": "click.core.Option.add_to_parser",
+    "grounding_symbols": [
+     "click.core.Option.add_to_parser",
+     "click.core.Option.__init__",
+     "click.core.Option._validate",
+     "click.core.Option.get_help_record",
+     "click.core.Parameter.handle_parse_result",
+     "click.parser._Option.process",
+     "click.parser._OptionParser._match_long_opt",
+     "click.parser._OptionParser._match_short_opt",
+     "click.core._format_deprecated_suffix"
+    ],
+    "observed_facts": [
+     "`@click.option('--output', '--out')` invoked with ['--out', 'x'] prints 'x' and writes nothing to stderr",
+     "`@click.option('--out', deprecated='Use --output.')` writes \"DeprecationWarning: The option 'out' is deprecated. Use --output.\" to stderr, giving the parameter name rather than the typed flag",
+     "click.Option(['--tag', '--old'], deprecated_aliases=['--old']) raises TypeError: unexpected keyword argument 'deprecated_aliases'",
+     "parser._Option.process(value, state) receives no information about which opt string matched; _match_long_opt and _match_short_opt call option.process(value, state)",
+     "Option.add_to_parser registers self.opts and self.secondary_opts through parser.add_option(obj=self, opts=..., dest=self.name, action=...)",
+     "Option._validate raises TypeError or ValueError for bad keyword combinations"
+    ],
+    "search_terms": [
+     "deprecated_aliases",
+     "deprecated_alias",
+     "Use '\\{replacement\\}' instead"
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n@click.command()\n@click.option('--output', '--out', deprecated_aliases=['--out'], help='Target.')\ndef c(output):\n    click.echo(output)\nr = CliRunner().invoke(c, ['--out', 'x', '--out', 'y'])\nassert r.stdout == 'y\\n', r.stdout\nassert r.stderr == \"DeprecationWarning: The option '--out' is deprecated. Use '--output' instead.\\n\", r.stderr\nr2 = CliRunner().invoke(c, ['--output', 'z'])\nassert r2.stderr == '', r2.stderr\nh = CliRunner().invoke(c, ['--help']).output\nassert '--out ' not in h and '--out,' not in h and '--output' in h, h\nprint('ok')",
+    "estimated_lines": 85
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": ""
+   }
+  }
+ ]
+}

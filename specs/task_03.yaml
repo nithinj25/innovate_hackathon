@@ -1,0 +1,144 @@
+id: task_03
+slug: command_aliases
+title: Command aliases registered by Group
+category: commands_context
+summary: 'Command (and therefore Group) accepts an `aliases` sequence stored as a tuple on `Command.aliases`.
+  When a Group registers the command with `add_command` (directly or through `@group.command` / `@group.group`),
+  each alias also resolves to that command. Invoking through an alias behaves as if the canonical registered
+  name was typed: `ctx.info_name` and `ctx.parent.invoked_subcommand` are the canonical name. Group help
+  lists the command once as `remove (rm, del)`. `list_commands` and `group.commands` still contain only
+  canonical names. If an alias clashes with an existing command name or with another command''s alias,
+  registration raises ValueError.'
+motivation: Many CLIs offer short alternate names, like git's `ci` or `co`, and click users often ask
+  for this. Today they have to subclass Group, as the docs and click-contrib/click-aliases show. With
+  built-in aliases that boilerplate goes away, and help output and "did you mean" suggestions treat aliases
+  the same way everywhere.
+public_api:
+- click.Command('remove', aliases=['rm', 'del'])
+- '@click.command(aliases=[''rm''])'
+- '@group.command(aliases=[''rm''])'
+- '@group.group(aliases=[''r''])'
+- click.Command.aliases -> tuple[str, ...]  (empty tuple by default)
+- click.Group.add_command(cmd, name=None) registers cmd.aliases for the registered name and raises ValueError
+  on a clash
+- click.Group.get_command(ctx, 'rm') -> the command registered with alias 'rm'
+behaviours:
+  B1: '`click.Command(''remove'', aliases=[''rm'', ''del'']).aliases == (''rm'', ''del'')` (a tuple, in
+    the given order). `click.Command(''remove'').aliases == ()` and `click.Command(''remove'', aliases=[]).aliases
+    == ()`. `@click.command(aliases=[''rm''])` and `click.Group(''g'', aliases=[''x''])` also set `.aliases`
+    (to `(''rm'',)` and `(''x'',)`).'
+  B2: After `@cli.command(aliases=['rm', 'del'])` registers a command `remove` on group `cli`, `cli.get_command(ctx,
+    'rm') is cli.get_command(ctx, 'remove')` and the same holds for 'del'. `cli.list_commands(ctx) ==
+    ['remove']`, and neither 'rm' nor 'del' is a key of `cli.commands`.
+  B3: '`CliRunner().invoke(cli, [''rm'', ''--force'', ''a.txt''])` runs the `remove` callback with the
+    parsed option and argument values and exits with code 0. Inside the callback `ctx.info_name == ''remove''`
+    and `ctx.parent.invoked_subcommand == ''remove''`. The probe prints `ctx.info_name + '' '' + ctx.parent.invoked_subcommand`
+    and outputs exactly ''remove remove\n''.'
+  B4: '`CliRunner().invoke(cli, [''rm'', ''--help''])` exits with code 0 and its output contains ''Usage:
+    cli remove [OPTIONS]''. The alias never appears in the usage line, because the command path is built
+    from the canonical name.'
+  B5: In `cli --help`, under the 'Commands' section, the aliased command takes exactly one row. That row
+    starts with 'remove (rm, del)', with the aliases in the order given and separated by ', ', and the
+    command's short help appears on the same line. No row exists whose first column is just 'rm' or 'del'.
+  B6: A command without aliases is listed in group help by its bare name, with no parentheses. For a group
+    where no registered command has aliases, the `--help` output is byte-for-byte identical to what click
+    produces without this feature.
+  B7: 'A command with `hidden=True` and `aliases=[''rm'']` has no row in group help: neither ''remove''
+    nor ''rm'' appears in the Commands section. It is still invokable through `cli rm`, which exits with
+    code 0.'
+  B8: Registering a command whose alias equals the name of a command already in the group raises ValueError
+    with the message "Alias 'rm' of command 'remove' conflicts with an existing command or alias." (for
+    alias 'rm', registered name 'remove'). Registering a command whose alias equals an alias already registered
+    in the group for a different command name raises the same ValueError. For example, adding 'delete'
+    with aliases=['rm'] after 'remove' with aliases=['rm'] gives "Alias 'rm' of command 'delete' conflicts
+    with an existing command or alias."
+  B9: 'When add_command raises the alias-conflict ValueError, the group is left unchanged: the rejected
+    command''s name is not a key of `group.commands`, and none of its aliases resolve via `get_command`
+    (unless they already resolved to another command before the call).'
+  B10: Calling `group.add_command(cmd)` a second time with the same command and the same name does not
+    raise. Afterwards the aliases still resolve to that command.
+  B11: '`group.add_command(cmd, name=''delete'')` for a command with `name=''remove''` and `aliases=[''rm'']`
+    registers the aliases for the registered name. `cli rm` then runs it with `ctx.info_name == ''delete''`,
+    group help shows ''delete (rm)'', and a clash message names the registered name, as in "Alias ''rm''
+    of command ''delete'' conflicts with an existing command or alias."'
+  B12: Aliases belong to each group separately. The same command object, with aliases=['rm'], can be added
+    to two different groups, and `rm` invokes it through either group. Invoking a Command directly, outside
+    any group, ignores `aliases`. A nested Group given aliases=['r'] and registered with `@cli.group(aliases=['r'])`
+    is invoked by `cli r sub`, and the nested group's `ctx.info_name` is its canonical name.
+  B13: Lookup checks real command names before aliases. If a command literally named 'rm' is later added
+    to a group where 'rm' is already an alias of 'remove', no error is raised, and `get_command(ctx, 'rm')`
+    returns the command named 'rm'.
+  B14: 'Aliases go through `token_normalize_func`. With `context_settings={''token_normalize_func'': str.lower}`
+    on the group, `cli RM` runs `remove` with exit code 0 and `ctx.info_name == ''remove''`.'
+  B15: Unknown command names are also matched against aliases for suggestions. `CliRunner().invoke(cli,
+    ['rmm'])` exits with code 2 and its output contains "No such command 'rmm'." and 'rm'. With `standalone_mode=False`,
+    `result.exception` is a `click.exceptions.NoSuchCommand` and 'rm' is in its `possibilities`. In a
+    group with `chain=True`, `cli rm ls`, where 'rm' is an alias of 'remove' and 'ls' is an alias of 'list',
+    invokes both commands in order, and their `ctx.info_name` values are 'remove' and 'list'.
+defaults:
+- 'aliases: None, meaning the command has no aliases; Command.aliases is then the empty tuple () and lookup,
+  help output and add_command behave exactly as before'
+exact_messages:
+- Alias {alias!r} of command {name!r} conflicts with an existing command or alias.
+existing_messages:
+- No such command
+- 'Usage:'
+- Commands
+- Command has no name.
+in_scope:
+- New `aliases` keyword on Command.__init__ (inherited by Group through **kwargs) and on the command/group
+  decorators, which pass it through attrs
+- Alias registration and clash detection in Group.add_command, keyed by the registered name (the `name`
+  argument or cmd.name)
+- Alias resolution in Group.get_command, with real command names taking precedence
+- Group.resolve_command returning the canonical registered name when an alias is used, so info_name, invoked_subcommand
+  and the usage line show the canonical name (including chain mode)
+- Alias resolution after token_normalize_func
+- Group.format_commands showing 'name (alias1, alias2)' in one row, hidden commands still skipped
+- Aliases included in the possibilities passed to NoSuchCommand
+out_of_scope:
+- 'to_info_dict: Command.to_info_dict and Group.to_info_dict output are unchanged; aliases are not added
+  to any info dict'
+- 'Shell completion: subcommand completion still offers only the names from list_commands; aliases are
+  not offered as completions'
+- Aliases of commands passed through the Group(commands=...) constructor argument; only add_command (and
+  the decorators that call it) registers aliases
+- CommandCollection-specific alias handling
+- Validation of alias values (type checks, empty strings, an alias equal to the command's own name, duplicates
+  within one aliases list)
+- Raising an error when a later command's name equals an existing alias
+- Removing or unregistering aliases
+- 'Parameter-level features (envvar, default, prompt, multiple, nargs, show_default): they do not apply
+  to command aliases and are unchanged'
+observed_facts:
+- Group.add_command does `name = name or cmd.name` then `self.commands[name] = cmd` and has no alias handling
+- Group.get_command returns `self.commands.get(cmd_name)`
+- Group.resolve_command returns `cmd_name if cmd else None, cmd, args[1:]`, so the token typed by the
+  user becomes the sub-context's info_name
+- 'click.Command(''x'', aliases=[''y'']) raises TypeError: Command.__init__() got an unexpected keyword
+  argument ''aliases'''
+- Group.format_commands builds rows of (subcommand, cmd.get_short_help_str(limit)) for every name from
+  list_commands, skipping hidden commands
+- Probe of the new API at the base commit ends with TypeError.
+grounding_symbols:
+- click.core.Group.add_command
+- click.core.Group.get_command
+- click.core.Group.resolve_command
+- click.core.Group.format_commands
+- click.core.Command.__init__
+- click.exceptions.NoSuchCommand
+docs_change: 'Commands can have alternate names. Pass ``aliases`` when you create the command, for example
+  ``@cli.command(aliases=["rm", "del"])``, and the group that registers it will also run it when the user
+  types ``cli rm`` or ``cli del``. Invoking a command through an alias works exactly like using its full
+  name. :attr:`Context.info_name`, :attr:`Context.invoked_subcommand` and the usage line all show the
+  canonical name. The group''s help page lists the command once, as ``remove (rm, del)``, and :meth:`Group.list_commands`
+  still returns only canonical names. Aliases are registered by :meth:`Group.add_command`. If an alias
+  matches a command name or another command''s alias in the same group, it raises :exc:`ValueError`. Commands
+  that are not given aliases behave exactly as before.
+
+
+  .. versionadded:: 8.5.1'
+existing_names:
+- Command
+- Group
+- command

@@ -1,0 +1,19 @@
+{
+ "task_id": "task_05",
+ "category": "terminal_testing",
+ "title": "Terminal hyperlinks in click.style",
+ "status": "accepted",
+ "reason": "",
+ "files": [
+  "src/click/_compat.py",
+  "src/click/termui.py"
+ ],
+ "lines_added": 35,
+ "attempts": 2,
+ "retries": 0,
+ "nop": 0.0,
+ "oracle": 1.0,
+ "tokens": 69225,
+ "cost": 0.4149,
+ "seconds": 300.4
+}

@@ -1,0 +1,507 @@
+[
+ {
+  "version": "8.5.1",
+  "text": "Add `Option.get_help_spec`, which returns the option's left help column even when the option is hidden. `Option.get_help_record` still returns `None` for hidden options, so help screens are unchanged.",
+  "category": "help_errors"
+ },
+ {
+  "version": "8.5.1",
+  "text": "`Parameter` accepts a new `help` argument and `Option` and `Argument` inherits it. `Parameter.to_info_dict` now reports `help` for every kind of parameter.",
+  "category": "options_arguments"
+ },
+ {
+  "version": "8.5.0",
+  "text": "Add built-in shell completion support for PowerShell (Windows PowerShell 5.1+ and pwsh 7+) alongside the existing `bash`, `zsh`, and `fish` completers. Use `_FOO_BAR_COMPLETE=powershell_source foo-bar` to generate the completion script.",
+  "category": null
+ },
+ {
+  "version": "8.5.0",
+  "text": "`Argument` accepts a `help` parameter, and help output includes a `Positional arguments` section when argument help is available.",
+  "category": "options_arguments"
+ },
+ {
+  "version": "8.5.0",
+  "text": "Add `custom_version_option`, a `--version` option whose output is produced by a callback, covering cases `version_option` intentionally does not. The feature set of `version_option` is now frozen.",
+  "category": "options_arguments"
+ },
+ {
+  "version": "8.5.0",
+  "text": "The automatic help option stores its value under the reserved name `_click_default_help` instead of `help`, so a parameter named `help` no longer breaks parsing. The new name is visible in `Command.to_info_dict` output. Parameters that overwrite each other's value trigger a warning: an argument sharing its name with another parameter, or any parameter claiming the reserved name. Options may still share a name to compete for the same value (feature switches).",
+  "category": "options_arguments"
+ },
+ {
+  "version": "8.4.0",
+  "text": "Add `NoSuchCommand` exception with suggestions for misspelled commands.",
+  "category": "help_errors"
+ },
+ {
+  "version": "8.4.0",
+  "text": "Add `click.get_pager_file` for file-like access to an output pager.",
+  "category": null
+ },
+ {
+  "version": "8.4.0",
+  "text": "Add `capture` parameter to `CliRunner` with two modes: `sys` (default) and `fd`. `fd` redirects file descriptors `1` and `2` via `os.dup2` so output that bypasses `sys.stdout` (stale stream references, C extensions, subprocesses, `faulthandler`) is captured with proper isolation.",
+  "category": "terminal_testing"
+ },
+ {
+  "version": "8.3.3",
+  "text": "Add optional randomized parallel test execution using `pytest-randomly` and `pytest-xdist` to detect test pollution and race conditions.",
+  "category": null
+ },
+ {
+  "version": "8.3.3",
+  "text": "Add contributor documentation for running stress tests, randomized parallel tests, and Flask smoke tests.",
+  "category": null
+ },
+ {
+  "version": "8.3.2",
+  "text": "Add comprehensive tests for `CliRunner` stream lifecycle, covering logging interaction, multi-threaded safety, and sequential invocation isolation. Add high-iteration stress tests behind a `stress` marker with a dedicated CI job.",
+  "category": null
+ },
+ {
+  "version": "8.3.0",
+  "text": "Allow `default` to be set on `Argument` for `nargs = -1`.",
+  "category": "options_arguments"
+ },
+ {
+  "version": "8.2.0",
+  "text": "Add `get_help_extra` method on `Option` to fetch the generated extra items used in `get_help_record` to render help text.",
+  "category": "help_errors"
+ },
+ {
+  "version": "8.2.0",
+  "text": "Keep stdout and stderr streams independent in `CliRunner`. Always collect stderr output and never raise an exception. Add a new output stream to simulate what the user sees in its terminal. Removes the `mix_stderr` parameter in `CliRunner`.",
+  "category": "terminal_testing"
+ },
+ {
+  "version": "8.2.0",
+  "text": "Add `ProgressBar(hidden: bool)` to allow hiding the progressbar.",
+  "category": null
+ },
+ {
+  "version": "8.2.0",
+  "text": "Add `Choice.get_invalid_choice_message` method for customizing the invalid choice message.",
+  "category": "parameter_types"
+ },
+ {
+  "version": "8.2.0",
+  "text": "Add a `catch_exceptions` parameter to `CliRunner`. If `catch_exceptions` is not passed to `CliRunner.invoke`, the value from `CliRunner` is used.",
+  "category": "terminal_testing"
+ },
+ {
+  "version": "8.1.0",
+  "text": "Allow empty str input for `prompt()` when `confirmation_prompt=True` and `default=\"\"`.",
+  "category": "parameter_types"
+ },
+ {
+  "version": "8.0.1",
+  "text": "Added documentation that custom parameter types may be passed already valid values in addition to strings.",
+  "category": "parameter_types"
+ },
+ {
+  "version": "8.0.0",
+  "text": "Adds a repr to Command, showing the command name for friendlier debugging. ,",
+  "category": "commands_context"
+ },
+ {
+  "version": "8.0.0",
+  "text": "Add support for distinguishing the source of a command line parameter. ,",
+  "category": "commands_context"
+ },
+ {
+  "version": "8.0.0",
+  "text": "Add an optional parameter to `ProgressBar.update` to set the `current_item`. ,",
+  "category": null
+ },
+ {
+  "version": "8.0.0",
+  "text": "Added `ParameterSource.PROMPT` to track parameter values that were prompted for.",
+  "category": "commands_context"
+ },
+ {
+  "version": "8.0.0",
+  "text": "Add `prompt_required` param to `Option`. When set to `False`, the user will only be prompted for an input if no value was passed.",
+  "category": "options_arguments"
+ },
+ {
+  "version": "8.0.0",
+  "text": "Allow styled output in Jupyter on Windows.",
+  "category": null
+ },
+ {
+  "version": "8.0.0",
+  "text": "Add a `pass_meta_key` decorator for passing a key from `Context.meta`. This is useful for extensions using `meta` to store information.",
+  "category": "commands_context"
+ },
+ {
+  "version": "8.0.0",
+  "text": "Add all kwargs passed to `Context.invoke()` to `ctx.params`. Fixes an inconsistency when nesting `Context.forward()` calls.",
+  "category": "commands_context"
+ },
+ {
+  "version": "7.1",
+  "text": "Add support for colored output on UNIX Jupyter notebooks.",
+  "category": null
+ },
+ {
+  "version": "7.1",
+  "text": "Add `no_args_is_help` option to `click.Command`, defaults to False",
+  "category": "help_errors"
+ },
+ {
+  "version": "7.1",
+  "text": "Add `show_default` parameter to `Context` to enable showing defaults globally.",
+  "category": "help_errors"
+ },
+ {
+  "version": "7.1",
+  "text": "Add ZSH completion autoloading and error handling.",
+  "category": null
+ },
+ {
+  "version": "7.1",
+  "text": "Add a repr to `Command`, `Group`, `Option`, and `Argument`, showing the name for friendlier debugging.",
+  "category": "commands_context"
+ },
+ {
+  "version": "7.1",
+  "text": "Add completion support for Fish shell.",
+  "category": null
+ },
+ {
+  "version": "7.0",
+  "text": "Add native ZSH autocompletion support. ,",
+  "category": null
+ },
+ {
+  "version": "7.0",
+  "text": "Implement streaming pager. ,",
+  "category": null
+ },
+ {
+  "version": "7.0",
+  "text": "Add `DateTime` type for converting input in given date time formats.",
+  "category": "parameter_types"
+ },
+ {
+  "version": "7.0",
+  "text": "Added the ability to hide commands and options from help.",
+  "category": "help_errors"
+ },
+ {
+  "version": "7.0",
+  "text": "Added `FloatRange` type. `538, 553`",
+  "category": "parameter_types"
+ },
+ {
+  "version": "7.0",
+  "text": "Added support for bash completion of `type=click.Choice` for `Options` and `Arguments`. ,",
+  "category": null
+ },
+ {
+  "version": "7.0",
+  "text": "Add `case_sensitive=False` as an option to Choice.",
+  "category": "parameter_types"
+ },
+ {
+  "version": "7.0",
+  "text": "Add a test that ensures that when an argument is formatted into a usage error, its metavar is used, not its name.",
+  "category": "help_errors"
+ },
+ {
+  "version": "7.0",
+  "text": "Allow setting `prog_name` as extra in `CliRunner.invoke`. ,",
+  "category": "terminal_testing"
+ },
+ {
+  "version": "7.0",
+  "text": "Add documentation for `ignore_unknown_options`.",
+  "category": "options_arguments"
+ },
+ {
+  "version": "7.0",
+  "text": "Add bright colors support for `click.style` and fix the reset option for parameters `fg` and `bg`. ,",
+  "category": null
+ },
+ {
+  "version": "7.0",
+  "text": "Add `show_envvar` for showing environment variables in help.",
+  "category": "help_errors"
+ },
+ {
+  "version": "7.0",
+  "text": "Added support for dynamic bash completion from a user-supplied callback.",
+  "category": null
+ },
+ {
+  "version": "7.0",
+  "text": "Added support for bash completions containing spaces.",
+  "category": null
+ },
+ {
+  "version": "7.0",
+  "text": "Allow autocompletion function to determine whether or not to return completions that start with the incomplete argument. ,",
+  "category": null
+ },
+ {
+  "version": "7.0",
+  "text": "Add test and documentation for `Option` naming: functionality.",
+  "category": "options_arguments"
+ },
+ {
+  "version": "7.0",
+  "text": "Add bool conversion for \"t\" and \"f\".",
+  "category": "parameter_types"
+ },
+ {
+  "version": "7.0",
+  "text": "Add support for auto-completion documentation. ,",
+  "category": null
+ },
+ {
+  "version": "7.0",
+  "text": "Allow `CliRunner` to separate stdout and stderr.",
+  "category": "terminal_testing"
+ },
+ {
+  "version": "7.0",
+  "text": "Add `case_sensitive=False` as an option to `Choice` types.",
+  "category": "parameter_types"
+ },
+ {
+  "version": "7.0",
+  "text": "Add copy option attrs so that custom classes can be reused. ,",
+  "category": "options_arguments"
+ },
+ {
+  "version": "7.0",
+  "text": "Add test case checking for custom param type.",
+  "category": "parameter_types"
+ },
+ {
+  "version": "7.0",
+  "text": "Allow short width to address cmd formatting.",
+  "category": "help_errors"
+ },
+ {
+  "version": "7.0",
+  "text": "Add details about Python version support.",
+  "category": null
+ },
+ {
+  "version": "7.0",
+  "text": "Added deprecation flag to commands.",
+  "category": "commands_context"
+ },
+ {
+  "version": "6.0",
+  "text": "Added support for short aliases for the false flag on toggles.",
+  "category": "options_arguments"
+ },
+ {
+  "version": "6.0",
+  "text": "Added a `type` parameter to `Path` to force a specific string type on the value.",
+  "category": "parameter_types"
+ },
+ {
+  "version": "6.0",
+  "text": "Added support for allowing dashes to indicate standard streams to the `Path` type.",
+  "category": "parameter_types"
+ },
+ {
+  "version": "5.0",
+  "text": "Added `get_current_context`.",
+  "category": "commands_context"
+ },
+ {
+  "version": "5.0",
+  "text": "Added a `meta` dictionary to the context which is shared across the linked list of contexts to allow click utilities to place state there.",
+  "category": "commands_context"
+ },
+ {
+  "version": "5.0",
+  "text": "Introduced `Context.scope`.",
+  "category": "commands_context"
+ },
+ {
+  "version": "4.1",
+  "text": "Support streams with encoding set to `None` on Python 3 by barfing with a better error.",
+  "category": null
+ },
+ {
+  "version": "4.0",
+  "text": "Added `color` parameters to lots of interfaces that directly or indirectly call into echoing. This previously was always autodetection (with the exception of the `echo_via_pager` function). Now you can forcefully enable or disable it, overriding the auto detection of Click.",
+  "category": null
+ },
+ {
+  "version": "4.0",
+  "text": "Added an `UNPROCESSED` type which does not perform any type changes which simplifies text handling on 2.x / 3.x in some special advanced usecases.",
+  "category": "parameter_types"
+ },
+ {
+  "version": "4.0",
+  "text": "Added `NoSuchOption` and `BadOptionUsage` exceptions for more generic handling of errors.",
+  "category": "help_errors"
+ },
+ {
+  "version": "4.0",
+  "text": "Added support for handling of unprocessed options which can be useful in situations where arguments are forwarded to underlying tools.",
+  "category": "options_arguments"
+ },
+ {
+  "version": "4.0",
+  "text": "Added `max_content_width` parameter to the context which can be used to change the maximum width of help output. By default Click will not format content for more than 80 characters width.",
+  "category": "help_errors"
+ },
+ {
+  "version": "4.0",
+  "text": "Added support for writing prompts to stderr.",
+  "category": null
+ },
+ {
+  "version": "4.0",
+  "text": "Added support for custom subclasses to `option` and `argument`.",
+  "category": "options_arguments"
+ },
+ {
+  "version": "4.0",
+  "text": "Added a way to manually update the progressbar.",
+  "category": null
+ },
+ {
+  "version": "3.2",
+  "text": "Added missing `err` parameter forwarding to the `secho` function.",
+  "category": null
+ },
+ {
+  "version": "3.0",
+  "text": "Added a way to not swallow exceptions in the test system.",
+  "category": "terminal_testing"
+ },
+ {
+  "version": "3.0",
+  "text": "Added better support for colors with pagers and ways to override the autodetection.",
+  "category": null
+ },
+ {
+  "version": "3.0",
+  "text": "Added support for multi command chaining.",
+  "category": "commands_context"
+ },
+ {
+  "version": "3.0",
+  "text": "Added support for defaults on options with `multiple` and options and arguments with `nargs != 1`.",
+  "category": "options_arguments"
+ },
+ {
+  "version": "3.0",
+  "text": "Added a way to disable the standalone mode of the `main` method on a Click command to be able to handle errors better.",
+  "category": "commands_context"
+ },
+ {
+  "version": "3.0",
+  "text": "Added support for returning values from command callbacks.",
+  "category": "commands_context"
+ },
+ {
+  "version": "3.0",
+  "text": "Added simplifications for printing to stderr from `echo`.",
+  "category": null
+ },
+ {
+  "version": "3.0",
+  "text": "Added result callbacks for groups.",
+  "category": "commands_context"
+ },
+ {
+  "version": "3.0",
+  "text": "Added `open_file`.",
+  "category": null
+ },
+ {
+  "version": "2.3",
+  "text": "Add support for ansi code stripping on Windows if colorama is not available.",
+  "category": null
+ },
+ {
+  "version": "2.0",
+  "text": "Added support for opening stdin/stdout on Windows in binary mode correctly.",
+  "category": null
+ },
+ {
+  "version": "2.0",
+  "text": "Added support for atomic writes to files by going through a temporary file.",
+  "category": null
+ },
+ {
+  "version": "2.0",
+  "text": "Introduced `BadParameter` which can be used to easily perform custom validation with the same error messages as in the type system.",
+  "category": "help_errors"
+ },
+ {
+  "version": "2.0",
+  "text": "Added `progressbar`; a function to show progress bars.",
+  "category": null
+ },
+ {
+  "version": "2.0",
+  "text": "Added `get_app_dir`; a function to calculate the home folder for configs.",
+  "category": null
+ },
+ {
+  "version": "2.0",
+  "text": "Added transparent handling for ANSI codes into the `echo` function through `colorama`.",
+  "category": null
+ },
+ {
+  "version": "2.0",
+  "text": "Added `clear` function.",
+  "category": null
+ },
+ {
+  "version": "2.0",
+  "text": "Added `style`, `unstyle` and `secho` for ANSI styles.",
+  "category": null
+ },
+ {
+  "version": "2.0",
+  "text": "Added an `edit` function that invokes the default editor.",
+  "category": null
+ },
+ {
+  "version": "2.0",
+  "text": "Added an `launch` function that launches browsers and applications.",
+  "category": null
+ },
+ {
+  "version": "2.0",
+  "text": "Added basic support for bash completion.",
+  "category": null
+ },
+ {
+  "version": "2.0",
+  "text": "Added `getchar` to fetch a single character from the terminal.",
+  "category": null
+ },
+ {
+  "version": "2.0",
+  "text": "Added `pause` which works similar to the Windows `pause` cmd built-in but becomes an automatic noop if the application is not run through a terminal.",
+  "category": null
+ },
+ {
+  "version": "2.0",
+  "text": "Added a bit of extra information about missing choice parameters.",
+  "category": "help_errors"
+ },
+ {
+  "version": "2.0",
+  "text": "Added support for token normalization to implement case insensitive handling.",
+  "category": "parameter_types"
+ },
+ {
+  "version": "2.0",
+  "text": "Added support for providing defaults for context settings.",
+  "category": "commands_context"
+ }
+]

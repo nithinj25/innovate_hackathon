@@ -1,0 +1,109 @@
+diff --git a/src/click/_compat.py b/src/click/_compat.py
+index 8507a50..1cadf49 100644
+--- a/src/click/_compat.py
++++ b/src/click/_compat.py
+@@ -15,8 +15,13 @@ WIN = sys.platform.startswith("win")
+ # One CSI escape sequence per the ECMA-48 grammar: parameter bytes (0x30-0x3F),
+ # intermediate bytes (0x20-0x2F), then a final byte (0x40-0x7E). Broader than the
+ # SGR codes Click emits, so foreign sequences (colon-delimited true-color, mouse
+-# reporting) are stripped too.
+-_ansi_re = re.compile(r"\033\[[0-?]*[ -/]*[@-~]")
++# reporting) are stripped too. OSC 8 hyperlink sequences (ESC ] 8 ; params ;
++# URL, terminated by ESC \ or BEL) are matched as well, so only the visible
++# link text remains.
++_ansi_re = re.compile(
++    r"\033\[[0-?]*[ -/]*[@-~]"
++    r"|\033\]8;[^;\033\007]*;[^\033\007]*(?:\033\\|\007)"
++)
+ 
+ 
+ def _make_text_stream(
+@@ -489,6 +494,9 @@ class _AtomicFile:
+ 
+ 
+ def strip_ansi(value: str) -> str:
++    """Remove ANSI CSI escape sequences and OSC 8 hyperlink markup from
++    ``value``, leaving only the visible text.
++    """
+     return _ansi_re.sub("", value)
+ 
+ 
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..1616ac9 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -650,6 +650,7 @@ def style(
+     blink: bool | None = None,
+     reverse: bool | None = None,
+     strikethrough: bool | None = None,
++    hyperlink: str | None = None,
+     reset: bool = True,
+ ) -> str:
+     """Styles a text with ANSI styles and returns the new string.  By
+@@ -663,6 +664,7 @@ def style(
+         click.echo(click.style('ATTENTION!', blink=True))
+         click.echo(click.style('Some things', reverse=True, fg='cyan'))
+         click.echo(click.style('More colors', fg=(255, 12, 128), bg=117))
++        click.echo(click.style('docs', hyperlink='https://example.com'))
+ 
+     Supported color names:
+ 
+@@ -709,10 +711,16 @@ def style(
+                     other way round).
+     :param strikethrough: if provided this will enable or disable
+         striking through text.
++    :param hyperlink: if provided, the text is wrapped in an OSC 8
++        terminal hyperlink pointing to this URL. The URL must be a
++        non-empty string without control characters.
+     :param reset: by default a reset-all code is added at the end of the
+                   string which means that styles do not carry over.  This
+                   can be disabled to compose styles.
+ 
++    .. versionchanged:: 8.5.1
++        Added the ``hyperlink`` parameter.
++
+     .. versionchanged:: 8.5.0
+         All invalid color values raise :exc:`ValueError`. 256-color index
+         ``0`` is no longer ignored.
+@@ -759,7 +767,18 @@ def style(
+         bits.append(f"\033[{7 if reverse else 27}m")
+     if strikethrough is not None:
+         bits.append(f"\033[{9 if strikethrough else 29}m")
+-    bits.append(text)
++    if hyperlink is not None:
++        if not hyperlink or any(ord(c) < 32 or ord(c) == 127 for c in hyperlink):
++            raise ValueError(
++                _("{hyperlink!r} is not a valid hyperlink URL.").format(
++                    hyperlink=hyperlink
++                )
++            )
++        bits.append(f"\033]8;;{hyperlink}\033\\")
++        bits.append(text)
++        bits.append("\033]8;;\033\\")
++    else:
++        bits.append(text)
+     if reset:
+         bits.append(_ansi_reset_all)
+     return "".join(bits)
+@@ -770,6 +789,10 @@ def unstyle(text: str) -> str:
+     necessary to use this function as Click's echo function will
+     automatically remove styling if necessary.
+ 
++    .. versionchanged:: 8.5.1
++        OSC 8 terminal hyperlink sequences are removed as well, leaving
++        only the visible link text.
++
+     .. versionadded:: 2.0
+ 
+     :param text: the text to remove style information from.
+@@ -799,6 +822,10 @@ def secho(
+     style. If you want to style bytes that represent text, call
+     :meth:`bytes.decode` first.
+ 
++    .. versionchanged:: 8.5.1
++        The ``hyperlink`` style is forwarded to :func:`style` to wrap the
++        message in an OSC 8 terminal hyperlink.
++
+     .. versionchanged:: 8.0
+         A non-string ``message`` is converted to a string. Bytes are
+         passed through without style applied.

@@ -1,0 +1,295 @@
+"""CLI: run, replay, validate, lint-tasks, kb, discover, mutate."""
+import argparse
+import sys
+from pathlib import Path
+
+from .config import ROOT
+
+
+def cmd_lint() -> int:
+    from .lint.task_lint import lint_all
+
+    failed = False
+    for name, errors in lint_all().items():
+        print(f"{name}: {'ok' if not errors else f'{len(errors)} problem(s)'}")
+        for e in errors:
+            failed = True
+            print(f"  {e}")
+    return int(failed)
+
+
+def cmd_validate(only: list[str]) -> int:
+    from .stages.harbor_gate import harbor_gate
+    from .stages.precheck import precheck
+
+    tasks = sorted(p for p in (ROOT / "tasks").glob("task_*") if p.is_dir())
+    if only:
+        tasks = [t for t in tasks if t.name in only]
+    if not tasks:
+        print("no tasks found")
+        return 1
+    failed = False
+    rows = []
+    for task in tasks:
+        pre = precheck(task)
+        for c in pre.checks:
+            print(f"{task.name}  {'ok  ' if c.ok else 'FAIL'}  {c.name}", flush=True)
+        if not pre.ok:
+            failed = True
+            print(pre.feedback())
+            rows.append((task.name, "FAIL", "-", "-"))
+            continue
+        gates = {g.agent: g for g in harbor_gate(task)}
+        for g in gates.values():
+            if not g.ok:
+                failed = True
+                print(f"{task.name} {g.agent}: reward {g.reward} {g.error}\n{g.log}")
+        rows.append((task.name, "ok", gates["nop"].reward, gates["oracle"].reward))
+    print(f"\n{'task':10} {'precheck':9} {'nop':5} oracle")
+    for name, pre_state, nop, oracle in rows:
+        print(f"{name:10} {pre_state:9} {nop!s:5} {oracle}")
+    return int(failed)
+
+
+def have_credentials(backend: str) -> tuple[bool, str]:
+    """(usable, how) for the configured LLM backend. Never prints secrets."""
+    import json
+    import os
+    import subprocess
+
+    if backend == "claude_code":
+        from .claude_cli import CLIError, child_env, executable
+
+        try:
+            exe = executable()
+        except CLIError as e:
+            return False, str(e)
+        p = subprocess.run([exe, "auth", "status", "--json"], capture_output=True, text=True,
+                           env=child_env(), timeout=60)
+        try:
+            status = json.loads(p.stdout)
+        except json.JSONDecodeError:
+            return False, "`claude auth status` gave no answer"
+        if not status.get("loggedIn"):
+            return False, "Claude Code is not logged in (run `claude` and /login)"
+        return True, f"Claude Code CLI, {status.get('authMethod')} ({status.get('subscriptionType')})"
+    if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
+        return True, "API key from the environment"
+    if (Path.home() / ".config" / "anthropic").is_dir():
+        return True, "`ant auth login` profile"
+    return False, "no API key and no `ant auth login` profile"
+
+
+def cmd_kb(no_llm: bool) -> int:
+    from .knowledge import l1_summaries, l3_history
+    from .knowledge.l0_map import CodeMap
+    from .llm import LLM
+    from .repo import base_repo
+
+    repo = base_repo()
+    code = CodeMap(repo.path)
+    entries = l3_history.load_features(repo.path)
+    print(f"L0  {len(code.files)} files, {len(code.symbols)} symbols, ~{len(code.text) // 4} tokens")
+    print(f"L3  {len(entries)} past features, ~{sum(len(e.text) for e in entries) // 4} tokens")
+    llm = LLM(log_file=ROOT / "reports" / "kb" / "llm.jsonl")
+    ok, how = have_credentials(llm.backend)
+    if no_llm or not ok:
+        print(f"L1 and L3 labels: SKIPPED ({'--no-llm' if no_llm else how})")
+        return 0
+    print(f"LLM backend: {llm.backend}, {how}; summarise={llm.model('summarise')}, "
+          f"filter={llm.model('filter')}")
+    import json
+
+    summaries = l1_summaries.summarise(code, llm)
+    l1 = l1_summaries.render(summaries)
+    print(f"L1  ~{len(l1) // 4} tokens; L0+L1 ~{(len(l1) + len(code.text)) // 4} tokens")
+    labels = l3_history.label(entries, llm)
+    counts = {c: list(labels.values()).count(c) for c in sorted(set(labels.values()))}
+    out = ROOT / "cache" / "kb"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "l1_summaries.json").write_text(json.dumps(summaries, indent=1))
+    (out / "l3_features.json").write_text(json.dumps(
+        [{"version": e.version, "text": e.text, "category": labels.get(i)}
+         for i, e in enumerate(entries)], indent=1))
+    print(f"L3  {len(labels)} of {len(entries)} labelled: {counts}")
+    t = llm.total
+    print(f"LLM {t.calls} calls ({t.cached_calls} cached), {t.input + t.cache_write + t.cache_read} "
+          f"input and {t.output} output tokens, cost ${t.cost:.4f}"
+          f"{' (notional: subscription)' if llm.backend == 'claude_code' else ''}")
+    return 0
+
+
+def cmd_discover(categories: list[str]) -> int:
+    """Phase 4: ideas per category, filtered by code gates, one selected per category."""
+    import json
+
+    from .config import load
+    from .docker_utils import Container, base_image
+    from .knowledge.l0_map import CodeMap
+    from .knowledge.tools import Toolbox
+    from .llm import LLM
+    from .repo import base_repo
+    from .stages.discover import discover
+    from .stages.filters import filter_ideas, select
+
+    cfg = load()
+    categories = categories or cfg["categories"]
+    unknown = set(categories) - set(cfg["categories"])
+    if unknown:
+        print(f"unknown categories: {sorted(unknown)}")
+        return 1
+    out = ROOT / "reports" / "discover"
+    out.mkdir(parents=True, exist_ok=True)
+    llm = LLM(log_file=out / "llm.jsonl")
+    ok, how = have_credentials(llm.backend)
+    if not ok:
+        print(f"discover needs a model: {how}")
+        return 1
+    print(f"LLM backend: {llm.backend}, {how}; discover={llm.model('discover')}, "
+          f"filter={llm.model('filter')}", flush=True)
+    repo = base_repo()
+    code = CodeMap(repo.path)
+    selected_file = out / "selected.json"
+    chosen = json.loads(selected_file.read_text()) if selected_file.exists() else {}
+    with Container(base_image()) as c:
+        box = Toolbox(repo, code, c, cfg["repo"]["upstream_commit"])
+        for category in categories:
+            avoid = [f"{i['title']} (primary {i['primary_symbol']})"
+                     for cat, i in chosen.items() if cat != category]
+            ideas, info = discover(category, llm, box, avoid)
+            verdicts = filter_ideas(ideas.ideas, llm, repo, code, box.run_probe)
+            (out / f"{category}.json").write_text(json.dumps(
+                {"run": info, "verdicts": [v.as_dict() for v in verdicts]}, indent=1))
+            print(f"\n{category}: {len(verdicts)} ideas, agent {info['steps']} turns ({info['stop']})")
+            for v in verdicts:
+                print(f"  {'PASS' if v.ok else 'drop'}  {v.idea.title}  [{v.idea.primary_symbol}]")
+                for name, problem in v.checks.items():
+                    if problem:
+                        print(f"        {name}: {problem.splitlines()[0][:160]}")
+            others = {cat: i for cat, i in chosen.items() if cat != category}
+            used = {i["primary_symbol"] for i in others.values()}
+            pick = select({category: [v for v in verdicts if v.idea.primary_symbol not in used]})
+            if category in pick:
+                chosen[category] = pick[category].model_dump()
+            else:
+                chosen.pop(category, None)
+            selected_file.write_text(json.dumps(chosen, indent=1))
+    print("\nselected:")
+    for category in cfg["categories"]:
+        idea = chosen.get(category)
+        print(f"  {category:18} {idea['title'] if idea else '-- none --'}")
+    t = llm.total
+    print(f"LLM {t.calls} calls ({t.cached_calls} cached), {t.output} output tokens, "
+          f"cost ${t.cost:.2f}{' (notional: subscription)' if llm.backend == 'claude_code' else ''}")
+    return int(any(c not in chosen for c in categories))
+
+
+def cmd_mutate(only: list[str]) -> int:
+    from .config import load
+    from .quality.mutate import mutate_task
+
+    failed = False
+    for task in sorted(p for p in (ROOT / "tasks").glob("task_*") if p.is_dir()):
+        if only and task.name not in only:
+            continue
+        r = mutate_task(task)
+        failed |= r.rate < load()["mutation"]["min_kill_rate"]
+        print(f"{task.name}: killed {len(r.killed)}/{len(r.killed) + len(r.survived)} ({r.rate:.0%})")
+        for m in r.survived:
+            print(f"  survived {m.file}:{m.line} {m.kind}: {m.before!r} -> {m.after!r}")
+    return int(failed)
+
+
+def cmd_quality(only: list[str]) -> int:
+    """Instruction coverage (judge + verbatim quotes) and pairwise diversity of tasks."""
+    import json
+
+    import yaml
+
+    from .llm import LLM
+    from .quality import diversity
+    from .quality.backtranslate import task_coverage
+    from .repo import base_repo
+
+    out = ROOT / "reports" / "quality"
+    out.mkdir(parents=True, exist_ok=True)
+    llm = LLM(log_file=out / "llm.jsonl")
+    tasks = sorted(p for p in (ROOT / "tasks").glob("task_*") if p.is_dir())
+    specs = {t.name: yaml.safe_load((ROOT / "specs" / f"{t.name}.yaml").read_text()) for t in tasks}
+    result, failed = {"coverage": {}, "diversity": []}, False
+    for t in tasks:
+        if only and t.name not in only:
+            continue
+        r = task_coverage(t, specs[t.name], llm)
+        failed |= r.rate < 1.0
+        result["coverage"][t.name] = {"rate": r.rate, "missing": r.missing, "bad_quotes": r.bad_quotes}
+        print(f"{t.name}: instruction covers {len(r.covered)}/{len(r.covered) + len(r.missing)} behaviours"
+              + (f"; missing {r.missing}" if r.missing else ""))
+    repo = base_repo()
+    described = {t.name: diversity.describe(t, specs[t.name], repo) for t in tasks}
+    for p in diversity.compare(described):
+        row = {"a": p.a, "b": p.b, "same_category": p.same_category,
+               "shared_files": p.shared_files, "shared_symbols": p.shared_symbols,
+               "text_similarity": p.text_similarity}
+        result["diversity"].append(row)
+        failed |= p.same_category or bool(p.shared_symbols)
+        print(f"{p.a} vs {p.b}: shared symbols {p.shared_symbols or 'none'}, "
+              f"shared files {p.shared_files or 'none'}, wording overlap {p.text_similarity}")
+    (out / "quality.json").write_text(json.dumps(result, indent=1))
+    return int(failed)
+
+
+def cmd_run(mode: str, only: list[str]) -> int:
+    from .graph import run
+    from .llm import LLM
+
+    if mode == "live":
+        ok, how = have_credentials(LLM().backend)
+        if not ok:
+            print(f"run needs a model: {how}")
+            return 1
+        print(f"LLM: {how}", flush=True)
+    records = run(mode, only)
+    accepted = sum(r.status == "accepted" for r in records)
+    print(f"{accepted}/{len(records)} tasks accepted")
+    return int(accepted < len(records))
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="factory")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    v = sub.add_parser("validate")
+    v.add_argument("tasks", nargs="*", help="task names; default all")
+    q = sub.add_parser("quality")
+    q.add_argument("tasks", nargs="*")
+    m = sub.add_parser("mutate")
+    m.add_argument("tasks", nargs="*")
+    d = sub.add_parser("discover")
+    d.add_argument("categories", nargs="*", help="default: all five")
+    k = sub.add_parser("kb")
+    k.add_argument("--no-llm", action="store_true")
+    sub.add_parser("lint-tasks")
+    for name in ("run", "replay"):
+        r = sub.add_parser(name)
+        r.add_argument("tasks", nargs="*", help="task ids or categories; default all five")
+    args = parser.parse_args(argv)
+    if args.cmd == "validate":
+        return cmd_validate([Path(t).name for t in args.tasks])
+    if args.cmd == "quality":
+        return cmd_quality([Path(t).name for t in args.tasks])
+    if args.cmd == "mutate":
+        return cmd_mutate([Path(t).name for t in args.tasks])
+    if args.cmd == "discover":
+        return cmd_discover(args.categories)
+    if args.cmd == "kb":
+        return cmd_kb(args.no_llm)
+    if args.cmd == "lint-tasks":
+        return cmd_lint()
+    if args.cmd in ("run", "replay"):
+        return cmd_run("live" if args.cmd == "run" else "replay", args.tasks)
+    print(f"{args.cmd}: unknown command", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

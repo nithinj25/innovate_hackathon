@@ -1,0 +1,184 @@
+{
+ "parameter_types": {
+  "title": "Allowed file extensions on Path",
+  "category": "parameter_types",
+  "summary": "A new `extensions=` argument on `click.Path` that rejects any value whose filename does not end in one of the listed suffixes, compared case-insensitively.",
+  "motivation": "CLIs that load config or data files (`.json`, `.yaml`, `.tar.gz`) often check the file extension by hand in a callback after Path conversion. Putting the check in the type gives a consistent `Invalid value` error and makes the rule visible to `to_info_dict` consumers.",
+  "public_api": [
+   "click.Path(..., extensions=('.json', '.yaml'))",
+   "click.Path(...).extensions",
+   "click.Path(...).to_info_dict()['extensions']"
+  ],
+  "primary_symbol": "click.types.Path",
+  "grounding_symbols": [
+   "click.types.Path.__init__",
+   "click.types.Path.convert",
+   "click.types.Path.to_info_dict",
+   "click.types.Path.coerce_path_result",
+   "click.utils.format_filename",
+   "click.types.ParamType.fail"
+  ],
+  "observed_facts": [
+   "Path.__init__ signature is (self, exists=False, file_okay=True, dir_okay=True, writable=False, readable=True, resolve_path=False, allow_dash=False, path_type=None, executable=False); extensions= raises TypeError: Path.__init__() got an unexpected keyword argument 'extensions'",
+   "Path.convert skips all checks when file_okay and allow_dash and the value is '-'",
+   "Path errors use the template \"{name} {filename!r} does not exist.\" where name is self.name.title(), and self.name is 'file', 'directory' or 'path' depending on file_okay/dir_okay",
+   "click.Path().to_info_dict() == {'exists': False, 'file_okay': True, 'dir_okay': True, 'writable': False, 'readable': True, 'allow_dash': False, 'param_type': 'Path', 'name': 'path'}",
+   "click.Path().convert('a.txt', None, None) returns 'a.txt' when the file does not exist and exists=False"
+  ],
+  "search_terms": [
+   "extensions=",
+   "self\\.extensions",
+   "allowed extension",
+   "self\\.suffixes"
+  ],
+  "probe": "import click\np = click.Path(dir_okay=False, extensions=('.json', '.tar.gz'))\nassert p.convert('cfg.JSON', None, None) == 'cfg.JSON'\nassert p.convert('dump.tar.gz', None, None) == 'dump.tar.gz'\ntry:\n    p.convert('cfg.txt', None, None)\n    raise AssertionError('expected failure')\nexcept click.BadParameter as e:\n    assert str(e) == \"File 'cfg.txt' does not have an allowed extension: '.json', '.tar.gz'.\", str(e)\nd = click.Path(allow_dash=True, extensions=('.json',))\nassert d.convert('-', None, None) == '-'\ntry:\n    click.Path(extensions=('json',))\n    raise AssertionError('expected ValueError')\nexcept ValueError:\n    pass\nassert p.to_info_dict()['extensions'] == ('.json', '.tar.gz')\nassert click.Path().to_info_dict()['extensions'] is None",
+  "estimated_lines": 40
+ },
+ "options_arguments": {
+  "title": "Deduplicated values for multiple options and variadic arguments",
+  "category": "options_arguments",
+  "summary": "A new `unique=True` setting on options with `multiple=True` and on arguments with `nargs=-1` removes repeated values after type conversion. The first occurrence of each value is kept, in its original order.",
+  "motivation": "Today `--tag a --tag b --tag a` gives `('a', 'b', 'a')`, so every command that treats repeated values as a set has to write a callback to remove duplicates. A declared flag makes this one keyword and also covers values that come from defaults and environment variables.",
+  "public_api": [
+   "click.Option(param_decls, multiple=True, unique=True)",
+   "click.Argument(param_decls, nargs=-1, unique=True)",
+   "click.option('--tag', multiple=True, unique=True)",
+   "click.core.Parameter.unique",
+   "Parameter.to_info_dict()['unique']"
+  ],
+  "primary_symbol": "click.core.Parameter.process_value",
+  "grounding_symbols": [
+   "click.core.Parameter.__init__",
+   "click.core.Parameter.type_cast_value",
+   "click.core.Parameter.process_value",
+   "click.core.Parameter.to_info_dict",
+   "click.core.Option._validate",
+   "click.core.Option.process_value"
+  ],
+  "observed_facts": [
+   "Invoking `@click.option('--tag', multiple=True)` with ['--tag','a','--tag','b','--tag','a'] prints ('a', 'b', 'a')",
+   "click.Option(['--tag'], multiple=True, unique=True) raises TypeError: Parameter.__init__() got an unexpected keyword argument 'unique'",
+   "Parameter.type_cast_value returns tuple(convert(x) for x in check_iter(value)) when self.multiple is set, and a tuple of converted items when nargs == -1",
+   "Parameter.process_value calls type_cast_value, then checks required via value_is_missing, then calls the callback",
+   "Option._validate raises TypeError for bad keyword combinations, for example \"'count' is not valid with 'multiple'.\"",
+   "Parameter.to_info_dict returns name, param_type_name, opts, secondary_opts, type, required, nargs, multiple, default, envvar, help"
+  ],
+  "search_terms": [
+   "unique=True",
+   "self\\.unique",
+   "'unique' requires",
+   "\"unique\":"
+  ],
+  "probe": "import click\nfrom click.testing import CliRunner\n@click.command()\n@click.option('--tag', multiple=True, unique=True)\n@click.argument('files', nargs=-1, unique=True)\ndef c(tag, files):\n    click.echo(repr(tag)); click.echo(repr(files))\nr = CliRunner().invoke(c, ['--tag', 'a', '--tag', 'b', '--tag', 'a', 'x', 'y', 'x'])\nassert r.output == \"('a', 'b')\\n('x', 'y')\\n\", r.output\ntry:\n    click.Option(['--name'], unique=True)\n    raise AssertionError('expected TypeError')\nexcept TypeError as e:\n    assert 'unique' in str(e)\nprint('ok')",
+  "estimated_lines": 45
+ },
+ "commands_context": {
+  "title": "Command aliases registered by Group",
+  "category": "commands_context",
+  "summary": "Commands accept an `aliases` list, and a Group that registers the command also resolves each alias to it, so `cli rm` runs the `remove` command.",
+  "motivation": "Many CLIs offer short alternate names, like git's `ci` or `co`, and click users keep asking for this; today they must subclass Group as the docs and click-contrib/click-aliases show. Built-in aliases would remove that boilerplate and make help output and error suggestions consistent.",
+  "public_api": [
+   "click.Command(name, aliases=['rm', 'del'])",
+   "@group.command(aliases=['rm'])",
+   "click.Command.aliases -> tuple[str, ...] (empty by default)",
+   "click.Group.add_command(cmd, name=None) also registers cmd.aliases and raises ValueError(\"Alias 'rm' of command 'remove' conflicts with an existing command or alias.\") on a clash",
+   "click.Group.get_command(ctx, 'rm') returns the remove command",
+   "When invoked through an alias, ctx.invoked_subcommand and the sub-context info_name are the canonical name 'remove'",
+   "Help lists the command once, as 'remove (rm, del)'; list_commands still returns canonical names only"
+  ],
+  "primary_symbol": "click.core.Group.add_command",
+  "grounding_symbols": [
+   "click.core.Group.add_command",
+   "click.core.Group.get_command",
+   "click.core.Group.resolve_command",
+   "click.core.Group.format_commands",
+   "click.core.Command.__init__",
+   "click.exceptions.NoSuchCommand"
+  ],
+  "observed_facts": [
+   "Group.add_command does `name = name or cmd.name` then `self.commands[name] = cmd` and has no alias handling",
+   "Group.get_command returns `self.commands.get(cmd_name)`",
+   "Group.resolve_command returns `cmd_name if cmd else None, cmd, args[1:]`, so the token typed by the user becomes the sub-context's info_name",
+   "click.Command('x', aliases=['y']) raises TypeError: Command.__init__() got an unexpected keyword argument 'aliases'",
+   "Group.format_commands builds rows of (subcommand, cmd.get_short_help_str(limit)) for every name from list_commands, skipping hidden commands"
+  ],
+  "search_terms": [
+   "self\\.aliases",
+   "aliases=\\[",
+   "_alias_map",
+   "conflicts with an existing command or alias"
+  ],
+  "probe": "import click\nfrom click.testing import CliRunner\n@click.group()\ndef cli(): pass\n@cli.command(aliases=['rm'])\n@click.pass_context\ndef remove(ctx):\n    click.echo(ctx.info_name + ' ' + ctx.parent.invoked_subcommand)\nr = CliRunner().invoke(cli, ['rm'])\nassert r.output == 'remove remove\\n', r.output\nassert remove.aliases == ('rm',)\nassert 'remove (rm)' in CliRunner().invoke(cli, ['--help']).output",
+  "estimated_lines": 70
+ },
+ "help_errors": {
+  "title": "Named option groups in help output",
+  "category": "help_errors",
+  "summary": "A new `help_group` argument on options makes `--help` list those options under their own headed section, such as \"Network:\", separate from the default \"Options:\" section.",
+  "motivation": "CLIs with dozens of options produce one long, flat \"Options:\" list that is hard to scan, so users ask to group related flags the way argparse argument groups do. Today the only way is to override `format_options` in a subclass, which is boilerplate every large project rewrites.",
+  "public_api": [
+   "click.Option(param_decls, help_group='Network')",
+   "@click.option('--host', help_group='Network')",
+   "click.Option.help_group attribute (default None)",
+   "Option.to_info_dict()['help_group']"
+  ],
+  "primary_symbol": "click.core.Command.format_options",
+  "grounding_symbols": [
+   "click.core.Command.format_options",
+   "click.core.Group.format_options",
+   "click.core.Option.get_help_record",
+   "click.core.Option.to_info_dict",
+   "click.formatting.HelpFormatter.section",
+   "click.formatting.HelpFormatter.write_dl"
+  ],
+  "observed_facts": [
+   "Passing help_group to click.option raises: TypeError: Parameter.__init__() got an unexpected keyword argument 'help_group'",
+   "Command.format_options collects every non-Argument help record into one list and writes it under formatter.section(_(\"Options\"))",
+   "Option.get_help_record returns None for hidden options, so they never appear in help",
+   "Group.format_options calls super().format_options and then format_commands, so the Commands section comes after the option sections",
+   "Current help for a command with --host and a hidden --debug is 'Options:\\n  --host TEXT  h\\n  --help       Show this message and exit.'"
+  ],
+  "search_terms": [
+   "help_group",
+   "option_group",
+   "help_section"
+  ],
+  "probe": "import click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option('--host', help='Host.', help_group='Network')\n@click.option('--verbose', is_flag=True, help='Chatty.')\n@click.option('--port', type=int, help='Port.', help_group='Network')\n@click.option('--secret', hidden=True, help_group='Hidden')\ndef cli(host, verbose, port, secret):\n    pass\n\nout = CliRunner().invoke(cli, ['--help']).output\nassert 'Options:\\n  --verbose' in out, out\nassert 'Network:\\n  --host TEXT' in out, out\nassert out.index('Options:') < out.index('Network:'), out\nassert out.index('--host') < out.index('--port'), out\nassert 'Hidden:' not in out, out\nassert cli.params[0].to_info_dict()['help_group'] == 'Network'\n",
+  "estimated_lines": 45
+ },
+ "terminal_testing": {
+  "title": "Terminal hyperlinks in click.style",
+  "category": "terminal_testing",
+  "summary": "click.style and click.secho accept a hyperlink=URL argument that wraps the text in an OSC 8 terminal hyperlink. unstyle, strip_ansi, term_len and echo(color=False) remove the link markup so only the visible text is left.",
+  "motivation": "Modern terminals such as iTerm2, GNOME Terminal, Windows Terminal and kitty show OSC 8 links you can click, and CLIs often want to link to docs or web dashboards without printing a long raw URL. Today users have to build the escape sequence by hand, and click's ANSI stripping does not recognise it: the markup leaks into piped output and inflates width calculations.",
+  "public_api": [
+   "click.style(text, hyperlink='https://example.com', ...)",
+   "click.secho(text, hyperlink='https://example.com')",
+   "click.unstyle(text) also removes OSC 8 hyperlink sequences"
+  ],
+  "primary_symbol": "click.termui.style",
+  "grounding_symbols": [
+   "click.termui.style",
+   "click.termui.unstyle",
+   "click.termui.secho",
+   "click._compat.strip_ansi",
+   "click._compat.term_len",
+   "click.utils.echo"
+  ],
+  "observed_facts": [
+   "click.style('docs', hyperlink='https://example.com') raises TypeError: style() got an unexpected keyword argument 'hyperlink'",
+   "_compat.py:19 defines _ansi_re = re.compile(r\"\\033\\[[0-?]*[ -/]*[@-~]\"), which only matches CSI sequences",
+   "click.unstyle('\\x1b]8;;https://example.com\\x1b\\\\docs\\x1b]8;;\\x1b\\\\') returns the string unchanged",
+   "term_len of that 4-character visible link string returns 37",
+   "unstyle simply returns strip_ansi(text)",
+   "style builds a list of bits, appends text, then appends _ansi_reset_all if reset is True"
+  ],
+  "search_terms": [
+   "hyperlink",
+   "\\]8;;",
+   "osc ?8"
+  ],
+  "probe": "import click\nfrom click._compat import term_len\ns = click.style('docs', hyperlink='https://example.com', reset=False)\nassert s == '\\x1b]8;;https://example.com\\x1b\\\\docs\\x1b]8;;\\x1b\\\\', repr(s)\ns2 = click.style('docs', fg='red', hyperlink='https://example.com')\nassert click.unstyle(s2) == 'docs'\nassert term_len(s2) == 4\nprint('ok')",
+  "estimated_lines": 45
+ }
+}

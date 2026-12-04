@@ -1,0 +1,155 @@
+{
+ "run": {
+  "steps": 10,
+  "stop": "done",
+  "repaired": false
+ },
+ "verdicts": [
+  {
+   "idea": {
+    "title": "Command aliases registered by Group",
+    "category": "commands_context",
+    "summary": "Commands accept an `aliases` list, and a Group that registers the command also resolves each alias to it, so `cli rm` runs the `remove` command.",
+    "motivation": "Many CLIs offer short alternate names, like git's `ci` or `co`, and click users keep asking for this; today they must subclass Group as the docs and click-contrib/click-aliases show. Built-in aliases would remove that boilerplate and make help output and error suggestions consistent.",
+    "public_api": [
+     "click.Command(name, aliases=['rm', 'del'])",
+     "@group.command(aliases=['rm'])",
+     "click.Command.aliases -> tuple[str, ...] (empty by default)",
+     "click.Group.add_command(cmd, name=None) also registers cmd.aliases and raises ValueError(\"Alias 'rm' of command 'remove' conflicts with an existing command or alias.\") on a clash",
+     "click.Group.get_command(ctx, 'rm') returns the remove command",
+     "When invoked through an alias, ctx.invoked_subcommand and the sub-context info_name are the canonical name 'remove'",
+     "Help lists the command once, as 'remove (rm, del)'; list_commands still returns canonical names only"
+    ],
+    "primary_symbol": "click.core.Group.add_command",
+    "grounding_symbols": [
+     "click.core.Group.add_command",
+     "click.core.Group.get_command",
+     "click.core.Group.resolve_command",
+     "click.core.Group.format_commands",
+     "click.core.Command.__init__",
+     "click.exceptions.NoSuchCommand"
+    ],
+    "observed_facts": [
+     "Group.add_command does `name = name or cmd.name` then `self.commands[name] = cmd` and has no alias handling",
+     "Group.get_command returns `self.commands.get(cmd_name)`",
+     "Group.resolve_command returns `cmd_name if cmd else None, cmd, args[1:]`, so the token typed by the user becomes the sub-context's info_name",
+     "click.Command('x', aliases=['y']) raises TypeError: Command.__init__() got an unexpected keyword argument 'aliases'",
+     "Group.format_commands builds rows of (subcommand, cmd.get_short_help_str(limit)) for every name from list_commands, skipping hidden commands"
+    ],
+    "search_terms": [
+     "self\\.aliases",
+     "aliases=\\[",
+     "_alias_map",
+     "conflicts with an existing command or alias"
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n@click.group()\ndef cli(): pass\n@cli.command(aliases=['rm'])\n@click.pass_context\ndef remove(ctx):\n    click.echo(ctx.info_name + ' ' + ctx.parent.invoked_subcommand)\nr = CliRunner().invoke(cli, ['rm'])\nassert r.output == 'remove remove\\n', r.output\nassert remove.aliases == ('rm',)\nassert 'remove (rm)' in CliRunner().invoke(cli, ['--help']).output",
+    "estimated_lines": 70
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": ""
+   }
+  },
+  {
+   "idea": {
+    "title": "Unique-prefix subcommand matching on Group",
+    "category": "commands_context",
+    "summary": "A new `Group(allow_command_prefixes=True)` flag lets users type any unambiguous prefix of a subcommand name, and an ambiguous prefix fails with a clear usage error listing the matches.",
+    "motivation": "Tools like hg and many internal CLIs let users type `cli stat` for `cli status`; click's docs only show how to do this with a custom Group subclass. A built-in opt-in flag with a fixed ambiguity error would save every project from writing the same resolve logic.",
+    "public_api": [
+     "click.Group(allow_command_prefixes=True)",
+     "@click.group(allow_command_prefixes=True)",
+     "click.Group.allow_command_prefixes: bool (default False, which keeps current behaviour)",
+     "An exact name always wins over prefix matches",
+     "Ambiguous prefix -> UsageError \"Ambiguous command 'st'. Could be: start, status.\" (matches sorted, exit code 2)",
+     "A prefix with no match still raises NoSuchCommand as today",
+     "The resolved canonical name is used for ctx.invoked_subcommand and the sub-context info_name",
+     "Hidden commands are matched only by their exact name"
+    ],
+    "primary_symbol": "click.core.Group.resolve_command",
+    "grounding_symbols": [
+     "click.core.Group.resolve_command",
+     "click.core.Group.get_command",
+     "click.core.Group.list_commands",
+     "click.core.Group.__init__",
+     "click.exceptions.NoSuchCommand",
+     "click.core.Context.fail"
+    ],
+    "observed_facts": [
+     "Group.resolve_command looks up the name via get_command, retries with ctx.token_normalize_func, and otherwise raises NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)",
+     "Invoking ['st'] on a group with start and status gives \"Error: No such command 'st'.\"",
+     "Invoking ['rem'] on a group with remove gives \"Error: No such command 'rem'. Did you mean 'remove'?\"",
+     "click.Group(allow_command_prefixes=True) raises TypeError: Command.__init__() got an unexpected keyword argument 'allow_command_prefixes'"
+    ],
+    "search_terms": [
+     "allow_command_prefixes",
+     "Ambiguous command"
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n@click.group(allow_command_prefixes=True)\ndef cli(): pass\n@cli.command()\ndef status(): click.echo('status')\n@cli.command()\ndef start(): click.echo('start')\n@cli.command()\ndef remove(): click.echo('remove')\nr = CliRunner()\nassert r.invoke(cli, ['rem']).output == 'remove\\n'\nres = r.invoke(cli, ['st'])\nassert res.exit_code == 2\nassert \"Ambiguous command 'st'. Could be: start, status.\" in res.output",
+    "estimated_lines": 45
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": ""
+   }
+  },
+  {
+   "idea": {
+    "title": "Context.lookup_param for values in parent contexts",
+    "category": "commands_context",
+    "summary": "A new `Context.lookup_param(name, default=...)` returns the value of a parameter from the nearest context that has it, from the current context up through its parents to the root.",
+    "motivation": "Subcommands often need a group-level option such as `--verbose` or `--config`, and today users write manual `ctx.parent.parent.params[...]` chains or copy values into `ctx.obj`. A lookup that walks the context chain, the way find_object already does for `obj`, makes this access safe and readable.",
+    "public_api": [
+     "click.Context.lookup_param(name: str, default: Any = <missing>) -> Any",
+     "Walks self, then self.parent and so on, and returns ctx.params[name] from the first context whose params contain name, even if the value is None",
+     "If no context has the name and no default is given, raises KeyError(\"No parameter named 'name' in this context or its parents.\")",
+     "If default is given, returns default instead of raising",
+     "A child parameter with the same name shadows the parent's value"
+    ],
+    "primary_symbol": "click.core.Context",
+    "grounding_symbols": [
+     "click.core.Context.find_object",
+     "click.core.Context.find_root",
+     "click.core.Context.lookup_default",
+     "click.core.Context.params",
+     "click.core.Context.parent"
+    ],
+    "observed_facts": [
+     "Context.find_object walks `node = node.parent` until None, checking isinstance(node.obj, object_type)",
+     "Context.find_root walks parents to the outermost context",
+     "Context.lookup_default only reads self.default_map and never walks parents",
+     "ctx.lookup_param('verbose') raises AttributeError: 'Context' object has no attribute 'lookup_param'"
+    ],
+    "search_terms": [
+     "def lookup_param",
+     "lookup_param\\(",
+     "No parameter named .* in this context"
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n@click.group()\n@click.option('--verbose', is_flag=True)\ndef g(verbose): pass\n@g.command()\n@click.option('--name', default=None)\n@click.pass_context\ndef sub(ctx, name):\n    click.echo(repr(ctx.lookup_param('verbose')))\n    click.echo(repr(ctx.lookup_param('name')))\n    click.echo(repr(ctx.lookup_param('nope', default=5)))\n    try:\n        ctx.lookup_param('nope')\n    except KeyError as e:\n        click.echo(str(e))\nr = CliRunner().invoke(g, ['--verbose', 'sub'])\nassert r.output == \"True\\nNone\\n5\\n\\\"No parameter named 'nope' in this context or its parents.\\\"\\n\", r.output",
+    "estimated_lines": 30
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": ""
+   }
+  }
+ ]
+}

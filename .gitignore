@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+cache/*
+!cache/llm/
+!cache/run/
+!cache/kb/
+.env
+out/
+jobs/
+.docker/
+build/

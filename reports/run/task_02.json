@@ -1,0 +1,18 @@
+{
+ "task_id": "task_02",
+ "category": "options_arguments",
+ "title": "Deduplicated values for multiple options and variadic arguments",
+ "status": "accepted",
+ "reason": "",
+ "files": [
+  "src/click/core.py"
+ ],
+ "lines_added": 32,
+ "attempts": 2,
+ "retries": 0,
+ "nop": 0.0,
+ "oracle": 1.0,
+ "tokens": 62222,
+ "cost": 0.377,
+ "seconds": 320.9
+}

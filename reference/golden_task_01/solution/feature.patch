@@ -1,0 +1,96 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..61f8c42 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import Duration as Duration
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..0340e68 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,11 +4,13 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+ import uuid
+ from datetime import datetime
++from datetime import timedelta
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+@@ -590,6 +592,65 @@ class DateTime(ParamType[datetime]):
+         return "DateTime"
+ 
+ 
++class Duration(ParamType[timedelta]):
++    """Convert a compact duration such as ``1h30m`` to a
++    :class:`~datetime.timedelta`.
++
++    A duration is one or more whole numbers, each followed by a unit: ``w``
++    (weeks), ``d`` (days), ``h`` (hours), ``m`` (minutes) or ``s`` (seconds).
++    Units are case-insensitive, must go from largest to smallest, and may each
++    appear once. A number without a unit is a number of seconds.
++    """
++
++    name = "duration"
++
++    _units: t.ClassVar[dict[str, int]] = {
++        "w": 604800,
++        "d": 86400,
++        "h": 3600,
++        "m": 60,
++        "s": 1,
++    }
++    _pattern: t.ClassVar[re.Pattern[str]] = re.compile(
++        "(?=[0-9])" + "".join(f"(?:([0-9]+){unit})?" for unit in _units), re.I | re.A
++    )
++
++    def _parse(self, value: str) -> timedelta | None:
++        if value.isascii() and value.isdigit():
++            amounts = {"s": value}
++        elif (match := self._pattern.fullmatch(value)) is not None:
++            amounts = dict(zip(self._units, match.groups(), strict=True))
++        else:
++            return None
++
++        try:
++            return timedelta(
++                seconds=sum(
++                    int(amount) * self._units[unit]
++                    for unit, amount in amounts.items()
++                    if amount is not None
++                )
++            )
++        except (OverflowError, ValueError):
++            # Larger than timedelta, or than int() is willing to parse.
++            return None
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> timedelta:
++        rv = value if isinstance(value, timedelta) else self._parse(str(value))
++
++        if rv is None:
++            self.fail(
++                _("{value!r} is not a valid duration.").format(value=value), param, ctx
++            )
++
++        return rv
++
++    def __repr__(self) -> str:
++        return "Duration"
++
++
+ class _NumberParamTypeBase(
+     ParamType[_ValueT_co], t.Generic[_ValueT_contra, _ValueT_co]
+ ):

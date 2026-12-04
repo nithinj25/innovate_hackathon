@@ -1,0 +1,150 @@
+{
+ "run": {
+  "steps": 13,
+  "stop": "done",
+  "repaired": false
+ },
+ "verdicts": [
+  {
+   "idea": {
+    "title": "Unique-prefix matching for Choice",
+    "category": "parameter_types",
+    "summary": "A new `allow_prefix=True` flag on `click.Choice` that accepts an unambiguous prefix of a choice, such as `sta` for `start`, and returns the full original choice.",
+    "motivation": "Tools with long choice names (subcommand-like modes, log levels, output formats) often want git- or argparse-style abbreviations, so users can type `--format js` for `json`. Today users must write a custom ParamType that copies Choice's normalisation logic to get this.",
+    "public_api": [
+     "click.Choice(choices, case_sensitive=True, allow_prefix=False)",
+     "click.Choice(...).allow_prefix",
+     "click.Choice(...).to_info_dict()['allow_prefix']"
+    ],
+    "primary_symbol": "click.types.Choice",
+    "grounding_symbols": [
+     "click.types.Choice.convert",
+     "click.types.Choice.normalize_choice",
+     "click.types.Choice._normalized_mapping",
+     "click.types.Choice.get_invalid_choice_message",
+     "click.types.Choice.to_info_dict",
+     "click.types.ParamType.fail"
+    ],
+    "observed_facts": [
+     "Choice.__init__ signature is (self, choices, case_sensitive=True); passing allow_prefix=True raises TypeError: Choice.__init__() got an unexpected keyword argument 'allow_prefix'",
+     "Choice(['status','start','stop']).convert('sta', None, None) raises BadParameter: 'sta' is not one of 'status', 'start', 'stop'.",
+     "Choice.convert normalises the input with normalize_choice (token_normalize_func, then casefold when case_sensitive=False) and compares it for equality against _normalized_mapping values",
+     "Choice.to_info_dict returns choices and case_sensitive merged with the ParamType info dict"
+    ],
+    "search_terms": [
+     "allow_prefix",
+     "prefix_match",
+     "allow_abbrev",
+     "ambiguous"
+    ],
+    "probe": "import click\nc = click.Choice(['start', 'status', 'stop', 'stopall'], allow_prefix=True)\nassert c.convert('star', None, None) == 'start'\nassert c.convert('stop', None, None) == 'stop'\nassert c.convert('stopa', None, None) == 'stopall'\ntry:\n    c.convert('sta', None, None)\n    raise AssertionError('expected failure')\nexcept click.BadParameter as e:\n    assert \"ambiguous\" in str(e), str(e)\nci = click.Choice(['JSON', 'yaml'], case_sensitive=False, allow_prefix=True)\nassert ci.convert('js', None, None) == 'JSON'\nassert c.to_info_dict()['allow_prefix'] is True\nassert click.Choice(['a']).allow_prefix is False",
+    "estimated_lines": 45
+   },
+   "ok": false,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "'ambiguous' matches at base: src/click/core.py:1578:                    # somewhat ambiguous: if there are codepaths which lead to\n'ambiguous' matches at upstream main: src/click/core.py:1601:                    # somewhat ambiguous: if there are codepaths which lead to",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": ""
+   }
+  },
+  {
+   "idea": {
+    "title": "Allowed file extensions on Path",
+    "category": "parameter_types",
+    "summary": "A new `extensions=` argument on `click.Path` that rejects any value whose filename does not end in one of the listed suffixes, compared case-insensitively.",
+    "motivation": "CLIs that load config or data files (`.json`, `.yaml`, `.tar.gz`) often check the file extension by hand in a callback after Path conversion. Putting the check in the type gives a consistent `Invalid value` error and makes the rule visible to `to_info_dict` consumers.",
+    "public_api": [
+     "click.Path(..., extensions=('.json', '.yaml'))",
+     "click.Path(...).extensions",
+     "click.Path(...).to_info_dict()['extensions']"
+    ],
+    "primary_symbol": "click.types.Path",
+    "grounding_symbols": [
+     "click.types.Path.__init__",
+     "click.types.Path.convert",
+     "click.types.Path.to_info_dict",
+     "click.types.Path.coerce_path_result",
+     "click.utils.format_filename",
+     "click.types.ParamType.fail"
+    ],
+    "observed_facts": [
+     "Path.__init__ signature is (self, exists=False, file_okay=True, dir_okay=True, writable=False, readable=True, resolve_path=False, allow_dash=False, path_type=None, executable=False); extensions= raises TypeError: Path.__init__() got an unexpected keyword argument 'extensions'",
+     "Path.convert skips all checks when file_okay and allow_dash and the value is '-'",
+     "Path errors use the template \"{name} {filename!r} does not exist.\" where name is self.name.title(), and self.name is 'file', 'directory' or 'path' depending on file_okay/dir_okay",
+     "click.Path().to_info_dict() == {'exists': False, 'file_okay': True, 'dir_okay': True, 'writable': False, 'readable': True, 'allow_dash': False, 'param_type': 'Path', 'name': 'path'}",
+     "click.Path().convert('a.txt', None, None) returns 'a.txt' when the file does not exist and exists=False"
+    ],
+    "search_terms": [
+     "extensions=",
+     "self\\.extensions",
+     "allowed extension",
+     "self\\.suffixes"
+    ],
+    "probe": "import click\np = click.Path(dir_okay=False, extensions=('.json', '.tar.gz'))\nassert p.convert('cfg.JSON', None, None) == 'cfg.JSON'\nassert p.convert('dump.tar.gz', None, None) == 'dump.tar.gz'\ntry:\n    p.convert('cfg.txt', None, None)\n    raise AssertionError('expected failure')\nexcept click.BadParameter as e:\n    assert str(e) == \"File 'cfg.txt' does not have an allowed extension: '.json', '.tar.gz'.\", str(e)\nd = click.Path(allow_dash=True, extensions=('.json',))\nassert d.convert('-', None, None) == '-'\ntry:\n    click.Path(extensions=('json',))\n    raise AssertionError('expected ValueError')\nexcept ValueError:\n    pass\nassert p.to_info_dict()['extensions'] == ('.json', '.tar.gz')\nassert click.Path().to_info_dict()['extensions'] is None",
+    "estimated_lines": 40
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": ""
+   }
+  },
+  {
+   "idea": {
+    "title": "Duration parameter type returning timedelta",
+    "category": "parameter_types",
+    "summary": "A new `click.Duration` ParamType that turns strings like `1h30m`, `2d`, `45s` or a bare integer (seconds) into a `datetime.timedelta`.",
+    "motivation": "Timeouts, retention periods and intervals are among the most common CLI options, and every project writes its own regex-based converter for `30s`/`5m`/`1h`. A built-in type gives one documented grammar and consistent error messages.",
+    "public_api": [
+     "click.Duration()",
+     "click.types.Duration",
+     "click.Duration().convert('1h30m', None, None) -> datetime.timedelta(seconds=5400)",
+     "click.Duration().name == 'duration'"
+    ],
+    "primary_symbol": "click.types.ParamType",
+    "grounding_symbols": [
+     "click.types.ParamType.convert",
+     "click.types.ParamType.fail",
+     "click.types.ParamType.to_info_dict",
+     "click.types.DateTime",
+     "click.types._NumberParamTypeBase.convert"
+    ],
+    "observed_facts": [
+     "click.Duration raises AttributeError: Duration (no such type exists)",
+     "click.STRING.convert('1h30m', None, None) returns the plain string '1h30m'",
+     "ParamType docstring requires convert to accept values already of the target type and to work with ctx and param set to None",
+     "DateTime.convert returns the value unchanged if it is already a datetime, otherwise calls self.fail with an ngettext message",
+     "_NumberParamTypeBase.convert fails with \"{value!r} is not a valid {number_type}.\"",
+     "click/__init__.py re-exports types via lines like `from .types import DateTime as DateTime`"
+    ],
+    "search_terms": [
+     "class Duration",
+     "timedelta",
+     "is not a valid duration",
+     "TimeDelta"
+    ],
+    "probe": "import click, datetime\nd = click.Duration()\nassert d.name == 'duration'\nassert d.convert('1h30m', None, None) == datetime.timedelta(hours=1, minutes=30)\nassert d.convert('2d', None, None) == datetime.timedelta(days=2)\nassert d.convert('1w2d3h4m5s', None, None) == datetime.timedelta(weeks=1, days=2, hours=3, minutes=4, seconds=5)\nassert d.convert('90', None, None) == datetime.timedelta(seconds=90)\ntd = datetime.timedelta(minutes=3)\nassert d.convert(td, None, None) is td\nfor bad in ['', '1x', '30m1h', '1h1h', 'h', '-5s']:\n    try:\n        d.convert(bad, None, None)\n        raise AssertionError(bad)\n    except click.BadParameter as e:\n        assert str(e) == f\"{bad!r} is not a valid duration.\", str(e)\n\n@click.command()\n@click.option('--timeout', type=click.Duration())\ndef cli(timeout):\n    click.echo(int(timeout.total_seconds()))\n\nfrom click.testing import CliRunner\nr = CliRunner().invoke(cli, ['--timeout', '1m5s'])\nassert r.output == '65\\n', r.output",
+    "estimated_lines": 60
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": ""
+   }
+  }
+ ]
+}

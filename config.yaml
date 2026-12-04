@@ -1,0 +1,78 @@
+# All tunables (CLAUDE.md section 6).
+repo:
+  url: https://github.com/pallets/click.git
+  tag: "8.5.1"
+  base_commit: cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+  license: BSD-3-Clause
+  # click main when novelty was last checked; pinned so runs and replay agree.
+  upstream_commit: 08b803cf32ceb2ae6a772c62d5da42757a897d44
+docker:
+  # Digest from the Docker Hub API on 2026-12-03. Not yet pulled: see `make check-base`.
+  python_image: python:3.12-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+  pytest: "9.2.0"
+  pytest_json_report: "1.5.0"
+  label: "task-factory=1"          # on every image and container the factory makes
+  factory_image: task-factory:local
+categories: [parameter_types, options_arguments, commands_context, help_errors, terminal_testing]
+models:
+  discover: claude-opus-5-5
+  spec: claude-opus-5-5
+  tests: claude-opus-5-5
+  implement: claude-opus-5-5
+  arbiter: claude-opus-5-5
+  instruct: claude-opus-5-5
+  filter: claude-opus-5-5
+  judge: claude-opus-5-5
+  summarise: claude-haiku-5-5      # "cheap model" (phase 3)
+  solvability: claude-sonnet-5-5   # must differ from implement (phase 7)
+# Models when llm.backend is claude_code (a Claude subscription through the `claude` CLI).
+# Cheaper models while there is no API access; solvability differs from implement.
+models_claude_code:
+  discover: claude-sonnet-5-5
+  spec: claude-sonnet-5-5
+  tests: claude-sonnet-5-5
+  implement: claude-sonnet-5-5
+  arbiter: claude-sonnet-5-5
+  instruct: claude-sonnet-5-5
+  filter: claude-haiku-5-5
+  judge: claude-sonnet-5-5
+  summarise: claude-haiku-5-5
+  solvability: claude-haiku-5-5
+llm:
+  backend: claude_code             # claude_code (subscription CLI) or api (API key)
+  cli_timeout: 1800                # seconds per CLI run
+  cli_retry_delays: [30, 60, 120, 240]   # backoff on rate limits and overload
+  max_budget_usd: null             # optional cap per agent run (notional on a subscription)
+  max_tokens: 64000
+  max_retries: 8                   # SDK retries with exponential backoff
+  effort: {default: high, summarise: low, filter: medium}
+  json_retries: 2
+# USD per million tokens, cached 2026-11-03. Cache writes cost 1.25x input.
+prices:
+  claude-opus-5-5: {input: 4.0, output: 20.0, cache_read: 0.20}
+  claude-sonnet-5-5: {input: 2.0, output: 10.0, cache_read: 0.10}
+  claude-haiku-5-5: {input: 0.10, output: 0.50, cache_read: 0.01, long_above: 100000, long_factor: 5}
+limits:
+  max_impl_rounds: 3
+  max_agent_steps: 40
+  token_budget: 400000
+  lint_retries: 3
+  arbiter_calls: 1
+feature_lines: {min: 30, max: 150}
+ideas_per_category: 3
+stability_runs: 3
+mutation:
+  mutants_per_task: {min: 10, max: 20}
+  min_kill_rate: 0.70
+harbor:
+  timeout_sec: 1800
+# Real click test files shown to the test writer as style examples, per category.
+test_examples:
+  parameter_types: [tests/test_types/test_Path.py, tests/test_types/test_IntRange.py]
+  options_arguments: [tests/test_options.py, tests/test_arguments.py]
+  commands_context: [tests/test_commands.py, tests/test_context.py]
+  help_errors: [tests/test_formatting.py, tests/test_options.py]
+  terminal_testing: [tests/test_utils/test_style.py, tests/test_testing.py]
+example_chars: 12000          # per example file shown to the test writer
+behaviours: {min: 3, max: 15}
+tool_output_chars: 8000       # test output returned to the implementer per call

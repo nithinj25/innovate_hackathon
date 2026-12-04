@@ -1,0 +1,21 @@
+.venv/bin/python -m factory.main replay task_04
+
+== task_04 help_errors: Named option groups in help output
+  spec: 15 behaviours
+  tests: 30 functions
+  implement: ok after 1 round(s)
+  split: 33 F2P, 1 new P2P
+  instruct: 6437 chars
+  package: written
+  validate: lint ok, precheck ok, nop 0.0, oracle 1.0
+  -> accepted
+
+# Factory run
+
+| task | category | title | status | lines | nop | oracle | tokens | cost | s |
+|---|---|---|---|---|---|---|---|---|---|
+| task_04 | help_errors | Named option groups in help output | accepted | 34 | 0.0 | 1.0 | 0 | $0.00 | 142.9 |
+
+LLM: 5 calls (5 cached), 0 output tokens, $0.00 notional (subscription)
+
+1/1 tasks accepted

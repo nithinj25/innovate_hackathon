@@ -1,0 +1,118 @@
+id: task_01
+slug: path_extensions
+title: Allowed file extensions on Path
+category: parameter_types
+summary: Adds an `extensions=` argument to `click.Path`. When it is set, any value whose filename does
+  not end in one of the listed suffixes is rejected. The comparison ignores case. The check runs before
+  any filesystem check and is skipped for an allowed dash. It reports a standard `Invalid value` error
+  that names the allowed suffixes. When the argument is given, `to_info_dict()` includes an `extensions`
+  key.
+motivation: CLIs that load config or data files (`.json`, `.yaml`, `.tar.gz`) often check the extension
+  by hand in a callback after Path conversion. Putting the check in the type gives a consistent `Invalid
+  value` error, removes callback boilerplate and lets `to_info_dict` consumers see the rule.
+public_api:
+- click.Path(..., extensions=('.json', '.yaml'))
+- 'click.Path(...).extensions  # tuple[str, ...] | None'
+- click.Path(extensions=(...)).to_info_dict()['extensions']
+behaviours:
+  B1: 'click.Path(extensions=(''.json'', ''.yaml'')).extensions == (''.json'', ''.yaml''): any sequence
+    of strings given is stored as a tuple, in the given order and case. click.Path().extensions is None.'
+  B2: With extensions set, convert returns the value unchanged when the value, decoded with os.fsdecode,
+    ends case-insensitively with any listed extension. click.Path(dir_okay=False, extensions=('.json',
+    '.tar.gz')).convert('cfg.JSON', None, None) == 'cfg.JSON', and .convert('dump.tar.gz', None, None)
+    == 'dump.tar.gz'. The file does not need to exist when exists=False. A listed extension in upper case,
+    such as ('.JSON',), accepts 'cfg.json'.
+  B3: 'With extensions set, a value that ends in none of the listed extensions raises click.BadParameter.
+    Its str() is "{name} {filename!r} does not have an allowed extension: {extensions}.", where name is
+    self.name.title(), filename is format_filename(value), and extensions joins repr() of each configured
+    extension, in the given order and case, with '', ''. Example: click.Path(dir_okay=False, extensions=(''.json'',
+    ''.tar.gz'')).convert(''cfg.txt'', None, None) raises with message "File ''cfg.txt'' does not have
+    an allowed extension: ''.json'', ''.tar.gz''."'
+  B4: 'The name prefix follows the existing Path naming. click.Path(extensions=(''.json'',)).convert(''a.txt'',
+    None, None) raises with message "Path ''a.txt'' does not have an allowed extension: ''.json''." With
+    file_okay=False, the prefix is ''Directory''.'
+  B5: 'The extension check runs before os.stat and before every existence, file/dir and permission check,
+    and it uses the value as given (before resolve_path). click.Path(exists=True, extensions=(''.json'',)).convert(''missing.txt'',
+    None, None) raises with the ''does not have an allowed extension'' message, not the ''does not exist.''
+    message. A value that passes the extension check still goes through the existing checks unchanged:
+    with exists=True, ''missing.json'' fails with "Path ''missing.json'' does not exist."'
+  B6: Matching is a plain suffix test on the whole value, and a multi-part suffix is matched as a whole.
+    With extensions=('.tar.gz',), 'a.tar.gz' is accepted and 'a.gz' is rejected. With extensions=('.json',),
+    'dir/sub/cfg.json' is accepted and 'cfg.json.bak' is rejected.
+  B7: 'When file_okay and allow_dash are both true and the value is ''-'', the extension check is skipped.
+    click.Path(allow_dash=True, extensions=(''.json'',)).convert(''-'', None, None) == ''-''. With allow_dash=False,
+    ''-'' is rejected with "Path ''-'' does not have an allowed extension: ''.json''."'
+  B8: click.Path(extensions=('json',)) raises ValueError with message "Extension {extension!r} must start
+    with '.'.", i.e. "Extension 'json' must start with '.'.". click.Path(extensions=()) raises ValueError
+    with message "'extensions' must not be empty."
+  B9: 'path_type still applies to accepted values. click.Path(path_type=pathlib.Path, extensions=(''.json'',)).convert(''a.json'',
+    None, None) == pathlib.Path(''a.json''). A pathlib.Path input value is checked through os.fsdecode,
+    so pathlib.Path(''a.txt'') is rejected with "Path ''a.txt'' does not have an allowed extension: ''.json''."'
+  B10: 'On the command line, an option @click.option(''--cfg'', type=click.Path(extensions=(''.json'',)))
+    invoked with ''--cfg cfg.txt'' exits with code 2. Its output contains "Invalid value for ''--cfg'':
+    Path ''cfg.txt'' does not have an allowed extension: ''.json''." Invoked with ''--cfg cfg.json'',
+    it passes ''cfg.json'' to the callback and exits with code 0.'
+  B11: 'With multiple=True, each value is checked. ''--cfg a.json --cfg b.txt'' exits with code 2 and
+    names ''b.txt'' in the error. Values from an envvar are checked the same way: an option with envvar=''CFG''
+    and the environment CFG=b.txt exits with code 2 and shows the same allowed-extension message.'
+  B12: 'When extensions is given, to_info_dict() has an ''extensions'' key that holds the stored tuple.
+    click.Path(dir_okay=False, extensions=(''.json'', ''.tar.gz'')).to_info_dict()[''extensions''] ==
+    (''.json'', ''.tar.gz''). When extensions is None, the key is absent, and click.Path().to_info_dict()
+    still equals {''exists'': False, ''file_okay'': True, ''dir_okay'': True, ''writable'': False, ''readable'':
+    True, ''allow_dash'': False, ''param_type'': ''Path'', ''name'': ''path''}.'
+  B13: Without extensions, Path behaves exactly as before. click.Path().convert('a.txt', None, None) ==
+    'a.txt', every existing error message is unchanged, and shell_complete returns the same CompletionItem
+    as before whether or not extensions is set.
+defaults:
+- "extensions: None \u2014 no extension check is performed and to_info_dict() has no 'extensions' key"
+exact_messages:
+- '{name} {filename!r} does not have an allowed extension: {extensions}.'
+- Extension {extension!r} must start with '.'.
+- '''extensions'' must not be empty.'
+existing_messages:
+- Invalid value for
+- '{name} {filename!r} does not exist.'
+in_scope:
+- Case-insensitive suffix check on str, bytes and os.PathLike values in Path.convert
+- Validation of the extensions argument in Path.__init__ (ValueError for missing leading dot or empty
+  sequence)
+- Skipping the check for an allowed dash ('-')
+- Interaction with exists, resolve_path, path_type and dir_okay/file_okay naming
+- Command-line errors via CliRunner, including multiple=True and envvar values
+- Conditional 'extensions' key in Path.to_info_dict()
+out_of_scope:
+- Filtering shell completion candidates by extension (shell_complete stays unchanged)
+- Showing allowed extensions in help text or the metavar
+- Interaction with prompt and show_default (no special handling beyond normal conversion)
+- Adding extensions to click.File
+- Glob or regex patterns, and treating a bare string argument specially
+- Exempting existing directories from the check
+observed_facts:
+- 'Path.__init__ signature is (self, exists=False, file_okay=True, dir_okay=True, writable=False, readable=True,
+  resolve_path=False, allow_dash=False, path_type=None, executable=False); extensions= raises TypeError:
+  Path.__init__() got an unexpected keyword argument ''extensions'''
+- Path.convert skips all checks when file_okay and allow_dash and the value is '-'
+- Path errors use the template "{name} {filename!r} does not exist." where name is self.name.title(),
+  and self.name is 'file', 'directory' or 'path' depending on file_okay/dir_okay
+- 'click.Path().to_info_dict() == {''exists'': False, ''file_okay'': True, ''dir_okay'': True, ''writable'':
+  False, ''readable'': True, ''allow_dash'': False, ''param_type'': ''Path'', ''name'': ''path''}'
+- click.Path().convert('a.txt', None, None) returns 'a.txt' when the file does not exist and exists=False
+- Probe of the new API at the base commit ends with TypeError.
+grounding_symbols:
+- click.types.Path
+- click.types.Path.__init__
+- click.types.Path.convert
+- click.types.Path.to_info_dict
+- click.types.Path.coerce_path_result
+- click.types.Path.shell_complete
+- click.utils.format_filename
+- click.types.ParamType.fail
+docs_change: ":param extensions: A sequence of allowed filename suffixes, each starting with a dot, such\
+  \ as ``('.json', '.tar.gz')``. The value must end with one of them, compared case-insensitively, or\
+  \ it is rejected with an \"Invalid value\" error that lists the allowed suffixes. This check runs before\
+  \ the existence and permission checks and does not depend on ``exists``. It is skipped for ``-`` when\
+  \ ``allow_dash`` is enabled. If ``None`` (the default), no extension check is done. When set, ``to_info_dict()``\
+  \ includes the allowed extensions under the ``extensions`` key.\n\n.. versionchanged:: 8.5.1\n    Added\
+  \ the ``extensions`` parameter."
+existing_names:
+- Path

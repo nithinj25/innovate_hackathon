@@ -1,0 +1,151 @@
+{
+ "run": {
+  "steps": 16,
+  "stop": "done",
+  "repaired": false
+ },
+ "verdicts": [
+  {
+   "idea": {
+    "title": "Named option groups in help output",
+    "category": "help_errors",
+    "summary": "A new `help_group` argument on options makes `--help` list those options under their own headed section, such as \"Network:\", separate from the default \"Options:\" section.",
+    "motivation": "CLIs with dozens of options produce one long, flat \"Options:\" list that is hard to scan, so users ask to group related flags the way argparse argument groups do. Today the only way is to override `format_options` in a subclass, which is boilerplate every large project rewrites.",
+    "public_api": [
+     "click.Option(param_decls, help_group='Network')",
+     "@click.option('--host', help_group='Network')",
+     "click.Option.help_group attribute (default None)",
+     "Option.to_info_dict()['help_group']"
+    ],
+    "primary_symbol": "click.core.Command.format_options",
+    "grounding_symbols": [
+     "click.core.Command.format_options",
+     "click.core.Group.format_options",
+     "click.core.Option.get_help_record",
+     "click.core.Option.to_info_dict",
+     "click.formatting.HelpFormatter.section",
+     "click.formatting.HelpFormatter.write_dl"
+    ],
+    "observed_facts": [
+     "Passing help_group to click.option raises: TypeError: Parameter.__init__() got an unexpected keyword argument 'help_group'",
+     "Command.format_options collects every non-Argument help record into one list and writes it under formatter.section(_(\"Options\"))",
+     "Option.get_help_record returns None for hidden options, so they never appear in help",
+     "Group.format_options calls super().format_options and then format_commands, so the Commands section comes after the option sections",
+     "Current help for a command with --host and a hidden --debug is 'Options:\\n  --host TEXT  h\\n  --help       Show this message and exit.'"
+    ],
+    "search_terms": [
+     "help_group",
+     "option_group",
+     "help_section"
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option('--host', help='Host.', help_group='Network')\n@click.option('--verbose', is_flag=True, help='Chatty.')\n@click.option('--port', type=int, help='Port.', help_group='Network')\n@click.option('--secret', hidden=True, help_group='Hidden')\ndef cli(host, verbose, port, secret):\n    pass\n\nout = CliRunner().invoke(cli, ['--help']).output\nassert 'Options:\\n  --verbose' in out, out\nassert 'Network:\\n  --host TEXT' in out, out\nassert out.index('Options:') < out.index('Network:'), out\nassert out.index('--host') < out.index('--port'), out\nassert 'Hidden:' not in out, out\nassert cli.params[0].to_info_dict()['help_group'] == 'Network'\n",
+    "estimated_lines": 45
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": ""
+   }
+  },
+  {
+   "idea": {
+    "title": "Actionable tip line on Click exceptions",
+    "category": "help_errors",
+    "summary": "`ClickException`, `UsageError` and `BadParameter` take a keyword-only `tip` that `show()` prints as an extra \"Tip: ...\" line after the \"Error: ...\" line.",
+    "motivation": "Applications often want to tell the user how to fix an error, such as \"Run 'app init' first\", but adding it to the message makes the Error line long and mixes diagnosis with remedy. A separate tip keeps `str(exc)` and `format_message()` unchanged while giving users a consistent, separate remedy line.",
+    "public_api": [
+     "click.ClickException(message, *, tip=None)",
+     "click.UsageError(message, ctx=None, *, tip=None)",
+     "click.BadParameter(message, ctx=None, param=None, param_hint=None, *, tip=None)",
+     "ClickException.tip attribute (default None)"
+    ],
+    "primary_symbol": "click.exceptions.ClickException.show",
+    "grounding_symbols": [
+     "click.exceptions.ClickException",
+     "click.exceptions.ClickException.show",
+     "click.exceptions.UsageError.show",
+     "click.exceptions.BadParameter",
+     "click.exceptions.FileError"
+    ],
+    "observed_facts": [
+     "click.ClickException('bad', tip='do x') raises TypeError: ClickException.__init__() got an unexpected keyword argument 'tip'",
+     "click.UsageError('bad', tip='do x') raises TypeError: UsageError.__init__() got an unexpected keyword argument 'tip'",
+     "Raising ClickException('Config missing') in a command gives output 'Error: Config missing\\n' and exit code 1",
+     "ClickException.show echoes _(\"Error: {message}\") using self.show_color; UsageError.show first echoes the usage line and a \"Try '... --help' for help.\" line",
+     "FileError already uses a positional parameter named hint for the reason text, so the new name must differ"
+    ],
+    "search_terms": [
+     "tip=",
+     "self\\.tip",
+     "Tip: "
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n\n@click.command()\ndef a():\n    raise click.ClickException('Config missing', tip=\"Run 'app init' first.\")\n\n@click.command()\n@click.option('--n', type=int)\ndef b(n):\n    raise click.BadParameter('must be even', param_hint='--n', tip='Try 2 or 4.')\n\nr = CliRunner()\nres = r.invoke(a, [])\nassert res.output == \"Error: Config missing\\nTip: Run 'app init' first.\\n\", repr(res.output)\nassert str(res.exception) == 'Config missing'\nres = r.invoke(b, ['--n', '3'])\nassert res.output.endswith(\"Error: Invalid value for '--n': must be even\\nTip: Try 2 or 4.\\n\"), repr(res.output)\nassert click.UsageError('x').tip is None\n",
+    "estimated_lines": 35
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": ""
+   }
+  },
+  {
+   "idea": {
+    "title": "Custom usage line text for commands",
+    "category": "help_errors",
+    "summary": "A new `usage` argument on `Command` and `Group` replaces the generated text after the program name on the \"Usage:\" line, in both help pages and usage errors.",
+    "motivation": "Generated usage lines like `[OPTIONS] [SRC]... DEST` are often misleading for commands with custom parsing, extra args or mutually exclusive forms, and users ask for an override like argparse's `usage=`. Today the only way is to override `collect_usage_pieces` or `format_usage` in a subclass.",
+    "public_api": [
+     "click.Command(name, usage='SRC... DEST')",
+     "@click.command(usage='SRC... DEST')",
+     "@click.group(usage='[--debug] COMMAND')",
+     "click.Command.usage attribute (default None)",
+     "Command.to_info_dict(ctx)['usage']"
+    ],
+    "primary_symbol": "click.core.Command.format_usage",
+    "grounding_symbols": [
+     "click.core.Command.format_usage",
+     "click.core.Command.collect_usage_pieces",
+     "click.core.Command.get_usage",
+     "click.core.Command.to_info_dict",
+     "click.core.Group.collect_usage_pieces",
+     "click.exceptions.UsageError.show",
+     "click.formatting.HelpFormatter.write_usage"
+    ],
+    "observed_facts": [
+     "@click.command(usage='SRC... DEST') raises TypeError: Command.__init__() got an unexpected keyword argument 'usage'",
+     "Command.format_usage calls formatter.write_usage(ctx.command_path, ' '.join(self.collect_usage_pieces(ctx)))",
+     "A missing argument currently prints \"Usage: c2 [OPTIONS] [SRC]... DEST\\nTry 'c2 --help' for help.\\n\\nError: Missing argument 'DEST'.\\n\" with exit code 2",
+     "UsageError.show prints self.ctx.get_usage(), so usage errors reuse format_usage",
+     "Command.to_info_dict currently has keys name, params, help, epilog, short_help, hidden, deprecated"
+    ],
+    "search_terms": [
+     "usage=",
+     "self\\.usage\\b",
+     "custom_usage"
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n\n@click.command(usage='SRC... DEST')\n@click.argument('src', nargs=-1)\n@click.argument('dest')\ndef cp(src, dest):\n    pass\n\n@click.command(usage='')\ndef bare():\n    pass\n\nr = CliRunner()\nassert r.invoke(cp, ['--help']).output.startswith('Usage: cp SRC... DEST\\n')\nres = r.invoke(cp, [])\nassert res.output.startswith(\"Usage: cp SRC... DEST\\nTry 'cp --help' for help.\"), repr(res.output)\nassert r.invoke(bare, ['--help']).output.startswith('Usage: bare\\n')\nassert cp.to_info_dict(click.Context(cp))['usage'] == 'SRC... DEST'\n",
+    "estimated_lines": 25
+   },
+   "ok": false,
+   "checks": {
+    "size": "estimated 25 lines, outside 30-150",
+    "grounding symbols exist": "",
+    "not in click or upstream": "'usage=' matches at base: src/click/formatting.py:167:            prefix = \"{usage} \".format(usage=_(\"Usage:\"))\n'usage=' matches at upstream main: src/click/formatting.py:176:            prefix = \"{usage} \".format(usage=_(\"Usage:\"))",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": ""
+   }
+  }
+ ]
+}

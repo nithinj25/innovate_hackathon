@@ -1,0 +1,18 @@
+{
+ "task_id": "task_04",
+ "category": "help_errors",
+ "title": "Named option groups in help output",
+ "status": "accepted",
+ "reason": "",
+ "files": [
+  "src/click/core.py"
+ ],
+ "lines_added": 34,
+ "attempts": 1,
+ "retries": 0,
+ "nop": 0.0,
+ "oracle": 1.0,
+ "tokens": 0,
+ "cost": 0.0,
+ "seconds": 142.9
+}

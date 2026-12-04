@@ -1,0 +1,31 @@
+[project]
+name = "task-factory"
+version = "0.1.0"
+description = "Generates validated Harbor coding tasks from pallets/click"
+requires-python = ">=3.11"
+dependencies = [
+    "harbor==0.25.*",
+    "anthropic",
+    "langgraph",
+    "pydantic>=2",
+    "jinja2",
+    "pyyaml",
+    "mcp>=2.3,<3",   # serves agent tools to the claude CLI (claude_code backend)
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["factory*"]
+
+[tool.setuptools.package-data]
+factory = ["prompts/*", "templates/*"]
+
+[tool.pytest.ini_options]
+# Explicit: factory/lint/test_lint.py is a module, not a test file.
+testpaths = ["tests"]

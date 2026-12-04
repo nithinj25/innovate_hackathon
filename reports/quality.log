@@ -1,0 +1,17 @@
+.venv/bin/python -m factory.main quality
+task_01: instruction covers 13/13 behaviours
+task_02: instruction covers 15/15 behaviours
+task_03: instruction covers 15/15 behaviours
+task_04: instruction covers 15/15 behaviours
+task_05: instruction covers 14/14 behaviours
+task_01 vs task_02: shared symbols none, shared files none, wording overlap 0.29
+task_01 vs task_03: shared symbols none, shared files none, wording overlap 0.27
+task_01 vs task_04: shared symbols none, shared files none, wording overlap 0.21
+task_01 vs task_05: shared symbols none, shared files none, wording overlap 0.23
+task_02 vs task_03: shared symbols none, shared files ['src/click/core.py'], wording overlap 0.26
+task_02 vs task_04: shared symbols none, shared files ['src/click/core.py'], wording overlap 0.27
+task_02 vs task_05: shared symbols none, shared files none, wording overlap 0.2
+task_03 vs task_04: shared symbols ['click.core.Command'], shared files ['src/click/core.py'], wording overlap 0.27
+task_03 vs task_05: shared symbols none, shared files none, wording overlap 0.22
+task_04 vs task_05: shared symbols none, shared files none, wording overlap 0.21
+make: *** [Makefile:33: quality] Error 1

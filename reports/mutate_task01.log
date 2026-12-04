@@ -1,0 +1,2 @@
+.venv/bin/python -m factory.main mutate
+task_01: killed 20/20 (100%)

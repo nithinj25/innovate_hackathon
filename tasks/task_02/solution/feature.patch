@@ -1,0 +1,103 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..7fc77b0 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -121,6 +121,20 @@ def _format_deprecated_suffix(deprecated: bool | str) -> str:
+     return ""
+ 
+ 
++def _unique_values(values: cabc.Iterable[t.Any]) -> tuple[t.Any, ...]:
++    """Return a tuple of ``values`` with repeated items removed, keeping the
++    first occurrence of each in its original order. Items are compared with
++    ``==`` so unhashable values are supported.
++    """
++    result: list[t.Any] = []
++
++    for value in values:
++        if not any(value == seen for seen in result):
++            result.append(value)
++
++    return tuple(result)
++
++
+ def batch(iterable: cabc.Iterable[V], batch_size: int) -> list[tuple[V, ...]]:
+     return list(zip(*repeat(iter(iterable), batch_size), strict=False))
+ 
+@@ -2255,6 +2269,13 @@ class Parameter(ABC):
+                         cannot be required, a ValueError will be raised otherwise.
+     :param help: the help string. It is dedented and get a deprecated label if
+         appropriate.
++    :param unique: If ``True``, repeated values are removed after type
++        conversion, keeping the first occurrence of each in its original
++        order. Values are compared with ``==``. Only valid with
++        ``multiple=True`` or ``nargs=-1``.
++
++    .. versionadded:: 8.5.1
++        The ``unique`` parameter.
+ 
+     .. versionchanged:: 8.5.1
+         New ``help`` parameter to replace the one from :class:`Option` and
+@@ -2324,6 +2345,7 @@ class Parameter(ABC):
+     )
+     deprecated: bool | str
+     help: str | None
++    unique: bool
+ 
+     def __init__(
+         self,
+@@ -2352,6 +2374,7 @@ class Parameter(ABC):
+         | None = None,
+         deprecated: bool | str = False,
+         help: str | None = None,
++        unique: bool = False,
+     ) -> None:
+         self.name, self.opts, self.secondary_opts = self._parse_decls(
+             param_decls or (), expose_value
+@@ -2383,6 +2406,11 @@ class Parameter(ABC):
+         self._custom_shell_complete = shell_complete
+         self.deprecated = deprecated
+ 
++        if unique and not (multiple or nargs == -1):
++            raise TypeError("'unique' is only valid with 'multiple' or nargs=-1.")
++
++        self.unique = unique
++
+         if help:
+             help = inspect.cleandoc(help)
+ 
+@@ -2426,7 +2454,7 @@ class Parameter(ABC):
+ 
+         .. versionadded:: 8.0
+         """
+-        return {
++        info_dict: dict[str, t.Any] = {
+             "name": self.name,
+             "param_type_name": self.param_type_name,
+             "opts": self.opts,
+@@ -2440,6 +2468,11 @@ class Parameter(ABC):
+             "help": self.help,
+         }
+ 
++        if self.unique:
++            info_dict["unique"] = True
++
++        return info_dict
++
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"
+ 
+@@ -2661,6 +2694,14 @@ class Parameter(ABC):
+         else:
+             value = self.type_cast_value(ctx, value)
+ 
++        # Remove repeated values after type conversion, so that values which
++        # convert to the same result count as duplicates. This runs before the
++        # required check and the callback, which both see the deduplicated
++        # tuple. Values from the command line, default, and envvar all pass
++        # through here.
++        if self.unique and value is not UNSET and value is not None:
++            value = _unique_values(value)
++
+         if self.required and self.value_is_missing(value):
+             raise MissingParameter(ctx=ctx, param=self)
+ 

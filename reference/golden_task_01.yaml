@@ -1,0 +1,45 @@
+id: task_01
+slug: duration
+title: Duration parameter type
+category: parameter_types
+summary: A parameter type that converts compact durations such as 1h30m to timedelta.
+motivation: >
+  Timeouts, intervals and retention periods are common CLI options. Today every project
+  writes its own parser or asks users for a raw number of seconds.
+public_api: ["click.Duration()"]
+behaviours:
+  B1: A single whole number followed by one unit (w, d, h, m, s) converts to the matching timedelta.
+  B2: Several components written from the largest to the smallest unit are added together.
+  B3: A whole number without a unit is a number of seconds.
+  B4: Units are case-insensitive.
+  B5: Zero amounts are accepted.
+  B6: Amounts may exceed the size of the next larger unit.
+  B7: Components out of order or with a repeated unit are rejected.
+  B8: Any other text, including empty text and surrounding whitespace, is rejected.
+  B9: Only the ASCII digits 0-9 are accepted in amounts.
+  B10: A duration too large for timedelta is rejected with the normal error.
+  B11: A timedelta value is returned unchanged.
+  B12: Help shows the metavar DURATION.
+  B13: A rejected command-line value is a usage error with exit code 2 and the exact message.
+  B14: The name attribute is "duration".
+  B15: The repr is "Duration".
+defaults: {constructor: no parameters}
+exact_messages: ["{value!r} is not a valid duration."]
+in_scope:
+  - use on options and arguments
+  - string defaults and environment variables (converted like any value)
+  - timedelta defaults (returned unchanged)
+  - multiple=True (each value converted separately)
+out_of_scope:
+  - minimum and maximum limits
+  - inference of the type from a timedelta default
+  - show_default formatting of timedelta values
+  - shell completion
+  - fractional amounts, negative durations, units smaller than one second
+observed_facts:
+  - "Probe at base: click.Duration() raises AttributeError (native checkout)."
+  - "git grep -i 'duration|timedelta' in src, docs, CHANGES.md: 0 hits at base and at main 08b803cf."
+grounding_symbols: [click.types.ParamType, click.types.DateTime, click.types.ParamType.fail]
+docs_change: >
+  Add `Duration` to the list of parameter types: "Converts a compact duration such as
+  `1h30m` to a `datetime.timedelta`."

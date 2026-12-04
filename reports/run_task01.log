@@ -1,0 +1,23 @@
+.venv/bin/python -m factory.main run task_01
+LLM: Claude Code CLI, claude.ai (pro)
+
+== task_01 parameter_types: Allowed file extensions on Path
+  spec: 13 behaviours
+  tests: 39 functions
+  implement: ok after 1 round(s)
+  split: 48 F2P, 3 new P2P
+  instruct: 8314 chars
+  package: written
+  validate: lint ok, precheck ok, nop 0.0, oracle 1.0
+  -> accepted
+
+# Factory run
+
+| task | category | title | status | lines | nop | oracle | tokens | cost | s |
+|---|---|---|---|---|---|---|---|---|---|
+| task_01 | parameter_types | Allowed file extensions on Path | accepted | 50 | 0.0 | 1.0 | 70215 | $0.46 | 322.1 |
+
+LLM: 5 calls (0 cached), 28569 output tokens, $0.46 notional (subscription)
+
+1/1 tasks accepted
+EXIT 0

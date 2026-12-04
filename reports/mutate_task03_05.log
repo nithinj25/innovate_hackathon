@@ -1,0 +1,4 @@
+task_03: killed 19/20 (95%)
+  survived src/click/core.py:1855 delete statement: 'self._aliases = {}' -> 'pass'
+task_04: killed 20/20 (100%)
+task_05: killed 20/20 (100%)

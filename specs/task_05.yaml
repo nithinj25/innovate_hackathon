@@ -1,0 +1,107 @@
+id: task_05
+slug: style_hyperlink
+title: Terminal hyperlinks in click.style
+category: terminal_testing
+summary: click.style and click.secho accept a new keyword argument, hyperlink=URL, that wraps the text
+  in an OSC 8 terminal hyperlink (ESC ] 8 ; ; URL ESC \ text ESC ] 8 ; ; ESC \). strip_ansi, unstyle,
+  term_len and echo's colour stripping (including echo(color=False) and CliRunner output) also remove
+  OSC 8 hyperlink markup, so only the visible text is left.
+motivation: Modern terminals such as iTerm2, GNOME Terminal, Windows Terminal and kitty show OSC 8 links
+  you can click. CLIs often want to link to docs or dashboards without printing a long raw URL. Today
+  users have to build the escape sequence by hand. click's ANSI stripping only matches CSI sequences,
+  so the link markup leaks into piped or captured output and makes term_len report wrong widths (37 instead
+  of 4 for a link with the visible text 'docs').
+public_api:
+- click.style(text, hyperlink='https://example.com', fg=..., bold=..., reset=...)
+- click.secho(message, hyperlink='https://example.com', **styles)
+- click.unstyle(text) also removes OSC 8 hyperlink sequences
+- click._compat.strip_ansi(text) and click._compat.term_len(text) ignore OSC 8 hyperlink sequences
+behaviours:
+  B1: click.style('docs', hyperlink='https://example.com', reset=False) returns exactly '\x1b]8;;https://example.com\x1b\\docs\x1b]8;;\x1b\\'
+    (open sequence ESC ] 8 ; ; URL ESC \, then the text, then the close sequence ESC ] 8 ; ; ESC \).
+  B2: 'With the default reset=True, the reset-all code comes after the closing link sequence: click.style(''docs'',
+    hyperlink=''https://example.com'') == ''\x1b]8;;https://example.com\x1b\\docs\x1b]8;;\x1b\\\x1b[0m''.'
+  B3: 'When combined with other styles, all SGR codes come first, in their existing order, followed by
+    the link open sequence: click.style(''docs'', fg=''red'', bold=True, hyperlink=''https://example.com'')
+    == ''\x1b[31m\x1b[1m\x1b]8;;https://example.com\x1b\\docs\x1b]8;;\x1b\\\x1b[0m''.'
+  B4: 'hyperlink defaults to None, and with None the output matches today''s: click.style(''docs'', fg=''red'')
+    == ''\x1b[31mdocs\x1b[0m'' and click.style(''docs'', hyperlink=None) == ''docs\x1b[0m''.'
+  B5: 'Non-string text is converted with str() before it is wrapped, and empty text is still wrapped:
+    click.style(42, hyperlink=''https://example.com'', reset=False) == ''\x1b]8;;https://example.com\x1b\\42\x1b]8;;\x1b\\''
+    and click.style('''', hyperlink=''https://example.com'', reset=False) == ''\x1b]8;;https://example.com\x1b\\\x1b]8;;\x1b\\''.'
+  B6: "A URL that contains ';', '?', '=' or non-ASCII characters is written unchanged: click.style('x',\
+    \ hyperlink='https://example.com/a;b?q=\xFC', reset=False) == '\\x1b]8;;https://example.com/a;b?q=\xFC\
+    \\x1b\\\\x\\x1b]8;;\\x1b\\\\'."
+  B7: If hyperlink is an empty string, or a string containing any character with code point below 32 or
+    equal to 127 (for example '\x1b', '\x07' or '\n'), click.style raises ValueError with the message
+    "{hyperlink!r} is not a valid hyperlink URL.", e.g. str(exc) == "'' is not a valid hyperlink URL."
+    for hyperlink=''.
+  B8: 'click.unstyle and click._compat.strip_ansi remove the link markup and the SGR codes: click.unstyle(click.style(''docs'',
+    fg=''red'', hyperlink=''https://example.com'')) == ''docs'', and strip_ansi of the B1 string == ''docs''.
+    A URL containing '';'' (as in B6) is removed completely as well: unstyle of the B6 string == ''x''.'
+  B9: 'Stripping also removes OSC 8 sequences that have a non-empty params field or end with BEL instead
+    of ESC \: click.unstyle(''\x1b]8;id=1;https://example.com\x07docs\x1b]8;;\x07'') == ''docs''.'
+  B10: 'click._compat.term_len counts only the visible text: term_len(click.style(''docs'', fg=''red'',
+    hyperlink=''https://example.com'')) == 4, and term_len of the B1 string == 4.'
+  B11: 'Strings without OSC 8 sequences are stripped the same way as today: click.unstyle(''\x1b[1mbold\x1b[0m'')
+    == ''bold'', and click.unstyle(''plain ; text'') == ''plain ; text''.'
+  B12: Calling click.echo(click.style('docs', hyperlink='https://example.com'), file=buf, color=False)
+    on an io.StringIO buf writes exactly 'docs\n'. With color=True it writes click.style('docs', hyperlink='https://example.com')
+    + '\n' unchanged.
+  B13: click.secho forwards hyperlink to style. Take a command whose body is click.secho('docs', hyperlink='https://example.com',
+    fg='green'). CliRunner().invoke(cli).output == 'docs\n', and CliRunner().invoke(cli, color=True).output
+    == click.style('docs', fg='green', hyperlink='https://example.com') + '\n'.
+  B14: 'click.secho with a bytes message ignores hyperlink, matching the existing rule that bytes are
+    not styled: a command running click.secho(b''docs'', hyperlink=''https://example.com'') gives CliRunner().invoke(cli).stdout_bytes
+    == b''docs\n''.'
+defaults:
+- 'hyperlink: None, meaning no OSC 8 sequence is emitted and style() returns exactly what it returns today'
+exact_messages:
+- '{hyperlink!r} is not a valid hyperlink URL.'
+existing_messages: []
+in_scope:
+- New hyperlink keyword argument on click.style, placed before reset in the signature or keyword-only;
+  tests pass it by keyword only
+- click.secho forwarding hyperlink through **styles
+- 'Validation of the hyperlink value: empty strings and control characters raise ValueError'
+- strip_ansi, unstyle and term_len recognising OSC 8 sequences terminated by ESC \ or BEL, with or without
+  params
+- echo colour stripping (color=False, non-tty output, CliRunner default) removing OSC 8 markup
+- CliRunner.invoke(color=True) keeping OSC 8 markup
+- 'Docstring :param hyperlink: entry and a versionchanged note for style'
+out_of_scope:
+- Detecting whether the terminal supports OSC 8, and any fallback that prints the URL
+- Stripping OSC sequences other than OSC 8 (for example window-title OSC 0)
+- Validation of non-str hyperlink values or of URL syntax and schemes beyond the control-character check
+- Automatic id= params or any params other than an empty field in the emitted sequence
+- Hyperlinks in help text, option or parameter declarations, prompts, progress bars, or shell completion
+- to_info_dict, envvar, default, prompt, multiple, nargs and show_default (not applicable to this feature)
+observed_facts:
+- 'click.style(''docs'', hyperlink=''https://example.com'') raises TypeError: style() got an unexpected
+  keyword argument ''hyperlink'''
+- _compat.py:19 defines _ansi_re = re.compile(r"\033\[[0-?]*[ -/]*[@-~]"), which only matches CSI sequences
+- click.unstyle('\x1b]8;;https://example.com\x1b\\docs\x1b]8;;\x1b\\') returns the string unchanged
+- term_len of that 4-character visible link string returns 37
+- unstyle simply returns strip_ansi(text)
+- style builds a list of bits, appends text, then appends _ansi_reset_all if reset is True
+- Probe of the new API at the base commit ends with TypeError.
+grounding_symbols:
+- click.termui.style
+- click.termui.unstyle
+- click.termui.secho
+- click._compat.strip_ansi
+- click._compat.term_len
+- click.utils.echo
+docs_change: 'Terminal hyperlinks: many modern terminals, such as iTerm2, GNOME Terminal, Windows Terminal
+  and kitty, support clickable links through the OSC 8 escape sequence. Pass ``hyperlink`` to :func:`style`
+  or :func:`secho` to make the styled text link to a URL, for example ``click.secho(''Read the docs'',
+  hyperlink=''https://click.palletsprojects.com'', fg=''blue'', underline=True)``. The text the user sees
+  stays short, and clicking it opens the URL. Terminals that don''t support OSC 8 show only the text.
+  Like colors, the link markup is removed by :func:`unstyle`, and :func:`echo` removes it when the output
+  is not an interactive terminal or when ``color=False`` is passed, so piped output and :class:`~click.testing.CliRunner`
+  results contain only the visible text. The URL must be a non-empty string without control characters;
+  otherwise a :exc:`ValueError` is raised.'
+existing_names:
+- secho
+- style
+- unstyle

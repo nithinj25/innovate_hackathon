@@ -1,0 +1,4 @@
+*
+!pyproject.toml
+!factory/
+factory/**/__pycache__

@@ -1,0 +1,144 @@
+{
+ "run": {
+  "steps": 14,
+  "stop": "done",
+  "repaired": false
+ },
+ "verdicts": [
+  {
+   "idea": {
+    "title": "Terminal hyperlinks in click.style",
+    "category": "terminal_testing",
+    "summary": "click.style and click.secho accept a hyperlink=URL argument that wraps the text in an OSC 8 terminal hyperlink. unstyle, strip_ansi, term_len and echo(color=False) remove the link markup so only the visible text is left.",
+    "motivation": "Modern terminals such as iTerm2, GNOME Terminal, Windows Terminal and kitty show OSC 8 links you can click, and CLIs often want to link to docs or web dashboards without printing a long raw URL. Today users have to build the escape sequence by hand, and click's ANSI stripping does not recognise it: the markup leaks into piped output and inflates width calculations.",
+    "public_api": [
+     "click.style(text, hyperlink='https://example.com', ...)",
+     "click.secho(text, hyperlink='https://example.com')",
+     "click.unstyle(text) also removes OSC 8 hyperlink sequences"
+    ],
+    "primary_symbol": "click.termui.style",
+    "grounding_symbols": [
+     "click.termui.style",
+     "click.termui.unstyle",
+     "click.termui.secho",
+     "click._compat.strip_ansi",
+     "click._compat.term_len",
+     "click.utils.echo"
+    ],
+    "observed_facts": [
+     "click.style('docs', hyperlink='https://example.com') raises TypeError: style() got an unexpected keyword argument 'hyperlink'",
+     "_compat.py:19 defines _ansi_re = re.compile(r\"\\033\\[[0-?]*[ -/]*[@-~]\"), which only matches CSI sequences",
+     "click.unstyle('\\x1b]8;;https://example.com\\x1b\\\\docs\\x1b]8;;\\x1b\\\\') returns the string unchanged",
+     "term_len of that 4-character visible link string returns 37",
+     "unstyle simply returns strip_ansi(text)",
+     "style builds a list of bits, appends text, then appends _ansi_reset_all if reset is True"
+    ],
+    "search_terms": [
+     "hyperlink",
+     "\\]8;;",
+     "osc ?8"
+    ],
+    "probe": "import click\nfrom click._compat import term_len\ns = click.style('docs', hyperlink='https://example.com', reset=False)\nassert s == '\\x1b]8;;https://example.com\\x1b\\\\docs\\x1b]8;;\\x1b\\\\', repr(s)\ns2 = click.style('docs', fg='red', hyperlink='https://example.com')\nassert click.unstyle(s2) == 'docs'\nassert term_len(s2) == 4\nprint('ok')",
+    "estimated_lines": 45
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": ""
+   }
+  },
+  {
+   "idea": {
+    "title": "Attempt limit for click.prompt",
+    "category": "terminal_testing",
+    "summary": "click.prompt takes max_attempts=N: after N rejected answers (failed conversions or mismatched confirmations) it prints the last error and raises click.Abort instead of asking again forever.",
+    "motivation": "Scripts that run half-interactively, and tests that feed bad input, can get stuck in prompt's endless retry loop. Today the only way out is running out of stdin, which ends with an EOF-driven Abort and a dangling prompt. Many CLIs want a policy like 'three wrong tries and we stop', just as sudo and password prompts behave.",
+    "public_api": [
+     "click.prompt(text, ..., max_attempts=None)",
+     "max_attempts must be None or an int >= 1, otherwise ValueError('max_attempts must be at least 1.')",
+     "Empty input with no default is not counted as an attempt"
+    ],
+    "primary_symbol": "click.termui.prompt",
+    "grounding_symbols": [
+     "click.termui.prompt",
+     "click.termui.confirm",
+     "click.exceptions.Abort",
+     "click.testing.CliRunner.isolation"
+    ],
+    "observed_facts": [
+     "click.prompt('n', type=int, max_attempts=2) raises TypeError: prompt() got an unexpected keyword argument 'max_attempts'",
+     "With an int prompt option and input 'x\\ny\\nz\\n', CliRunner output is \"N: x\\nError: 'x' is not a valid integer.\\nN: y\\nError: 'y' is not a valid integer.\\nN: z\\nError: 'z' is not a valid integer.\\nAborted!\\nN: \", exit_code 1, exception SystemExit(1)",
+     "prompt loops forever on UsageError from value_proc: it echoes 'Error: {message}' and continues",
+     "A confirmation mismatch echoes 'Error: The two entered values do not match.' and loops again",
+     "prompt_func converts KeyboardInterrupt/EOFError into Abort"
+    ],
+    "search_terms": [
+     "max_attempts",
+     "max_tries",
+     "too many (invalid )?attempts"
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n@click.command()\ndef c():\n    v = click.prompt('N', type=int, max_attempts=2)\n    click.echo(f'got {v}')\nr = CliRunner().invoke(c, input='x\\ny\\n5\\n')\nassert r.exit_code == 1, r.output\nassert 'got' not in r.output\nassert r.output.count('Error:') == 2\nassert r.output.endswith('Aborted!\\n'), repr(r.output)\nprint('ok')",
+    "estimated_lines": 40
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": ""
+   }
+  },
+  {
+   "idea": {
+    "title": "Exit code assertion helper on CliRunner Result",
+    "category": "terminal_testing",
+    "summary": "Result.check_exit_code(expected=0) returns the Result when exit_code matches. Otherwise it raises AssertionError whose message gives the expected and actual codes plus the captured output, chained from any non-SystemExit exception.",
+    "motivation": "Almost every click test starts with 'assert result.exit_code == 0, result.output', and when a command crashes the real traceback is hidden in result.exception or result.exc_info. A single chainable check that shows the output and the original exception makes failing tests much faster to debug.",
+    "public_api": [
+     "click.testing.Result.check_exit_code(expected: int = 0) -> Result",
+     "On mismatch: AssertionError('Expected exit code {expected}, got {actual}.\\nOutput:\\n{output}')",
+     "If result.exception is set and is not SystemExit, the AssertionError's __cause__ is that exception"
+    ],
+    "primary_symbol": "click.testing.Result",
+    "grounding_symbols": [
+     "click.testing.Result",
+     "click.testing.CliRunner.invoke",
+     "click.testing.Result.output"
+    ],
+    "observed_facts": [
+     "Result has attributes runner, stdout_bytes, stderr_bytes, output_bytes, return_value, exit_code, exception and exc_info, and no check method: hasattr(r, 'check_exit_code') is False",
+     "A command raising SystemExit(3) gives r.exit_code == 3",
+     "A command raising ValueError('bad') gives exit_code 1 and exception ValueError('bad')",
+     "invoke sets exception = e for SystemExit only when the code is nonzero, and for other exceptions when catch_exceptions is true",
+     "Result.output decodes output_bytes with runner.charset and replaces '\\r\\n' with '\\n'"
+    ],
+    "search_terms": [
+     "check_exit_code",
+     "assert_exit_code",
+     "Expected exit code",
+     "check_returncode"
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n@click.command()\ndef ok():\n    click.echo('hi')\n@click.command()\ndef boom():\n    click.echo('before')\n    raise ValueError('bad')\nr = CliRunner().invoke(ok)\nassert r.check_exit_code() is r\ntry:\n    CliRunner().invoke(boom).check_exit_code(0)\nexcept AssertionError as e:\n    assert str(e) == 'Expected exit code 0, got 1.\\nOutput:\\nbefore\\n', str(e)\n    assert isinstance(e.__cause__, ValueError)\nelse:\n    raise SystemExit('no error')\nprint('ok')",
+    "estimated_lines": 35
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": ""
+   }
+  }
+ ]
+}
