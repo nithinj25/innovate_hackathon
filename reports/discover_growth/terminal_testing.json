@@ -271,7 +271,106 @@
     "testable offline": "",
     "growth point offered": "",
     "grounded at the growth point": "",
-    "territory": ""
+    "territory": "",
+    "not documented or a recipe (D2)": "",
+    "not in flight upstream (E)": ""
+   },
+   "demand": {
+    "summary": "demand: #1997",
+    "evidence": [
+     {
+      "number": 1997,
+      "kind": "issue",
+      "state": "open",
+      "merged": null,
+      "title": "Testing output is dependent on terminal width",
+      "label": "requests_this_feature",
+      "quote": "it would be better if the terminal width wrapping could be avoided in the output",
+      "verified": true
+     }
+    ],
+    "verdicts": [
+     {
+      "number": 3540,
+      "kind": "pr",
+      "state": "closed",
+      "merged": false,
+      "title": "AI Spam",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1997,
+      "kind": "issue",
+      "state": "open",
+      "merged": null,
+      "title": "Testing output is dependent on terminal width",
+      "label": "requests_this_feature",
+      "quote": "it would be better if the terminal width wrapping could be avoided in the output",
+      "verified": true
+     },
+     {
+      "number": 3176,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Enhancement: Make shell completion descriptions use terminal width instead of fixed 45-character limit",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 216,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "HelpFormatter width unnecessarily(?) constrained to 78 characters",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2253,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Help text wrapping set to 80 irrespective of the terminal width",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 105,
+      "kind": "pr",
+      "state": "closed",
+      "merged": false,
+      "title": "progressbar: add automatic full-width mode",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 936,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "default short help is too short",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1084,
+      "kind": "pr",
+      "state": "closed",
+      "merged": true,
+      "title": "Document extra keyword arguments to .invoke()",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     }
+    ]
    }
   },
   {
@@ -319,7 +418,106 @@
     "testable offline": "",
     "growth point offered": "",
     "grounded at the growth point": "",
-    "territory": ""
+    "territory": "",
+    "not documented or a recipe (D2)": "",
+    "not in flight upstream (E)": ""
+   },
+   "demand": {
+    "summary": "demand: #438",
+    "evidence": [
+     {
+      "number": 438,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Add option to include carriage return to echo()",
+      "label": "requests_this_feature",
+      "quote": "With `carriage_return=True` it should do:",
+      "verified": true
+     }
+    ],
+    "verdicts": [
+     {
+      "number": 3487,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Echoing empty bytes or bytearray raises TypeError",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 438,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Add option to include carriage return to echo()",
+      "label": "requests_this_feature",
+      "quote": "With `carriage_return=True` it should do:",
+      "verified": true
+     },
+     {
+      "number": 339,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "`click.echo`'s '\\n' generates error on writing to unicode-encoded files.",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 840,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "click.echo() and click.secho() failed under ipython notebook",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1088,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Characters getting from terminal using getchar returns bytes",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1231,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Wrong line endings (CRCRLF) in the output win+py27",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1750,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Ability to wrap lines when directly calling 'echo'",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3779,
+      "kind": "pr",
+      "state": "closed",
+      "merged": false,
+      "title": "AI junk",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     }
+    ]
    }
   },
   {
@@ -368,7 +566,95 @@
     "testable offline": "",
     "growth point offered": "",
     "grounded at the growth point": "",
-    "territory": ""
+    "territory": "",
+    "not documented or a recipe (D2)": "",
+    "not in flight upstream (E)": ""
+   },
+   "demand": {
+    "summary": "demand: none",
+    "evidence": [],
+    "verdicts": [
+     {
+      "number": 2497,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "`CliRunner.invoke` doesn't capture `stdout` from `logging`",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1678,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "CliRunner.invoke() doesn't capture stderr",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1761,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "CliRunner fails to capture stderr as a separate stream",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3387,
+      "kind": "pr",
+      "state": "closed",
+      "merged": false,
+      "title": "Use a private duplicate of stdout/stderr fd in CliRunner",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2636,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "`CliRunner(mix_stderr=False)` does not capture all writes to `stderr`",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2392,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "CliRunner with mix_stderr=False does not capture stderr",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2874,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "CliRunner does not capture stdout",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 616,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "CliRunner.invoke(..., prog_name) not working",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     }
+    ]
    }
   }
  ]

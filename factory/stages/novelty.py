@@ -5,6 +5,10 @@ strings are taken from the patch by code and searched in src/, docs/ and CHANGES
 base commit and at pinned upstream main.
 
 Decision rule for a new public name:
+- a "mirrored" name is not new: a new method whose short name already exists in the package
+  (an override) or a new parameter that another function already has (the asymmetry
+  heuristic: Argument gaining Option's `allow_from_autoenv`). Its hits are warnings; that the
+  behaviour is new is proven by the probe (fails at base) and the F2P tests.
 - "specific" names (contain an underscore, are CamelCase, or name a new function or class)
   are searched as whole words; any hit rejects.
 - a plain single word used as a new parameter or attribute (e.g. `extensions`, `unique`) is
@@ -74,19 +78,29 @@ def _strings(pkg: Package) -> set[str]:
 def patch_terms(before: Package, after: Package) -> Terms:
     """New public names (classes, functions, methods, parameters) and new string literals."""
     t = Terms()
+    known_params = {p for n, _ in before.symbols.values()
+                    if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for p in _params(n)}
     for q, (node, _) in after.symbols.items():
         if not _public(q):
             continue
         short = q.rsplit(".", 1)[-1]
         if q not in before.symbols:
-            if not short.startswith("__"):
+            if short.startswith("__"):
+                continue
+            if short in before.by_short:
+                # An override (e.g. Argument.resolve_envvar_value over Parameter's) mirrors
+                # an existing name: warning only.
+                t.names.setdefault(short, "mirrored")
+            else:
                 t.names[short] = "class" if isinstance(node, ast.ClassDef) else "function"
             continue
         old = before.symbols[q][0]
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and isinstance(
                 old, (ast.FunctionDef, ast.AsyncFunctionDef)):
             for p in sorted(_params(node) - _params(old)):
-                t.names.setdefault(p, "parameter")
+                # A parameter another function already has (Argument gaining Option's
+                # allow_from_autoenv: the asymmetry heuristic) mirrors existing API.
+                t.names.setdefault(p, "mirrored" if p in known_params else "parameter")
     t.literals = sorted(_strings(after) - _strings(before))
     return t
 
@@ -109,6 +123,11 @@ def check_terms(terms: Terms, search) -> D1Result:
     """*search(regex) -> list of 'where: hit'* over base and upstream."""
     r = D1Result(terms=terms)
     for name, kind in sorted(terms.names.items()):
+        if kind == "mirrored":
+            if hits := search(rf"\b{name}\b"):
+                r.warnings.append(f"mirrored name {name!r} exists elsewhere in click "
+                                  f"({len(hits)} hits): {hits[0]}")
+            continue
         hard, soft = name_patterns(name, kind)
         for pattern in hard:
             if hits := search(pattern):

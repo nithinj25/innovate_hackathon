@@ -1,0 +1,31 @@
+{
+ "task_id": "task_06",
+ "category": "parameter_types",
+ "title": "Did-you-mean suggestions for invalid Choice values",
+ "heuristic": "generalisation",
+ "growth_point": "d78b192751c3",
+ "demand": [],
+ "status": "accepted",
+ "reason": "",
+ "nop": 0.0,
+ "oracle": 1.0,
+ "rounds": 1,
+ "arbiter": 1,
+ "f2p": 23,
+ "lines": 30,
+ "log": [
+  "spec: 15 behaviours",
+  "tests: 24 functions",
+  "implement: FAILED after 3 round(s)",
+  "arbiter: fault=test: The implementation follows the spec. In test_at_most_three_suggestions (B2), the message produced is \"'aaa' is not one of 'aaa1', 'aaa2', 'aaa3', 'aaa4'. (Did you mean one of: 'aaa2', 'aaa3', 'aaa4'?)",
+  "tests: 26 functions",
+  "implement: ok after 1 round(s)",
+  "split: 23 F2P, 6 new P2P",
+  "instruct: 7041 chars",
+  "package: written",
+  "validate: lint ok, precheck ok, nop 0.0, oracle 1.0"
+ ],
+ "tokens": 164296,
+ "cost": 0.943,
+ "seconds": 567.5
+}

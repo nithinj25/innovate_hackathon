@@ -75,8 +75,10 @@ class Module:
 class Package:
     """AST view of `<root>/src/<package>` plus `<root>/docs`."""
 
-    def __init__(self, root: Path, package: str):
+    def __init__(self, root: Path, package: str, doc_suffixes: tuple[str, ...] = (".md",)):
+        """*doc_suffixes*: docs formats to read; old releases (backtest) use ".rst"."""
         self.root, self.package = Path(root), package
+        self.doc_suffixes = doc_suffixes
         self.modules: list[Module] = []
         self.symbols: dict[str, tuple[ast.AST, Module]] = {}
         for path in sorted((self.root / "src" / package).rglob("*.py")):
@@ -157,8 +159,10 @@ class Package:
     def docs(self) -> list[tuple[str, list[str]]]:
         root = self.root / "docs"
         out = []
-        for path in sorted(root.rglob("*.md")) if root.is_dir() else []:
-            if path.name not in SKIP_DOCS:
+        paths = sorted(p for suffix in self.doc_suffixes for p in root.rglob(f"*{suffix}")) \
+            if root.is_dir() else []
+        for path in paths:
+            if path.name.rsplit(".", 1)[0] + ".md" not in SKIP_DOCS:
                 out.append((str(path.relative_to(self.root)), path.read_text().splitlines()))
         return out
 
@@ -454,10 +458,37 @@ def _code_blocks(lines: list[str]) -> list[tuple[int, str]]:
     return blocks
 
 
+RST_CODE = re.compile(r"^(\s*)(\.\. (code-block|code|sourcecode|click:example)::\s*(\w*)|.*::\s*$)")
+
+
+def _rst_blocks(lines: list[str]) -> list[tuple[int, str]]:
+    """(first line number, code) of reStructuredText code blocks: `.. code-block:: python`,
+    `.. click:example::` and literal `::` paragraphs. Option lines (`:caption: x`) and other
+    lines are blanked so that line numbers hold."""
+    blocks, i = [], 0
+    while i < len(lines):
+        m = RST_CODE.match(lines[i])
+        lang = (m.group(4) or "") if m and m.group(3) else ""
+        if not m or (m.group(3) in ("code-block", "code", "sourcecode") and lang
+                     and lang not in ("python", "py", "python3")):
+            i += 1
+            continue
+        indent, start, buf, j = len(m.group(1)), i + 2, [], i + 1
+        while j < len(lines) and (not lines[j].strip()
+                                  or len(lines[j]) - len(lines[j].lstrip()) > indent):
+            buf.append("" if re.match(r"^\s*:[\w-]+:", lines[j]) and not buf else lines[j])
+            j += 1
+        if any(x.strip() for x in buf):
+            blocks.append((start, "\n".join(buf)))
+        i = j
+    return blocks
+
+
 def recipes(pkg: Package) -> list[GrowthPoint]:
     points: dict[str, GrowthPoint] = {}
     for file, lines in pkg.docs():
-        for start, code in _code_blocks(lines):
+        found = _rst_blocks(lines) if file.endswith(".rst") else _code_blocks(lines)
+        for start, code in found:
             try:
                 tree = ast.parse(textwrap.dedent(code))
             except SyntaxError:

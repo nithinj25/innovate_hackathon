@@ -7,6 +7,9 @@ cache/*
 !cache/llm/
 !cache/run/
 !cache/kb/
+# Backtest knowledge base ships (evidence); its click checkout does not.
+!cache/backtest/
+cache/backtest/*/click/
 .env
 out/
 jobs/

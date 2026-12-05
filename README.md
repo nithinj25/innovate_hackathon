@@ -50,6 +50,17 @@ Everything also runs inside the factory's own image: `make docker-validate`,
     make run TASKS=task_03
     make replay         # the same run from the cache only: no model calls
 
+Discovery upgrade (growth points; see docs/TECHNICAL.md, "How features are discovered"):
+
+    make growth-points    # mechanical growth points from code, docs, changelog (no model)
+    make territory        # code each accepted task occupies
+    make discover-growth  # discovery at growth points -> build/discover_growth (not tasks/)
+    make novelty-recheck  # D1 patch-term search + D2 docs-section judge on the tasks
+    make demand-snapshot  # one-off GitHub issues/PRs snapshot -> data/ (needs network)
+    make demand           # demand evidence for the tasks, from the shipped snapshot
+    make growth-run       # build growth-mode ideas as candidates in build/growth_run
+    make backtest         # historical backtest at click 8.1.7 (REPLAY=1: cache only)
+
 Only tasks that pass the submission linter, every pre-check and both Harbor gates are
 written to `tasks/`. Rejected tasks and their reasons are in `reports/run/summary.md`.
 

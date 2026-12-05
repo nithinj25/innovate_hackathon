@@ -1,0 +1,73 @@
+.venv/bin/python -m factory.main validate
+task_01  ok    fail_to_pass not empty
+task_01  ok    lists disjoint
+task_01  ok    patch is source-only
+task_01  ok    fail before
+task_01  ok    pass_to_pass passes on base
+task_01  ok    patch applies
+task_01  ok    node ids exist
+task_01  ok    pass after
+task_01  ok    split: no rejected tests
+task_01  ok    split: fail_to_pass matches
+task_01  ok    split: new pass_to_pass matches
+task_01  ok    no regressions
+task_01  ok    stable over repeated runs
+task_02  ok    fail_to_pass not empty
+task_02  ok    lists disjoint
+task_02  ok    patch is source-only
+task_02  ok    fail before
+task_02  ok    pass_to_pass passes on base
+task_02  ok    patch applies
+task_02  ok    node ids exist
+task_02  ok    pass after
+task_02  ok    split: no rejected tests
+task_02  ok    split: fail_to_pass matches
+task_02  ok    split: new pass_to_pass matches
+task_02  ok    no regressions
+task_02  ok    stable over repeated runs
+task_03  ok    fail_to_pass not empty
+task_03  ok    lists disjoint
+task_03  ok    patch is source-only
+task_03  ok    fail before
+task_03  ok    pass_to_pass passes on base
+task_03  ok    patch applies
+task_03  ok    node ids exist
+task_03  ok    pass after
+task_03  ok    split: no rejected tests
+task_03  ok    split: fail_to_pass matches
+task_03  ok    split: new pass_to_pass matches
+task_03  ok    no regressions
+task_03  ok    stable over repeated runs
+task_04  ok    fail_to_pass not empty
+task_04  ok    lists disjoint
+task_04  ok    patch is source-only
+task_04  ok    fail before
+task_04  ok    pass_to_pass passes on base
+task_04  ok    patch applies
+task_04  ok    node ids exist
+task_04  ok    pass after
+task_04  ok    split: no rejected tests
+task_04  ok    split: fail_to_pass matches
+task_04  ok    split: new pass_to_pass matches
+task_04  ok    no regressions
+task_04  ok    stable over repeated runs
+task_05  ok    fail_to_pass not empty
+task_05  ok    lists disjoint
+task_05  ok    patch is source-only
+task_05  ok    fail before
+task_05  ok    pass_to_pass passes on base
+task_05  ok    patch applies
+task_05  ok    node ids exist
+task_05  ok    pass after
+task_05  ok    split: no rejected tests
+task_05  ok    split: fail_to_pass matches
+task_05  ok    split: new pass_to_pass matches
+task_05  ok    no regressions
+task_05  ok    stable over repeated runs
+
+task       precheck  nop   oracle
+task_01    ok        0.0   1.0
+task_02    ok        0.0   1.0
+task_03    ok        0.0   1.0
+task_04    ok        0.0   1.0
+task_05    ok        0.0   1.0

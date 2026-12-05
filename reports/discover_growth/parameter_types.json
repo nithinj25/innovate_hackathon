@@ -252,7 +252,95 @@
     "testable offline": "",
     "growth point offered": "",
     "grounded at the growth point": "",
-    "territory": ""
+    "territory": "",
+    "not documented or a recipe (D2)": "",
+    "not in flight upstream (E)": ""
+   },
+   "demand": {
+    "summary": "demand: none",
+    "evidence": [],
+    "verdicts": [
+     {
+      "number": 3547,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "FloatRange with clamp=True returns int when the boundary was given as an int",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3548,
+      "kind": "pr",
+      "state": "closed",
+      "merged": false,
+      "title": "AI spam",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3541,
+      "kind": "pr",
+      "state": "closed",
+      "merged": false,
+      "title": "AI spam",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3348,
+      "kind": "pr",
+      "state": "closed",
+      "merged": false,
+      "title": "fix: reject NaN values in FloatRange",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3133,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Validate min <= max in `FloatRange` constructor",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3347,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "FloatRange accepts NaN, bypassing range validation",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2679,
+      "kind": "issue",
+      "state": "open",
+      "merged": null,
+      "title": "Allow Hiding of Range Values for IntRange Option in --help",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1303,
+      "kind": "pr",
+      "state": "closed",
+      "merged": true,
+      "title": "allow open intervals on float range",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     }
+    ]
    }
   },
   {
@@ -302,7 +390,95 @@
     "testable offline": "",
     "growth point offered": "",
     "grounded at the growth point": "",
-    "territory": ""
+    "territory": "",
+    "not documented or a recipe (D2)": "",
+    "not in flight upstream (E)": ""
+   },
+   "demand": {
+    "summary": "demand: none",
+    "evidence": [],
+    "verdicts": [
+     {
+      "number": 1605,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Trailing blanks in envvars of boolean options cause otherwise valid values to be rejected",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3893,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "[rejected AI] `click.Path.to_info_dict()` omits `executable` and `resolve_path` configurations",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3881,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "[rejected AI] click.Path.to_info_dict() and PathInfoDict omit resolve_path and executable",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3296,
+      "kind": "pr",
+      "state": "closed",
+      "merged": false,
+      "title": "docs: add class docstrings to concrete ParamType implementations",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1465,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Duplicate Boolean flag options \"--foo/--foo\" are not detected (defaults to False)",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3846,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "[rejected AI] `BOOL` raises `AttributeError` on numeric input since 8.2.2",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3285,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Boolean flag envvar parsing treats non-empty values as true for is_flag options",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1567,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "AttributeError in BoolParamType when using ctx.default_map for configuration",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     }
+    ]
    }
   },
   {
@@ -354,7 +530,95 @@
     "testable offline": "",
     "growth point offered": "",
     "grounded at the growth point": "",
-    "territory": ""
+    "territory": "",
+    "not documented or a recipe (D2)": "",
+    "not in flight upstream (E)": ""
+   },
+   "demand": {
+    "summary": "demand: none",
+    "evidence": [],
+    "verdicts": [
+     {
+      "number": 1246,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Document that default should be a tuple when used with the multiple flag",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3895,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "[rejected AI] `Choice.shell_complete` Unicode case-folding mismatch under `case_sensitive=False`",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2621,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Allow customizing fail message for invalid choice in `click.types.Choice`",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3723,
+      "kind": "pr",
+      "state": "closed",
+      "merged": false,
+      "title": "AI junk",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3879,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "[rejected AI] Case-insensitive Choice completion misses Unicode case-folding matches",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3471,
+      "kind": "pr",
+      "state": "closed",
+      "merged": true,
+      "title": "shell autocomplete uses normalize_choice() ",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 892,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Choice option with \"multiple=True\" breaks with generator expressions",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 120,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "add option for displaying full help when missing required args",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     }
+    ]
    }
   }
  ]

@@ -141,3 +141,23 @@ novelty:
   docs_top_k: 5             # D2: docs sections retrieved by BM25 per idea
   section_chars: 4000       # D2: characters of each section shown to the judge
   bm25: {k1: 1.5, b: 0.75}
+# Demand evidence from the shipped GitHub snapshot (DISCOVERY_UPGRADE.md Part E).
+demand:
+  snapshot: data/click_issues.json
+  top_n: 8                  # issues/PRs retrieved by BM25 per idea
+  item_chars: 1500          # characters of each issue/PR shown to the judge
+# Variation on the guide's axes: behaviour, rules, interactions (DISCOVERY_UPGRADE.md Part F).
+variation:
+  same_behaviour: 0.5          # word Jaccard at or above this = same behaviour
+  same_rules: 0.5              # word Jaccard of all rules
+  same_interactions: 0.5       # Jaccard of verified interaction symbols
+  max_instruction_overlap: 0.5 # instruction word Jaccard must stay below this
+# Historical backtest (DISCOVERY_UPGRADE.md Part H).
+backtest:
+  tag: "8.1.7"              # old release: last 8.1.x, before the 8.2.0 feature release
+  newest: "8.5.1"           # ground truth: features released after tag, up to this
+  ideas_per_category: 6     # 30 ideas per mode
+  match_top_k: 5            # changelog entries retrieved by BM25 per idea
+  label_batch: 60           # changelog entries per labelling call
+  baseline_trials: 200      # random-symbol baseline for mechanical recall (seeded)
+  baseline_seed: 7

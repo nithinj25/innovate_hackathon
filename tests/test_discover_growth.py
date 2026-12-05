@@ -99,3 +99,12 @@ def test_free_mode_prompt_unchanged_so_cache_keys_hold():
         if json.loads(f.read_text()).get("role") == "discover":
             found.add(req.get("system"))
     assert wanted & found, "no cached free-mode discovery request matches today's prompt"
+
+
+def test_selection_demand_breaks_score_ties():
+    scores = {"a": 0.5, "b": 0.5}
+    passing = {"c1": [idea("a", "x.A", title="first"), idea("b", "x.B", title="second")]}
+    chosen, _ = filters.select_growth(passing, scores, 1)
+    assert chosen["c1"].title == "first"
+    chosen, _ = filters.select_growth(passing, scores, 1, {"second": 2})
+    assert chosen["c1"].title == "second"

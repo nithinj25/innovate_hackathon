@@ -1,42 +1,43 @@
 .venv/bin/python -m factory.main discover --growth 
 
 parameter_types: 8 growth points offered, 3 ideas, agent 11 turns (done)
-  drop  Clamping for open FloatRange bounds  [stated_limitation 515b749b3a81] [click.types.FloatRange]
+  drop  Clamping for open FloatRange bounds  [stated_limitation 515b749b3a81] [click.types.FloatRange] [demand: none]
         not in click or upstream: 'Clamping is not supported for open bounds' matches at base: src/click/types.py:807:            raise TypeError("Clamping is not supported for open bounds.")
-  PASS  Per-instance true and false words for BoolParamType  [generalisation cc619d1510c2] [click.types.BoolParamType]
-  PASS  Did-you-mean suggestions for invalid Choice values  [generalisation d78b192751c3] [click.types.Choice.get_invalid_choice_message]
+  PASS  Per-instance true and false words for BoolParamType  [generalisation cc619d1510c2] [click.types.BoolParamType] [demand: none]
+  PASS  Did-you-mean suggestions for invalid Choice values  [generalisation d78b192751c3] [click.types.Choice.get_invalid_choice_message] [demand: none]
 
 options_arguments: 8 growth points offered, 3 ideas, agent 12 turns (done)
-  PASS  Automatic environment variables for arguments  [asymmetry aa6dedd3a6de] [click.core.Argument.__init__]
-  PASS  Default and env var annotations in argument help rows  [asymmetry aa6dedd3a6de] [click.core.Argument.get_help_record]
-  drop  Interactive prompt for missing arguments  [asymmetry aa6dedd3a6de] [click.core.Argument]
+  PASS  Automatic environment variables for arguments  [asymmetry aa6dedd3a6de] [click.core.Argument.__init__] [demand: none]
+  PASS  Default and env var annotations in argument help rows  [asymmetry aa6dedd3a6de] [click.core.Argument.get_help_record] [demand: none]
+  drop  Interactive prompt for missing arguments  [asymmetry aa6dedd3a6de] [click.core.Argument] [demand: none]
         not in click or upstream: 'Argument.*prompt' matches at base: CHANGES.md:772:- Fix type annotation for `type` argument in `prompt` function.
 
 commands_context: 8 growth points offered, 3 ideas, agent 13 turns (done)
-  PASS  Context.forward for plain callbacks  [stated_limitation b67aafd07814] [click.core.Context.forward]
-  PASS  Factory for Context.ensure_object and make_pass_decorator  [stated_limitation 2550790e8121] [click.core.Context.ensure_object]
-  PASS  Non-nested auto envvar prefix for subcommands  [generalisation bce3afdfd062] [click.core.Context.__init__]
+  PASS  Context.forward for plain callbacks  [stated_limitation b67aafd07814] [click.core.Context.forward] [demand: none]
+  PASS  Factory for Context.ensure_object and make_pass_decorator  [stated_limitation 2550790e8121] [click.core.Context.ensure_object] [demand: none]
+  PASS  Non-nested auto envvar prefix for subcommands  [generalisation bce3afdfd062] [click.core.Context.__init__] [demand: #501, #2424]
 
 help_errors: 8 growth points offered, 3 ideas, agent 16 turns (done)
-  PASS  Callable show_default that formats the displayed default  [generalisation c3276e895c91] [click.core.Option.get_help_extra]
-  PASS  Required options listed in the usage line  [generalisation a42079849185] [click.core.Command.collect_usage_pieces]
-  drop  Form-feed truncation for option help, argument help and epilogs  [generalisation 5e2a2d420f08] [click.core.Command.format_help_text]
+  PASS  Callable show_default that formats the displayed default  [generalisation c3276e895c91] [click.core.Option.get_help_extra] [demand: none]
+  PASS  Required options listed in the usage line  [generalisation a42079849185] [click.core.Command.collect_usage_pieces] [demand: none]
+  drop  Form-feed truncation for option help, argument help and epilogs  [generalisation 5e2a2d420f08] [click.core.Command.format_help_text] [demand: none]
         not a bug fix: review: The \f marker is documented as hiding internal text, but today it only truncates Command help. Option help, argument help and epilogs leak the text afte
 
 terminal_testing: 8 growth points offered, 3 ideas, agent 15 turns (done)
-  drop  Configurable or disabled forced help width in CliRunner  [generalisation 96358f549c2a] [click.testing.CliRunner.isolation]
+  drop  Configurable or disabled forced help width in CliRunner  [generalisation 96358f549c2a] [click.testing.CliRunner.isolation] [demand: #1997]
         not in click or upstream: 'self\\.terminal_width' matches at base: src/click/core.py:417:        self.terminal_width = terminal_width
-  drop  Custom line terminator for echo via a string nl  [generalisation 8de9730e3ad0] [click.utils.echo]
+  drop  Custom line terminator for echo via a string nl  [generalisation 8de9730e3ad0] [click.utils.echo] [demand: #438]
         not existing or past feature: review: Passing a string to nl is outside the bool-typed signature, so it is new behaviour rather than a repair. Users already get a custom terminator with clic
-  drop  Per-call capture mode override in CliRunner.invoke  [generalisation 5dd584863d09] [click.testing.CliRunner.invoke]
+  drop  Per-call capture mode override in CliRunner.invoke  [generalisation 5dd584863d09] [click.testing.CliRunner.invoke] [demand: none]
         not in click or upstream: 'capture="fd"\\)\\s*$' matches at base: docs/testing.md:263:    runner = CliRunner(capture="fd")
         not existing or past feature: review: Add `capture` parameter to `CliRunner` with two modes: `sys` (default) and `fd`.
 
 selected (3 distinct heuristics (rule: at least 3)):
-  parameter_types    Did-you-mean suggestions for invalid Choice values  [generalisation]
-  options_arguments  Automatic environment variables for arguments  [asymmetry]
-  commands_context   Factory for Context.ensure_object and make_pass_decorator  [stated_limitation]
-  help_errors        Callable show_default that formats the displayed default  [generalisation]
+  parameter_types    Did-you-mean suggestions for invalid Choice values  [generalisation] [demand: none]
+  options_arguments  Automatic environment variables for arguments  [asymmetry] [demand: none]
+  commands_context   Factory for Context.ensure_object and make_pass_decorator  [stated_limitation] [demand: none]
+  help_errors        Callable show_default that formats the displayed default  [generalisation] [demand: none]
   terminal_testing   -- none --
-LLM 10 calls (0 cached), 49908 output tokens, cost $1.46 (notional: subscription)
+LLM 40 calls (14 cached), 16086 output tokens, cost $0.03 (notional: subscription)
 make: *** [Makefile:34: discover-growth] Error 1
+EXIT 2

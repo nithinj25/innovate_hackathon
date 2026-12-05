@@ -1,0 +1,28 @@
+{
+ "task_id": "task_07",
+ "category": "options_arguments",
+ "title": "Automatic environment variables for arguments",
+ "heuristic": "asymmetry",
+ "growth_point": "aa6dedd3a6de",
+ "demand": [],
+ "status": "accepted",
+ "reason": "",
+ "nop": 0.0,
+ "oracle": 1.0,
+ "rounds": 1,
+ "arbiter": 0,
+ "f2p": 26,
+ "lines": 36,
+ "log": [
+  "spec: 14 behaviours",
+  "tests: 24 functions",
+  "implement: ok after 1 round(s)",
+  "split: 26 F2P, 3 new P2P",
+  "instruct: 6584 chars",
+  "package: written",
+  "validate: lint ok, precheck ok, nop 0.0, oracle 1.0"
+ ],
+ "tokens": 10265,
+ "cost": 0.0023,
+ "seconds": 161.1
+}

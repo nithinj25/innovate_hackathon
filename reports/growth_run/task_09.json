@@ -1,0 +1,28 @@
+{
+ "task_id": "task_09",
+ "category": "help_errors",
+ "title": "Callable show_default that formats the displayed default",
+ "heuristic": "generalisation",
+ "growth_point": "c3276e895c91",
+ "demand": [],
+ "status": "accepted",
+ "reason": "",
+ "nop": 0.0,
+ "oracle": 1.0,
+ "rounds": 1,
+ "arbiter": 0,
+ "f2p": 24,
+ "lines": 32,
+ "log": [
+  "spec: 15 behaviours",
+  "tests: 27 functions",
+  "implement: ok after 1 round(s)",
+  "split: 24 F2P, 14 new P2P",
+  "instruct: 7443 chars",
+  "package: written",
+  "validate: lint ok, precheck ok, nop 0.0, oracle 1.0"
+ ],
+ "tokens": 109912,
+ "cost": 0.6228,
+ "seconds": 395.4
+}

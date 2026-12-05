@@ -242,7 +242,95 @@
     "testable offline": "",
     "growth point offered": "",
     "grounded at the growth point": "",
-    "territory": ""
+    "territory": "",
+    "not documented or a recipe (D2)": "",
+    "not in flight upstream (E)": ""
+   },
+   "demand": {
+    "summary": "demand: none",
+    "evidence": [],
+    "verdicts": [
+     {
+      "number": 2000,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Inconsistent display of default values in help output",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 547,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "default=lambda and show_default behavior",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 844,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "show_default attempts to print lambdas when using dynamic defaults",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3407,
+      "kind": "pr",
+      "state": "closed",
+      "merged": true,
+      "title": "`click.prompt` typing clarifications / improvements",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3295,
+      "kind": "pr",
+      "state": "closed",
+      "merged": false,
+      "title": "fix: show string show_default value in prompt, not just in help text",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3262,
+      "kind": "pr",
+      "state": "closed",
+      "merged": false,
+      "title": "Fix `show_default` string not displayed in prompts",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3165,
+      "kind": "pr",
+      "state": "closed",
+      "merged": false,
+      "title": "Support `show_default` string in prompts",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2632,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Flag option with secondary opts: show_default=True does not show value from default_map in \"help\" output",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     }
+    ]
    }
   },
   {
@@ -295,7 +383,95 @@
     "testable offline": "",
     "growth point offered": "",
     "grounded at the growth point": "",
-    "territory": ""
+    "territory": "",
+    "not documented or a recipe (D2)": "",
+    "not in flight upstream (E)": ""
+   },
+   "demand": {
+    "summary": "demand: none",
+    "evidence": [],
+    "verdicts": [
+     {
+      "number": 814,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Required options on parent command break --help on child commands",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2073,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Cannot show help documentation for subcommand without giving required optional flags",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2313,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Add show_envvar as global setting via context_settings (like show_default)",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1175,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Show all missing args",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1993,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Print the required parameters at the very beginning of `--help` output",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1565,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "show_default in group's context_settings not propagated to subcommands",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3344,
+      "kind": "pr",
+      "state": "closed",
+      "merged": false,
+      "title": "fix: suggest unshadowed help option name in UsageError hint",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 353,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Can't view help text on subcommand when parent group has a missing required parameter",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     }
+    ]
    }
   },
   {
@@ -347,7 +523,95 @@
     "testable offline": "",
     "growth point offered": "",
     "grounded at the growth point": "",
-    "territory": ""
+    "territory": "",
+    "not documented or a recipe (D2)": "",
+    "not in flight upstream (E)": ""
+   },
+   "demand": {
+    "summary": "demand: none",
+    "evidence": [],
+    "verdicts": [
+     {
+      "number": 2683,
+      "kind": "issue",
+      "state": "open",
+      "merged": null,
+      "title": "feature: allow substituting command_path in command help and epilog text ",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3392,
+      "kind": "pr",
+      "state": "closed",
+      "merged": false,
+      "title": "fix: avoid help option collisions with help arguments",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2819,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "help not resolving automatically",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2655,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Allow passing callable as help epilog ",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3344,
+      "kind": "pr",
+      "state": "closed",
+      "merged": false,
+      "title": "fix: suggest unshadowed help option name in UsageError hint",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2983,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Add `help` to argument parameter",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2341,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Please document how to add help text after the auto-generated command list help",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2101,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Help text gets lost while using a custom decorator",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     }
+    ]
    }
   }
  ]

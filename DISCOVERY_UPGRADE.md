@@ -12,7 +12,8 @@ Follow the "Rules for this upgrade" section. Stop at the end of the part and rep
 Review each report, commit, then ask for the next part. Parts A → H are in dependency order.
 Part H (historical backtest) is the most valuable evidence; do not skip it.
 
-Status: Part A done (see docs/TECHNICAL.md, "Discovery upgrade, Part A").
+Status: Parts A-I done (see docs/TECHNICAL.md, "How features are discovered" and the part
+sections). Replacing task_03 with candidate task_08 is recommended and awaits approval.
 
 ---
 

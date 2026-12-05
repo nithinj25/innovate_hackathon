@@ -4,7 +4,7 @@ PY ?= .venv/bin/python
 ifneq ($(wildcard .docker/config.json),)
 export DOCKER_CONFIG := $(CURDIR)/.docker
 endif
-.PHONY: novelty-recheck discover-growth territory growth-points solvability quality setup test check-base kb discover mutate run replay validate lint-tasks images clean-docker docker-build
+.PHONY: backtest growth-run demand-snapshot demand novelty-recheck discover-growth territory growth-points solvability quality setup test check-base kb discover mutate run replay validate lint-tasks images clean-docker docker-build
 
 setup:
 ifeq ($(FACTORY_IMAGE),1)
@@ -36,6 +36,21 @@ discover-growth:
 # Mechanical growth points of click (no model): cache/kb, reports/growth_points.md
 growth-points:
 	$(PY) -m factory.main growth-points
+
+# Part H: historical backtest (TAG=8.1.7 by default; REPLAY=1 for cache only)
+backtest:
+	$(PY) -m factory.main backtest $(if $(TAG),--tag $(TAG)) $(if $(REPLAY),--replay)
+
+# Part G: build growth-mode ideas as candidates in build/growth_run (nothing promoted)
+growth-run:
+	$(PY) -m factory.main growth-run $(TASKS)
+
+# Part E: one-off GitHub snapshot (network) and demand report (offline)
+demand-snapshot:
+	$(PY) scripts/snapshot_issues.py
+
+demand:
+	$(PY) -m factory.main demand
 
 # Part D novelty gates on the submitted tasks and growth ideas (report only)
 novelty-recheck:

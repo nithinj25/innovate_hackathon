@@ -321,7 +321,95 @@
     "testable offline": "",
     "growth point offered": "",
     "grounded at the growth point": "",
-    "territory": ""
+    "territory": "",
+    "not documented or a recipe (D2)": "",
+    "not in flight upstream (E)": ""
+   },
+   "demand": {
+    "summary": "demand: none",
+    "evidence": [],
+    "verdicts": [
+     {
+      "number": 1552,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Inconsistent support of help keyword for @click.argument",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3893,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "[rejected AI] `click.Path.to_info_dict()` omits `executable` and `resolve_path` configurations",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2146,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Inconsistent handling of option values from environment variables",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3881,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "[rejected AI] click.Path.to_info_dict() and PathInfoDict omit resolve_path and executable",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1202,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Make Click arguments \"pipeable\"",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2503,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Allow `Argument(prompt=True)`",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1903,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "argument with nargs=-1 and envvar ignores values from command line",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 92,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Support for '--' to seperate options and arguments",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     }
+    ]
    }
   },
   {
@@ -373,7 +461,95 @@
     "testable offline": "",
     "growth point offered": "",
     "grounded at the growth point": "",
-    "territory": ""
+    "territory": "",
+    "not documented or a recipe (D2)": "",
+    "not in flight upstream (E)": ""
+   },
+   "demand": {
+    "summary": "demand: none",
+    "evidence": [],
+    "verdicts": [
+     {
+      "number": 1651,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "wrong default shown when envvar set on an option and show_default=True",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1552,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Inconsistent support of help keyword for @click.argument",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1653,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Help user decide which options to set when env vars are involved",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2313,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Add show_envvar as global setting via context_settings (like show_default)",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3914,
+      "kind": "issue",
+      "state": "open",
+      "merged": null,
+      "title": "`show_envvar=True` Drops Environment Variable from Error Messages When Using `auto_envvar_prefix`",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2971,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Error hint shows env var when one doesn't exist",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2695,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "show envvar in error hint",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 714,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Arguments not picking up environment variables",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     }
+    ]
    }
   },
   {
@@ -428,7 +604,95 @@
     "testable offline": "",
     "growth point offered": "",
     "grounded at the growth point": "",
-    "territory": ""
+    "territory": "",
+    "not documented or a recipe (D2)": "",
+    "not in flight upstream (E)": ""
+   },
+   "demand": {
+    "summary": "demand: none",
+    "evidence": [],
+    "verdicts": [
+     {
+      "number": 1691,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "LazyPromptOption recipe",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1552,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Inconsistent support of help keyword for @click.argument",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 652,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "CliRunner and @click.password_option input not recognized",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 121,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Password prompts don't work as per the documentation",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 839,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Provide behaviour without raising Abort() exception",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 714,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Arguments not picking up environment variables",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3702,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "confirmation_prompt with a non-empty default loops forever (default can never be confirmed)",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3407,
+      "kind": "pr",
+      "state": "closed",
+      "merged": true,
+      "title": "`click.prompt` typing clarifications / improvements",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     }
+    ]
    }
   }
  ]

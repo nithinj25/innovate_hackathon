@@ -56,11 +56,12 @@ class Factory:
     """Shared resources for one run: the model, the checkout, a probe container."""
 
     def __init__(self, llm: LLM, repo: Repo, code: CodeMap, probe: Toolbox, base_passing: list[str],
-                 hardened: bool = False):
+                 hardened: bool = False, build: Path = BUILD):
         """*hardened*: run the Part D novelty gates after implementation (growth-mode
         candidates). Off for the free-mode run, whose replay must stay identical."""
         self.llm, self.repo, self.code, self.probe = llm, repo, code, probe
         self.hardened = hardened
+        self.build = build
         self.base_passing = base_passing
         self.image = base_image()
 
@@ -88,7 +89,7 @@ class Factory:
                 "log": s["log"] + [f"arbiter: fault={v.fault}: {v.reason[:200]}"]}
 
     def split(self, s: State) -> State:
-        work = BUILD / "work" / s["task_id"]
+        work = self.build / "work" / s["task_id"]
         work.mkdir(parents=True, exist_ok=True)
         patch, test = work / "feature.patch", work / test_file_name(s["spec"])
         patch.write_text(s["impl"].patch)
@@ -108,11 +109,11 @@ class Factory:
         return {"instruction": text, "log": s["log"] + [f"instruct: {len(text)} chars"]}
 
     def package(self, s: State) -> State:
-        dest = BUILD / "tasks" / s["task_id"]
+        dest = self.build / "tasks" / s["task_id"]
         write_task(TaskParts(s["spec"], s["impl"].patch, s["tests"], s["instruction"],
                              s["fail_to_pass"], s["pass_to_pass"]), dest)
-        (BUILD / "specs").mkdir(parents=True, exist_ok=True)
-        (BUILD / "specs" / f"{s['task_id']}.yaml").write_text(
+        (self.build / "specs").mkdir(parents=True, exist_ok=True)
+        (self.build / "specs" / f"{s['task_id']}.yaml").write_text(
             yaml.safe_dump(s["spec"], sort_keys=False, width=100))
         return {"task_dir": str(dest), "log": s["log"] + ["package: written"]}
 
@@ -132,6 +133,11 @@ class Factory:
                               novelty.sections(self.repo.path), self.llm)
             if docs.rejection:
                 raise Rejected(f"novelty D2: {docs.rejection}")
+            from .knowledge.demand import demand
+
+            d = demand(novelty.feature_text(spec["title"], spec["summary"], spec["public_api"]), self.llm)
+            if d.rejection:
+                raise Rejected(f"demand: {d.rejection}")
         if errors := lint_task(task_dir, s["spec"]):
             raise Rejected("submission lint:\n" + "\n".join(errors))
         pre = precheck(task_dir)
@@ -291,3 +297,79 @@ def write_summary(records: list[TaskRecord], llm: LLM) -> None:
     (REPORTS / "summary.md").write_text(text)
     print("\n" + text)
 
+
+
+# ---- Part G: construction from growth-point ideas, into build/growth_run only ---------------
+
+GROWTH_BUILD = BUILD / "growth_run"
+GROWTH_REPORTS = ROOT / "reports" / "growth_run"
+
+
+def run_growth(mode: str, first_id: int, only: list[str] = ()) -> list[dict]:
+    """Build the growth-mode selection (build/discover_growth/selected.json) as candidate
+    tasks task_NN (NN from *first_id*) in build/growth_run. Nothing is promoted: tasks/,
+    specs/ and cache/run/selected.json are not touched."""
+    from .repo import base_repo
+    from .schemas import GrowthIdea
+
+    cfg = load()
+    GROWTH_REPORTS.mkdir(parents=True, exist_ok=True)
+    llm = LLM(mode=mode, log_file=GROWTH_REPORTS / "llm.jsonl")
+    selected = json.loads((BUILD / "discover_growth" / "selected.json").read_text())
+    repo = base_repo()
+    code = CodeMap(repo.path)
+    base_passing = base_passing_tests()
+    rows = []
+    with Container(base_image()) as c:
+        probe = Toolbox(repo, code, c, cfg["repo"]["upstream_commit"])
+        factory = Factory(llm, repo, code, probe, base_passing, hardened=True, build=GROWTH_BUILD)
+        flow = factory.graph()
+        n = first_id
+        for category in cfg["categories"]:
+            if category not in selected:
+                continue
+            raw = dict(selected[category])
+            demand_evidence = raw.pop("demand_evidence", [])
+            idea = GrowthIdea.model_validate(raw)
+            task_id = f"task_{n:02d}"
+            n += 1
+            if only and task_id not in only:
+                saved = GROWTH_REPORTS / f"{task_id}.json"
+                if saved.exists():
+                    rows.append(json.loads(saved.read_text()))
+                continue
+            print(f"\n== {task_id} {category}: {idea.title} [{idea.heuristic}]", flush=True)
+            before = llm.total.billed_tokens, llm.total.cost
+            start = time.monotonic()
+            row = {"task_id": task_id, "category": category, "title": idea.title,
+                   "heuristic": idea.heuristic, "growth_point": idea.growth_point_id,
+                   "demand": [e["number"] for e in demand_evidence], "status": "rejected",
+                   "reason": "", "nop": None, "oracle": None, "rounds": None, "arbiter": 0,
+                   "f2p": 0, "lines": 0}
+            final: State = {"task_id": task_id, "idea": idea, "log": []}
+            try:
+                for final in flow.stream(final, {"recursion_limit": 30}, stream_mode="values"):
+                    pass
+                row.update(status="accepted", nop=final["nop"], oracle=final["oracle"],
+                           f2p=len(final["fail_to_pass"]),
+                           lines=len([x for x in added_lines(final["impl"].patch) if x.strip()]))
+            except Exception as e:  # Any failure rejects this candidate; the run goes on.
+                row["reason"] = f"{type(e).__name__}: {e}"[:4000]
+            finally:
+                repo.reset()
+            if impl := final.get("impl"):
+                row["rounds"] = impl.rounds
+            row["arbiter"] = final.get("arbiter_calls", 0)
+            row["log"] = final.get("log", [])
+            row["tokens"] = llm.total.billed_tokens - before[0]
+            row["cost"] = round(llm.total.cost - before[1], 4)
+            row["seconds"] = round(time.monotonic() - start, 1)
+            for line in row["log"]:
+                print(f"  {line}")
+            print(f"  -> {row['status']}{': ' + row['reason'][:600] if row['reason'] else ''}", flush=True)
+            (GROWTH_REPORTS / f"{task_id}.json").write_text(json.dumps(row, indent=1))
+            rows.append(row)
+    t = llm.total
+    (GROWTH_REPORTS / "run.json").write_text(json.dumps(
+        {"rows": rows, "llm": {"calls": t.calls, "cached": t.cached_calls, "cost": t.cost}}, indent=1))
+    return rows

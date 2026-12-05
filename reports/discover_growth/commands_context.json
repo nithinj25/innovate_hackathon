@@ -258,7 +258,95 @@
     "testable offline": "",
     "growth point offered": "",
     "grounded at the growth point": "",
-    "territory": ""
+    "territory": "",
+    "not documented or a recipe (D2)": "",
+    "not in flight upstream (E)": ""
+   },
+   "demand": {
+    "summary": "demand: none",
+    "evidence": [],
+    "verdicts": [
+     {
+      "number": 2901,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Callback skipped on default value when command executed via forward() or invoke()",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1840,
+      "kind": "pr",
+      "state": "closed",
+      "merged": true,
+      "title": "Fixed inconsistency in forwarding params in Context.forward",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1826,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Document argument callbacks",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2623,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Typing for `click.decorators.pass_context` is not covariant and does not support `click.Context` subclasses",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1085,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Add PEP 484 type hint for Callback",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 3356,
+      "kind": "pr",
+      "state": "closed",
+      "merged": false,
+      "title": "Skip default evaluation and callbacks during resilient parsing",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1568,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "context.forward inconsistently removes undeclared options",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 631,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Should `pass_context` be updating `co_argcount`? ",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     }
+    ]
    }
   },
   {
@@ -308,7 +396,95 @@
     "testable offline": "",
     "growth point offered": "",
     "grounded at the growth point": "",
-    "territory": ""
+    "territory": "",
+    "not documented or a recipe (D2)": "",
+    "not in flight upstream (E)": ""
+   },
+   "demand": {
+    "summary": "demand: none",
+    "evidence": [],
+    "verdicts": [
+     {
+      "number": 2398,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Type hints: public API uses generic hints without parameters",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2411,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "make_pass_decorator mechanism works with dict, but not list?",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1558,
+      "kind": "pr",
+      "state": "closed",
+      "merged": false,
+      "title": "make_pass_decorator option to pass merged context",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 387,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "How to put context in custom object? ",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1644,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "multi commands // collecting all parameters at one place",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 786,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "make_pass_decorator strips argument",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 977,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Skip group functionality when passing --help to a subcommand",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1807,
+      "kind": "pr",
+      "state": "closed",
+      "merged": true,
+      "title": "add pass_meta_key decorator",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     }
+    ]
    }
   },
   {
@@ -357,7 +533,116 @@
     "testable offline": "",
     "growth point offered": "",
     "grounded at the growth point": "",
-    "territory": ""
+    "territory": "",
+    "not documented or a recipe (D2)": "",
+    "not in flight upstream (E)": ""
+   },
+   "demand": {
+    "summary": "demand: #501, #2424",
+    "evidence": [
+     {
+      "number": 501,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "auto_envvar_prefix does not work with command groups",
+      "label": "requests_this_feature",
+      "quote": "`auto_envvar_prefix` only works for GREETER_DEBUG. Setting GREETER_USERNAME has no effect",
+      "verified": true
+     },
+     {
+      "number": 2424,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Enhanced `auto_envvar_prefix` support",
+      "label": "requests_this_feature",
+      "quote": "Provide an option to turn off \"inheritance\" of `auto_envvar_prefix` by child contexts",
+      "verified": true
+     }
+    ],
+    "verdicts": [
+     {
+      "number": 2313,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Add show_envvar as global setting via context_settings (like show_default)",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1253,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Environment variable name generation from command name is broken",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 501,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "auto_envvar_prefix does not work with command groups",
+      "label": "requests_this_feature",
+      "quote": "`auto_envvar_prefix` only works for GREETER_DEBUG. Setting GREETER_USERNAME has no effect",
+      "verified": true
+     },
+     {
+      "number": 3914,
+      "kind": "issue",
+      "state": "open",
+      "merged": null,
+      "title": "`show_envvar=True` Drops Environment Variable from Error Messages When Using `auto_envvar_prefix`",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 1105,
+      "kind": "pr",
+      "state": "closed",
+      "merged": true,
+      "title": "Ensure auto_envvar_prefix is always uppercased",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2424,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Enhanced `auto_envvar_prefix` support",
+      "label": "requests_this_feature",
+      "quote": "Provide an option to turn off \"inheritance\" of `auto_envvar_prefix` by child contexts",
+      "verified": true
+     },
+     {
+      "number": 2483,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Missing auto-generated environment variables in help screen & case-sensitivity",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     },
+     {
+      "number": 2146,
+      "kind": "issue",
+      "state": "closed",
+      "merged": null,
+      "title": "Inconsistent handling of option values from environment variables",
+      "label": "unrelated",
+      "quote": "",
+      "verified": false
+     }
+    ]
    }
   }
  ]

@@ -1,0 +1,28 @@
+{
+ "task_id": "task_08",
+ "category": "commands_context",
+ "title": "Factory for Context.ensure_object and make_pass_decorator",
+ "heuristic": "stated_limitation",
+ "growth_point": "2550790e8121",
+ "demand": [],
+ "status": "accepted",
+ "reason": "",
+ "nop": 0.0,
+ "oracle": 1.0,
+ "rounds": 1,
+ "arbiter": 0,
+ "f2p": 25,
+ "lines": 33,
+ "log": [
+  "spec: 13 behaviours",
+  "tests: 27 functions",
+  "implement: ok after 1 round(s)",
+  "split: 25 F2P, 4 new P2P",
+  "instruct: 7235 chars",
+  "package: written",
+  "validate: lint ok, precheck ok, nop 0.0, oracle 1.0"
+ ],
+ "tokens": 82174,
+ "cost": 0.4282,
+ "seconds": 309.2
+}

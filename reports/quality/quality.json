@@ -31,87 +31,537 @@
    "a": "task_01",
    "b": "task_02",
    "same_category": false,
+   "same_primary": false,
    "shared_files": [],
    "shared_symbols": [],
+   "shared_class_bodies": [],
    "text_similarity": 0.29
   },
   {
    "a": "task_01",
    "b": "task_03",
    "same_category": false,
+   "same_primary": false,
    "shared_files": [],
    "shared_symbols": [],
+   "shared_class_bodies": [],
    "text_similarity": 0.27
   },
   {
    "a": "task_01",
    "b": "task_04",
    "same_category": false,
+   "same_primary": false,
    "shared_files": [],
    "shared_symbols": [],
+   "shared_class_bodies": [],
    "text_similarity": 0.21
   },
   {
    "a": "task_01",
    "b": "task_05",
    "same_category": false,
+   "same_primary": false,
    "shared_files": [],
    "shared_symbols": [],
+   "shared_class_bodies": [],
    "text_similarity": 0.23
   },
   {
    "a": "task_02",
    "b": "task_03",
    "same_category": false,
+   "same_primary": false,
    "shared_files": [
     "src/click/core.py"
    ],
    "shared_symbols": [],
+   "shared_class_bodies": [],
    "text_similarity": 0.26
   },
   {
    "a": "task_02",
    "b": "task_04",
    "same_category": false,
+   "same_primary": false,
    "shared_files": [
     "src/click/core.py"
    ],
    "shared_symbols": [],
+   "shared_class_bodies": [],
    "text_similarity": 0.27
   },
   {
    "a": "task_02",
    "b": "task_05",
    "same_category": false,
+   "same_primary": false,
    "shared_files": [],
    "shared_symbols": [],
+   "shared_class_bodies": [],
    "text_similarity": 0.2
   },
   {
    "a": "task_03",
    "b": "task_04",
    "same_category": false,
+   "same_primary": false,
    "shared_files": [
     "src/click/core.py"
    ],
    "shared_symbols": [],
+   "shared_class_bodies": [],
    "text_similarity": 0.27
   },
   {
    "a": "task_03",
    "b": "task_05",
    "same_category": false,
+   "same_primary": false,
    "shared_files": [],
    "shared_symbols": [],
+   "shared_class_bodies": [],
    "text_similarity": 0.22
   },
   {
    "a": "task_04",
    "b": "task_05",
    "same_category": false,
+   "same_primary": false,
    "shared_files": [],
    "shared_symbols": [],
+   "shared_class_bodies": [],
    "text_similarity": 0.21
+  }
+ ],
+ "axes": {
+  "task_01": {
+   "behaviour": "Adds an `extensions=` argument to `click.Path` that rejects any value whose filename does not end in one of the listed suffixes.",
+   "rules": [
+    "The extensions value is stored as a tuple in the given order and case, and defaults to None, meaning no check is performed.",
+    "Extensions must start with a leading dot, otherwise a ValueError is raised.",
+    "An empty extensions sequence raises a ValueError.",
+    "The suffix comparison ignores case.",
+    "Matching is a plain suffix test on the whole value, so a multi-part suffix is matched as a whole.",
+    "A value that ends in none of the listed extensions raises click.BadParameter.",
+    "The extension check runs before os.stat and before any existence, file/dir or permission check, and uses the value as given, before resolve_path.",
+    "The check is skipped for the dash value '-' only when file_okay and allow_dash are both true.",
+    "A pathlib.Path input is checked via os.fsdecode, and path_type still applies to accepted values.",
+    "When extensions is given, to_info_dict() includes an extensions key; when it is None, the key is absent.",
+    "Without extensions, Path behaves exactly as before, including existing error messages and shell completion."
+   ],
+   "interactions": [
+    "click.types.Path.__init__",
+    "click.types.Path.convert",
+    "click.types.Path.shell_complete",
+    "click.types.Path.to_info_dict"
+   ],
+   "dropped": {
+    "rules": [],
+    "interactions": [
+     {
+      "feature": "BadParameter error reporting",
+      "symbol": "click.exceptions.BadParameter",
+      "quote_ok": true,
+      "in_patch": false
+     },
+     {
+      "feature": "envvar on options",
+      "symbol": "click.core.Option",
+      "quote_ok": true,
+      "in_patch": false
+     },
+     {
+      "feature": "multiple option values",
+      "symbol": "click.core.Option",
+      "quote_ok": true,
+      "in_patch": false
+     }
+    ]
+   }
+  },
+  "task_02": {
+   "behaviour": "Adds a `unique` keyword to `click.Parameter` that silently drops repeated values from multiple or variadic parameters after type conversion, keeping the first occurrence of each in order.",
+   "rules": [
+    "unique=True is only allowed on parameters with multiple=True or nargs=-1; otherwise construction raises TypeError.",
+    "Deduplication runs in Parameter.process_value right after type_cast_value and before the required check and the callback.",
+    "Duplicates are detected with ==, not hashing, so unhashable values are supported.",
+    "The first occurrence of each value is kept in its original order and the result is always a tuple.",
+    "Values from the command line, default and envvar are all deduplicated.",
+    "For multiple=True with nargs > 1, each converted tuple is compared as a whole.",
+    "The required check is evaluated on the deduplicated value.",
+    "When no values are given, the result is the empty tuple.",
+    "Duplicates are dropped silently; no error or warning is raised.",
+    "to_info_dict includes the 'unique' key with value True only when unique=True.",
+    "With unique left at False, repeated values are kept exactly as today.",
+    "Explicitly passing unique=False is always accepted, even on parameters without multiple or nargs=-1."
+   ],
+   "interactions": [
+    "click.core.Parameter",
+    "click.core.Parameter.__init__",
+    "click.core.Parameter.process_value",
+    "click.core.Parameter.to_info_dict",
+    "click.core.Parameter.type_cast_value",
+    "click.core.Parameter.value_is_missing"
+   ],
+   "dropped": {
+    "rules": [],
+    "interactions": [
+     {
+      "feature": "envvar",
+      "symbol": "click.core.Option",
+      "quote_ok": true,
+      "in_patch": false
+     },
+     {
+      "feature": "multiple and nargs",
+      "symbol": "click.core.Option",
+      "quote_ok": true,
+      "in_patch": false
+     },
+     {
+      "feature": "nargs=-1 arguments",
+      "symbol": "click.core.Argument",
+      "quote_ok": true,
+      "in_patch": false
+     },
+     {
+      "feature": "Help output and show_default",
+      "symbol": "click.core.Option.get_help_record",
+      "quote_ok": true,
+      "in_patch": false
+     }
+    ]
+   }
+  },
+  "task_03": {
+   "behaviour": "A Command or Group can declare aliases, and when a Group registers it, each alias resolves to that command under the canonical name.",
+   "rules": [
+    "Default aliases=None means no aliases, and lookup, help and add_command behave exactly as before.",
+    "The ValueError message names the alias and the registered command name.",
+    "Real command names are checked before aliases during lookup.",
+    "Re-adding the same command with the same name does not raise an error.",
+    "Alias clash detection is keyed by the registered name (the name argument or cmd.name).",
+    "Aliases are scoped to each group separately.",
+    "Aliases are matched after token_normalize_func is applied."
+   ],
+   "interactions": [
+    "click.core.Command.__init__",
+    "click.core.Group.add_command",
+    "click.core.Group.format_commands",
+    "click.core.Group.get_command",
+    "click.core.Group.resolve_command"
+   ],
+   "dropped": {
+    "rules": [
+     "Command.aliases is stored as a tuple in the given order, and defaults to the empty tuple.",
+     "An alias that clashes with an existing command name or another command's alias makes registration raise ValueError.",
+     "A rejected registration leaves the group unchanged.",
+     "Hidden commands are omitted from group help even when they have aliases."
+    ],
+    "interactions": [
+     {
+      "feature": "command and group decorators",
+      "symbol": "click.decorators.command",
+      "quote_ok": true,
+      "in_patch": false
+     },
+     {
+      "feature": "Unknown command suggestions",
+      "symbol": "click.exceptions.NoSuchCommand",
+      "quote_ok": true,
+      "in_patch": false
+     },
+     {
+      "feature": "Command listing",
+      "symbol": "click.core.Group.list_commands",
+      "quote_ok": true,
+      "in_patch": false
+     },
+     {
+      "feature": "token_normalize_func context setting",
+      "symbol": "click.core.Context.token_normalize_func",
+      "quote_ok": true,
+      "in_patch": false
+     }
+    ]
+   }
+  },
+  "task_04": {
+   "behaviour": "Adds an optional help_group argument to click.Option so that --help lists the option under its own named section, placed after the default 'Options:' section.",
+   "rules": [
+    "Options with a help_group are rendered under a heading named after the group, and their records are removed from the 'Options:' section.",
+    "Options without a help_group, including the automatic --help option, stay in the 'Options:' section, which is written before every named group section.",
+    "Options sharing the same help_group string are merged into a single section regardless of declaration order.",
+    "Hidden options with a help_group are never listed, and a group whose options are all hidden produces no heading.",
+    "When every visible option has a help_group and add_help_option=False, no 'Options:' heading is written.",
+    "Each section computes its own first-column width from its own rows only.",
+    "A command with no help_group set renders --help exactly as before the change.",
+    "Non-string, non-None help_group values are rejected at construction time with TypeError.",
+    "An empty-string help_group is rejected at construction time with ValueError.",
+    "The help_group key is added to to_info_dict() only when help_group is not None; otherwise the dict is unchanged.",
+    "help_group has no effect on parsing, defaults, envvar lookup or prompting."
+   ],
+   "interactions": [
+    "click.core.Command",
+    "click.core.Command.format_options",
+    "click.core.Option",
+    "click.core.Option.to_info_dict"
+   ],
+   "dropped": {
+    "rules": [
+     "Group sections are ordered by the first appearance of their group name among the command's parameters.",
+     "help_group defaults to None, meaning the option stays in the default 'Options:' section."
+    ],
+    "interactions": [
+     {
+      "feature": "Default 'Options:' section and the automatic --help option",
+      "symbol": "click.core.Command.get_help_option",
+      "quote_ok": true,
+      "in_patch": false
+     },
+     {
+      "feature": "Parameter ordering used to order group sections and options within a section",
+      "symbol": "click.core.Command.get_params",
+      "quote_ok": false,
+      "in_patch": false
+     },
+     {
+      "feature": "Column alignment via HelpFormatter.write_dl",
+      "symbol": "click.formatting.HelpFormatter.write_dl",
+      "quote_ok": true,
+      "in_patch": false
+     },
+     {
+      "feature": "Group command listing",
+      "symbol": "click.core.Group",
+      "quote_ok": false,
+      "in_patch": false
+     },
+     {
+      "feature": "Help extras (show_default and envvar) in option records",
+      "symbol": "click.core.Option.get_help_record",
+      "quote_ok": false,
+      "in_patch": true
+     }
+    ]
+   }
+  },
+  "task_05": {
+   "behaviour": "Adds a hyperlink keyword to click.style and click.secho that wraps the text in an OSC 8 terminal hyperlink, and stripping helpers remove that markup so only visible text remains.",
+   "rules": [
+    "hyperlink defaults to None, which emits no OSC 8 sequence and leaves style() output unchanged",
+    "With the default reset=True, the reset-all code is placed after the closing link sequence",
+    "SGR codes are emitted first in their existing order, followed by the link open sequence",
+    "Non-string text is converted with str() before wrapping, and empty text is still wrapped",
+    "A URL is written unchanged, including ';', '?', '=' and non-ASCII characters",
+    "An empty hyperlink or one containing control characters (code point below 32 or equal to 127) raises ValueError",
+    "Stripping also removes OSC 8 sequences that have a non-empty params field or are terminated by BEL instead of ESC \\",
+    "click.secho ignores hyperlink for bytes messages, matching the rule that bytes are not styled",
+    "hyperlink is keyword-only in practice; tests pass it by keyword only"
+   ],
+   "interactions": [
+    "click._compat.strip_ansi"
+   ],
+   "dropped": {
+    "rules": [],
+    "interactions": [
+     {
+      "feature": "reset parameter / reset-all code ordering",
+      "symbol": "click.utils.style",
+      "quote_ok": true,
+      "in_patch": false
+     },
+     {
+      "feature": "SGR style codes (fg, bold) combined with the link",
+      "symbol": "click.utils.style",
+      "quote_ok": true,
+      "in_patch": false
+     },
+     {
+      "feature": "secho forwards styles via **styles",
+      "symbol": "click.utils.secho",
+      "quote_ok": true,
+      "in_patch": false
+     },
+     {
+      "feature": "unstyle removes OSC 8 markup",
+      "symbol": "click.utils.unstyle",
+      "quote_ok": true,
+      "in_patch": false
+     },
+     {
+      "feature": "term_len counts only visible text",
+      "symbol": "click._compat.term_len",
+      "quote_ok": true,
+      "in_patch": false
+     },
+     {
+      "feature": "echo colour stripping (color=False, non-tty output)",
+      "symbol": "click.utils.echo",
+      "quote_ok": false,
+      "in_patch": false
+     },
+     {
+      "feature": "CliRunner color=True keeps markup",
+      "symbol": "click.testing.CliRunner.invoke",
+      "quote_ok": true,
+      "in_patch": false
+     }
+    ]
+   }
+  }
+ },
+ "variation": [
+  {
+   "a": "task_01",
+   "b": "task_02",
+   "behaviour": 0.09,
+   "rules": 0.2,
+   "interactions": 0.0,
+   "instruction_overlap": 0.29,
+   "same": {
+    "behaviour": false,
+    "rules": false,
+    "interactions": false
+   },
+   "ok": true,
+   "problems": []
+  },
+  {
+   "a": "task_01",
+   "b": "task_03",
+   "behaviour": 0.04,
+   "rules": 0.07,
+   "interactions": 0.0,
+   "instruction_overlap": 0.27,
+   "same": {
+    "behaviour": false,
+    "rules": false,
+    "interactions": false
+   },
+   "ok": true,
+   "problems": []
+  },
+  {
+   "a": "task_01",
+   "b": "task_04",
+   "behaviour": 0.16,
+   "rules": 0.13,
+   "interactions": 0.0,
+   "instruction_overlap": 0.21,
+   "same": {
+    "behaviour": false,
+    "rules": false,
+    "interactions": false
+   },
+   "ok": true,
+   "problems": []
+  },
+  {
+   "a": "task_01",
+   "b": "task_05",
+   "behaviour": 0.11,
+   "rules": 0.15,
+   "interactions": 0.0,
+   "instruction_overlap": 0.23,
+   "same": {
+    "behaviour": false,
+    "rules": false,
+    "interactions": false
+   },
+   "ok": true,
+   "problems": []
+  },
+  {
+   "a": "task_02",
+   "b": "task_03",
+   "behaviour": 0.06,
+   "rules": 0.08,
+   "interactions": 0.0,
+   "instruction_overlap": 0.26,
+   "same": {
+    "behaviour": false,
+    "rules": false,
+    "interactions": false
+   },
+   "ok": true,
+   "problems": []
+  },
+  {
+   "a": "task_02",
+   "b": "task_04",
+   "behaviour": 0.12,
+   "rules": 0.17,
+   "interactions": 0.0,
+   "instruction_overlap": 0.27,
+   "same": {
+    "behaviour": false,
+    "rules": false,
+    "interactions": false
+   },
+   "ok": true,
+   "problems": []
+  },
+  {
+   "a": "task_02",
+   "b": "task_05",
+   "behaviour": 0.11,
+   "rules": 0.09,
+   "interactions": 0.0,
+   "instruction_overlap": 0.2,
+   "same": {
+    "behaviour": false,
+    "rules": false,
+    "interactions": false
+   },
+   "ok": true,
+   "problems": []
+  },
+  {
+   "a": "task_03",
+   "b": "task_04",
+   "behaviour": 0.12,
+   "rules": 0.12,
+   "interactions": 0.0,
+   "instruction_overlap": 0.27,
+   "same": {
+    "behaviour": false,
+    "rules": false,
+    "interactions": false
+   },
+   "ok": true,
+   "problems": []
+  },
+  {
+   "a": "task_03",
+   "b": "task_05",
+   "behaviour": 0.03,
+   "rules": 0.06,
+   "interactions": 0.0,
+   "instruction_overlap": 0.22,
+   "same": {
+    "behaviour": false,
+    "rules": false,
+    "interactions": false
+   },
+   "ok": true,
+   "problems": []
+  },
+  {
+   "a": "task_04",
+   "b": "task_05",
+   "behaviour": 0.1,
+   "rules": 0.13,
+   "interactions": 0.0,
+   "instruction_overlap": 0.21,
+   "same": {
+    "behaviour": false,
+    "rules": false,
+    "interactions": false
+   },
+   "ok": true,
+   "problems": []
   }
  ]
 }

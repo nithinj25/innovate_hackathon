@@ -142,3 +142,15 @@ def test_categories_longest_prefix_wins(monkeypatch):
     assert gp.categories_of("pkg.core.Cmd") == ["a", "b"]
     assert gp.categories_of("pkg.types.Int") == ["p"]
     assert gp.categories_of("docs:docs/x.md") == []
+
+
+def test_rst_code_blocks_keep_line_numbers():
+    from factory.knowledge.growth_points import _rst_blocks
+
+    lines = ["Intro::", "", "    class A(Base):", "        pass", "", "Text",
+             ".. code-block:: python", "    :caption: x", "", "    def f():", "        return 1",
+             ".. code-block:: bash", "", "    echo hi"]
+    got = _rst_blocks(lines)
+    assert [b[0] for b in got] == [2, 8]
+    assert got[0][1].splitlines()[1].strip() == "class A(Base):"
+    assert "def f():" in got[1][1] and ":caption:" not in got[1][1]

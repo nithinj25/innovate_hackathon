@@ -177,7 +177,8 @@ def growth_checks(idea, offered: dict, code: CodeMap, territory: dict) -> dict[s
     return checks
 
 
-def select_growth(passing: dict[str, list], scores: dict[str, float], min_heuristics: int):
+def select_growth(passing: dict[str, list], scores: dict[str, float], min_heuristics: int,
+                  demand: dict[str, int] | None = None):
     """One idea per category, by an exact rule:
 
     1. Candidates per category are the ideas that passed every gate, ranked by their growth
@@ -185,7 +186,8 @@ def select_growth(passing: dict[str, list], scores: dict[str, float], min_heuris
     2. Among all combinations (one candidate per category that has any) whose primary
        symbols are all different, keep those with at least *min_heuristics* distinct
        heuristics. If none qualifies, keep those with the most distinct heuristics.
-    3. Choose the highest total growth-point score; ties go to the combination whose
+    3. Choose the highest total growth-point score; ties go to the most verified demand
+       evidence (issues requesting the feature, Part E), then to the combination whose
        per-category ranks are smallest, compared in category order.
 
     Returns ({category: idea}, note).
@@ -203,7 +205,8 @@ def select_growth(passing: dict[str, list], scores: dict[str, float], min_heuris
             continue
         distinct = len({i.heuristic for i in ideas})
         total = sum(scores.get(i.growth_point_id, 0.0) for i in ideas)
-        key = (min(distinct, min_heuristics), round(total, 6), [-r for r in combo])
+        asked = sum((demand or {}).get(i.title, 0) for i in ideas)
+        key = (min(distinct, min_heuristics), round(total, 6), asked, [-r for r in combo])
         if best_key is None or key > best_key:
             best, best_key = dict(zip(cats, ideas)), key
     if best is None:

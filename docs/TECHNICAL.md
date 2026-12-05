@@ -68,20 +68,21 @@ replace Python or pytest itself. The gates do not defend against that.
 |---|---|---|
 | One allowed repo, real stable commit, suite passes | click 8.5.1 `cf19179e…`; `make check-base` | done |
 | Full 40-char hash in task.toml `base_commit` | task.toml template; task linter checks it | done |
-| Features must not exist upstream | grep of src, docs, changelog at base and pinned main; probe in Docker | done for task_01; automated in phase 4 |
-| New features only, no bug fixes | not-a-bugfix filter | phase 4 |
+| Features must not exist upstream | grep of src, docs, changelog at base and pinned main; probe in Docker; Part D: patch-derived name search (D1), docs-section judge with verified quotes (D2), recipe overlap; Part E: no open or merged PR implementing it | done (`make novelty-recheck`, `make demand`) |
+| New features only, no bug fixes | not-a-bugfix review in discovery; spec prompt | done |
 | Task runs with click's own Python, deps, pytest | environment/Dockerfile: `pip install -e .`, pytest | done |
 | Package = instruction, solution, tests, environment, task.toml | packager + task linter | done |
 | fail_to_pass.json / pass_to_pass.json | computed in the task image | done |
 | nop 0.0 / oracle 1.0 with the judges' command | harbor_gate.py | done |
 | Reward formula, null = crash | grade.py; null reported as template bug | done |
-| 5 distinct tasks, real variation | categories, diversity filter and table | phases 4-7 |
-| Automated pipeline, not hand-made | `make run` | phase 6; task_01 is the hand-made reference |
+| 5 distinct tasks, real variation | distinct categories and primary functions; Part B territory gate; Part C heuristic diversity in selection; Part F official verdict on behaviour, rules and interactions | done (`make quality`, `reports/quality/variation.md`) |
+| Realistic features | Part A growth points from click's own code, docs and changelog; Part E demand evidence from click's issues; Part H backtest against click's real later features | done (`make growth-points`, `make demand`, `make backtest`) |
+| Automated pipeline, not hand-made | `make run`; all 5 submitted tasks generated, 0 manual fixes | done; the hand-made golden task is kept apart in `reference/` |
 | No network, no real credentials in tests | containers run with `--network none`; test linter bans network modules | done |
 | Models and tools declared | "Models and tools declared" section | done |
 | Runs in a standard Docker environment | factory Dockerfile + compose, `make docker-validate` | done |
-| Validation evidence, manual fixes, mutation testing | `make validate`, MANUAL_FIXES.md, `make mutate` | partial |
-| Technical explanation, demo video | this file, docs/DEMO_SCRIPT.md | phase 8 |
+| Validation evidence, manual fixes, mutation testing | `make validate`, MANUAL_FIXES.md, `make mutate`, `make solvability` | done |
+| Technical explanation, demo video | this file, docs/DEMO_SCRIPT.md | done; video recorded by the team |
 
 ## Models and tools declared
 
@@ -393,7 +394,8 @@ the message that states it. The gate was not changed. Details: `reports/discover
   and pinned upstream main. Fixed rule for generic words: names that are code-shaped (contain
   `_`, CamelCase, or are a new function or class) reject on any whole-word hit; a plain word
   used as a parameter (`unique`, `extensions`) rejects only on code-shaped hits (`name=`,
-  `.name`, `"name"`); bare-word prose hits and literal hits are warnings. `docs/conf.py`
+  `.name`, `"name"`); bare-word prose hits and literal hits are warnings; "mirrored" names
+  (overrides, parameters another function already has) are warnings (see Part G). `docs/conf.py`
   (Sphinx configuration) is excluded: its `extensions = [...]` rejected task_01 on the first
   run, a false positive.
 - **D2, docs sections (discovery and after implementation).** `docs/*.md` split by heading
@@ -421,3 +423,213 @@ answered "no": the documented recipe is prefix matching (`pus` → `push`) in a 
 subclass, while task_03 registers explicit aliases; the section's intro mentions `git ci` only
 as motivation. That is a defensible reading, so D2 does not reject task_03; only the code-level
 recipe-overlap warning flags it. The judge prompt was not tuned to force the expected answer.
+
+## Discovery upgrade, Part E: demand evidence (`make demand-snapshot`, `make demand`)
+
+- **Snapshot:** `scripts/snapshot_issues.py` (gh CLI, run once with network) saved
+  `data/click_issues.json` on **2026-12-05T14:58:17Z**: 1,828 issues and 1,921 pull requests
+  of pallets/click (1,106 merged, 82 items open); number, title, state, close reason, labels,
+  dates, merged flag, first 2,000 characters of the body. The file is shipped; the factory
+  never calls GitHub.
+- **`factory/knowledge/demand.py`:** BM25 over the snapshot (top 8), a Haiku judge labels each
+  item `requests_this_feature | implements_this_feature | unrelated` with a quote that code
+  verifies verbatim in the item. Rules, in code: an open or merged PR that implements the
+  feature rejects (`in_flight_upstream`); verified requests are `demand_evidence`; none is
+  allowed and recorded as `demand: none`.
+- **Use:** a gate in growth discovery and after implementation of growth candidates; a
+  tie-breaker in the selection rule (after the total growth-point score, before rank order);
+  a column in `reports/discover_growth/summary.md`.
+
+Results (`reports/demand/tasks.md`): task_03 (command aliases) is the only submitted task
+with demand: #28 "Command aliases", #1346 "Command aliases (again)", #1674 "Integrating alias
+functionality in Click's core" (all closed; GitHub's close reason "completed" is the default
+for old issues, so it does not say whether click accepted the idea). The other four tasks:
+`demand: none`. Growth discovery: no in-flight PR among the 15 ideas; the 4 selected ideas
+have no demand; one unselected idea ("Non-nested auto envvar prefix") has #501 and #2424.
+
+## Discovery upgrade, Part F: variation on behaviour, rules and interactions (`make quality`)
+
+The guide defines variation as differences in behaviour, rules or interactions, so that is
+now the official criterion:
+
+- A cached Haiku call derives, from each spec, `behaviour` (one sentence), `rules` (list) and
+  `interactions` (existing click symbols), every item with a quote that code verifies in the
+  spec text; an interaction is kept only if its symbol is in the patch's touched symbols
+  (Part B). Unverified items are dropped and listed.
+- **Official verdict** (per pair): fail if the pair is the same on all three axes (word
+  Jaccard ≥ 0.5 for behaviour and rules, symbol Jaccard ≥ 0.5 for interactions; config
+  `variation`), or if instruction word overlap ≥ 0.5.
+- **Hard rules kept** (CLAUDE.md section 4): distinct category and distinct primary function.
+- **Structural overlap** (shared files, touched functions, class bodies) is reported as a
+  warning with an explanation, not as the pass/fail criterion.
+
+Result (`reports/quality/variation.md`): all 10 pairs pass. Largest similarities: behaviour
+0.16 (task_01/task_04), rules 0.20 (task_01/task_02), interactions 0.0 for every pair,
+instruction overlap 0.29. Structural warnings: task_02, task_03 and task_04 all change
+`src/click/core.py` (no shared function or class body). Caveat: because interactions must be
+symbols the patch touches, the interactions axis is close to the territory check of Part B.
+
+## Discovery upgrade, Part G: construction from growth-point ideas (`make growth-run`)
+
+The 4 ideas selected by growth discovery were run through the unchanged construction pipeline
+(spec → tests → implement → arbiter → split → instruct → package → validate) with the hardened
+gates on (D1, D2 and demand after implementation), as candidates `task_06`–`task_09` in
+`build/growth_run/` only. Nothing was promoted; `tasks/` and `specs/` are unchanged. Results:
+`reports/growth_run/summary.md`.
+
+D1 rejected `task_07` (automatic envvars for arguments) twice, both false positives of the
+same kind: the patch gives `Argument` an override of `Parameter.resolve_envvar_value` and
+the `allow_from_autoenv` parameter that `Option` already has. That is what the asymmetry
+heuristic asks for, so the name necessarily exists in click already. D1 now classifies such
+names as **mirrored** (a new method whose short name already exists in the package, or a new
+parameter another function already has): their hits are warnings, not rejections. That the
+behaviour is new is still proven by code: the probe fails at base and every F2P test fails
+before the patch. This narrows the D1 rule written in this upgrade; no pre-existing gate
+changed. task_07 was rebuilt alone (`make growth-run TASKS=task_07`); the recheck of the 5
+submitted tasks is unchanged.
+
+| candidate | idea | heuristic | demand | result | F2P | lines | mutation |
+|---|---|---|---|---|---|---|---|
+| task_06 | Did-you-mean suggestions for invalid `Choice` values | generalisation | none | accepted, nop 0.0 / oracle 1.0 (1 arbiter call) | 23 | 30 | 20/20 |
+| task_07 | Automatic environment variables for arguments | asymmetry | none | accepted, nop 0.0 / oracle 1.0 | 26 | 36 | 20/20 |
+| task_08 | Factory callables for `Context.ensure_object` / `make_pass_decorator` | stated_limitation | none | accepted, nop 0.0 / oracle 1.0 | 25 | 33 | 19/19 |
+| task_09 | Callable `show_default` that formats the displayed default | generalisation | none | accepted, nop 0.0 / oracle 1.0 | 24 | 32 | 17/20 |
+
+Yield 4/4 (after the D1 correction; 3/4 before). Cost about $3.0 notional (subscription).
+Not run on the candidates: solvability, instruction coverage.
+
+**Recommendation (not applied; needs approval):** replace task_03 (command aliases) with
+candidate task_08 (factory for `ensure_object`). task_03 is the only submitted task with a
+novelty warning: it changes `Group.get_command` and `Group.resolve_command`, the methods the
+documented alias recipe overrides, and its idea is a long-standing feature request that click
+answered with that recipe. task_08 comes from a different heuristic (stated_limitation: the
+docs say `ensure=True` only works for types constructible without arguments), it has no D1,
+D2, recipe or demand flags, and it stays in the same category (commands_context). The other
+three candidates are good tasks but replace submitted tasks with no open problem. Replacing
+requires a rerun of `make run` for that task id (so replay and the shipped cache stay
+consistent), then `make validate`, `make quality`, `make solvability`.
+
+## Discovery upgrade, Part H: historical backtest (`make backtest`, `make backtest REPLAY=1`)
+
+`factory/backtest.py`. Old release **click 8.1.7** (`874ca2bc1c30d93a4ac6e36a15ed685eafe89097`,
+2023-08-17): the last 8.1.x, followed by 8.2.0, click's largest feature release, so there is
+plenty of later ground truth (8.1.8 to 8.5.1).
+
+- **Time-sliced KB** (`cache/backtest/8.1.7/`): a separate shared clone detached at the tag;
+  L0 and L1 from the old source; L3 from CHANGES.md cut at 8.1.7; growth points from the old
+  source and its reStructuredText docs (rst code blocks were added to the extractor behind a
+  parameter; today's 123 points are unchanged, checked). The prompt names release 8.1.7, the
+  agent has no upstream-search tool, probes run in an image built at the old commit.
+- **Ground truth:** 56 entries after 8.1.7 labelled feature or behaviour change by Haiku
+  (bug fixes, docs and tooling excluded).
+- **Discovery:** 30 ideas per mode (6 per category), same budget, no filters (they search
+  upstream main, which would leak the future).
+- **Matching:** BM25 top 5 entries per idea; Haiku labels `same_feature | related | different`
+  with quotes from both texts, verified by code. `same_feature` = same capability at the same
+  place in the API.
+- **Mechanical recall (no model):** each later feature is mapped to the code it changed: the
+  diff of its PR in the local git history (PR numbers from the changelog, commit subjects
+  `(#NNNN)`), mapped to symbols by AST; else the symbols its entry names. A hit means an old
+  growth point's primary or related symbol is that symbol, its class or one of its methods.
+  Baseline: the same number of random public-symbol sets of the average point size (seeded).
+
+| | free | growth_points |
+|---|---|---|
+| ideas | 30 | 30 |
+| same_feature (precision@30) | 1 (0.03) | 2 (0.07) |
+| same or related | 0.83 | 0.90 |
+
+| growth points | features mapped | recall | random baseline |
+|---|---|---|---|
+| all 105 ranked points | 47 of 56 | 0.96 | 0.68 |
+| 37 offered to discovery (top 8 per category) | 47 of 56 | 0.81 | 0.47 |
+
+Reading: the mechanical recall is the uncontaminated number: the growth points the factory
+offers sit on the code of 81% of the features click later added, against 47% for random
+points of the same size. Precision is low in both modes and the difference (2 vs 1 match) is
+too small to claim that growth points beat free discovery; "related" is a loose label and is
+reported separately. Matches: "Help text for positional arguments" (both modes; click 8.5.0
+added `Argument(help=...)`), and "String defaults split for multi-value parameters" (growth
+mode; click 8.4.0 splits `default_map` strings for `nargs > 1`). Caveat: the model may
+remember click's history, so model-based precision can be inflated; the mechanical recall and
+the same-conditions free-vs-growth comparison are not affected. Full report:
+`reports/backtest/8.1.7.md`.
+
+Replay: `make backtest REPLAY=1` makes 90 of 90 calls from the cache and reproduces the report
+byte for byte (except its cost line). Failure case found on the way: the first live run was
+made while Part G was building candidates, and one model-written probe in the growth-mode
+terminal_testing run sits near the 20 s probe limit, so it timed out in the recording but not
+in the replay (it is flaky even on an idle machine: re-executed twice, it matched once). The
+replay check correctly refused the divergence. Fix: that one cached run was deleted and
+re-recorded on an idle machine; every timed-out probe in the other runs reproduces exactly. No
+check was relaxed. Lesson: model-written probes near the timeout make agent replays
+timing-dependent; record runs on an idle machine.
+
+## How features are discovered
+
+This section summarises the discovery upgrade (DISCOVERY_UPGRADE.md, Parts A to H; details in
+the part sections above). Principle: **AI creates, code judges**. Code finds where click is
+likely to grow; the model designs a feature there; code verifies every claim.
+
+1. **Growth points** (`make growth-points`, no model): 123 points mined from click's code,
+   docs and changelog, each with verbatim evidence. One real example per heuristic
+   (`reports/growth_points.md`):
+   - *asymmetry*: `Argument` lacks parameters its sibling `Option` has, e.g.
+     `allow_from_autoenv` (`src/click/core.py:2995`).
+   - *generalisation*: `Context.__init__` hard-codes `help_option_names = ["--help"]`
+     (`src/click/core.py:461`).
+   - *composition gap*: `Option._validate` rejects `deprecated` with `prompt`
+     ("`deprecated` options cannot use `prompt`.", `src/click/core.py:3186`).
+   - *stated limitation*: a `Context` docstring says a setting "currently only affects help"
+     (`src/click/core.py:245`).
+   - *recipe* (a novelty risk, never an idea source): `docs/complex.md` subclasses `Group` and
+     overrides `get_command` (`LazyGroup`).
+   Points are ranked by changelog trend, log-scaled call-graph degree and evidence count.
+2. **Discovery at growth points** (`make discover-growth`): each category's agent gets its top
+   8 points (recipes and occupied territory excluded) with evidence, plus the code accepted
+   tasks occupy. Schema: `GrowthIdea` with `growth_point_id`, `heuristic` (set by code),
+   `rationale`. Gates: every free-mode gate, plus point offered, idea grounded at the point,
+   territory (no shared primary symbol or class body), D2, demand. Selection: exact rule over
+   all combinations, at least 3 distinct heuristics, highest total point score, demand as
+   tie-breaker. Free mode stays byte-identical (a test pins its prompt to the shipped cache).
+3. **Novelty gates** (`make novelty-recheck`): D1 searches the names and strings the patch
+   really adds (code-shaped names reject; prose and mirrored names warn); D2 retrieves docs
+   sections by BM25 and accepts a "documented or recipe" verdict only with a verbatim quote;
+   recipe overlap warns when a patch changes methods a docs recipe overrides. On the
+   submission: no rejection; task_03 (command aliases) carries the recipe-overlap warning (the
+   D2 judge read the documented alias recipe, prefix matching, as a different feature). D1's
+   own false positives (overrides and mirrored parameters) were found by Part G and fixed.
+4. **Demand evidence** (`make demand`): snapshot of 1,828 issues and 1,921 PRs taken
+   2026-12-05, shipped in `data/`; verified feature requests are a bonus signal and a
+   tie-breaker, an open or merged PR implementing the feature rejects. Only task_03 has
+   demand (#28, #1346, #1674).
+5. **Variation** (`make quality`, `reports/quality/variation.md`): the official verdict
+   compares behaviour, rules and interactions (all verified against the spec and the patch);
+   all 10 pairs pass. Category and primary function stay hard rules; shared files are
+   warnings.
+6. **Construction** (`make growth-run`): 4 growth ideas built as candidates in `build/`,
+   4/4 accepted with nop 0.0 / oracle 1.0 and mutation 17-20/20. Recommended swap (awaiting
+   approval): task_03 → candidate task_08.
+7. **Backtest** (`make backtest`): at click 8.1.7, the growth points offered to discovery sit
+   on the code of 81% of the 47 later features that could be mapped (random baseline 47%), with
+   no model involved. Idea-level precision is low in both modes (free 1/30, growth 2/30); the
+   difference is too small to claim. Caveat: model precision may be inflated by memorised
+   history; the mechanical recall is not.
+
+**Trade-offs.**
+- Growth points over-generate (123 at base); ranking and the top-8 cut decide what the model
+  sees, so a weak ranking hides good points. terminal_testing got no passing idea in growth
+  mode.
+- The model's creativity is narrowed to evidence-backed sites. The backtest does not show
+  this costs precision, but it does not prove a gain either.
+- Demand is a bonus, not a requirement: most good features have no issue, and closed issues
+  do not say whether the maintainers wanted them.
+- Stricter novelty lowers yield (growth discovery passed 9/15 ideas against 13/15 in free
+  mode), and a stricter rule can have false positives, as D1 did.
+- The time-sliced KB costs a second checkout, an image at the old commit and about 90 model
+  calls; it is cached and replays offline.
+
+**Final checks after the upgrade (2026-12-05):** `make test` 210 passed; `make lint-tasks`
+5/5 ok; `make validate` 5/5 nop 0.0 / oracle 1.0; `make replay` 25/25 calls from the cache,
+5/5 accepted, `tasks/` and `specs/` byte-identical (git shows no change); `make backtest
+REPLAY=1` 90/90 cached, report identical.

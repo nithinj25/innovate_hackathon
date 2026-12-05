@@ -23,11 +23,11 @@ Growth points offered:
 - `515b749b3a81` stated_limitation `click.types.FloatRange`: click.types.FloatRange: boundary instead of failing. This is not supported if either
 - `cc619d1510c2` generalisation `click.types.BoolParamType.convert`: types.BoolParamType.convert hard-codes '{value!r} is not a valid boolean. Recognized values: {states}', ', '
 
-| idea | growth point | heuristic | result | failed gates |
-|---|---|---|---|---|
-| Clamping for open FloatRange bounds | `515b749b3a81` | stated_limitation | drop | not in click or upstream |
-| Per-instance true and false words for BoolParamType | `cc619d1510c2` | generalisation | PASS | - |
-| Did-you-mean suggestions for invalid Choice values | `d78b192751c3` | generalisation | PASS | - |
+| idea | growth point | heuristic | demand | result | failed gates |
+|---|---|---|---|---|---|
+| Clamping for open FloatRange bounds | `515b749b3a81` | stated_limitation | demand: none | drop | not in click or upstream |
+| Per-instance true and false words for BoolParamType | `cc619d1510c2` | generalisation | demand: none | PASS | - |
+| Did-you-mean suggestions for invalid Choice values | `d78b192751c3` | generalisation | demand: none | PASS | - |
 
 Free mode, same category:
 
@@ -48,11 +48,11 @@ Growth points offered:
 - `9ae678df1c47` generalisation `click.core.Option.get_error_hint`: core.Option.get_error_hint hard-codes ', '
 - `bfa06f00a796` stated_limitation `click.core.Parameter.__init__`: click.core.Parameter.__init__: # XXX The default historically embed two concepts:
 
-| idea | growth point | heuristic | result | failed gates |
-|---|---|---|---|---|
-| Automatic environment variables for arguments | `aa6dedd3a6de` | asymmetry | PASS | - |
-| Default and env var annotations in argument help rows | `aa6dedd3a6de` | asymmetry | PASS | - |
-| Interactive prompt for missing arguments | `aa6dedd3a6de` | asymmetry | drop | not in click or upstream |
+| idea | growth point | heuristic | demand | result | failed gates |
+|---|---|---|---|---|---|
+| Automatic environment variables for arguments | `aa6dedd3a6de` | asymmetry | demand: none | PASS | - |
+| Default and env var annotations in argument help rows | `aa6dedd3a6de` | asymmetry | demand: none | PASS | - |
+| Interactive prompt for missing arguments | `aa6dedd3a6de` | asymmetry | demand: none | drop | not in click or upstream |
 
 Free mode, same category:
 
@@ -73,11 +73,11 @@ Growth points offered:
 - `bf40d98150df` generalisation `click.core.Group.__init__`: core.Group.__init__ hard-codes '[COMMAND1] [ARGS]... [COMMAND2 [ARGS]...]...', 'COMMAND1 [ARGS]... [COMMAND2 [ARGS]...].
 - `45cd24961f06` composition_gap `click.core.Group.__init__`: core.Group.__init__: Argument, param, required cannot be combined: 'A group in chain mode cannot have optional arguments
 
-| idea | growth point | heuristic | result | failed gates |
-|---|---|---|---|---|
-| Context.forward for plain callbacks | `b67aafd07814` | stated_limitation | PASS | - |
-| Factory for Context.ensure_object and make_pass_decorator | `2550790e8121` | stated_limitation | PASS | - |
-| Non-nested auto envvar prefix for subcommands | `bce3afdfd062` | generalisation | PASS | - |
+| idea | growth point | heuristic | demand | result | failed gates |
+|---|---|---|---|---|---|
+| Context.forward for plain callbacks | `b67aafd07814` | stated_limitation | demand: none | PASS | - |
+| Factory for Context.ensure_object and make_pass_decorator | `2550790e8121` | stated_limitation | demand: none | PASS | - |
+| Non-nested auto envvar prefix for subcommands | `bce3afdfd062` | generalisation | demand: #501, #2424 | PASS | - |
 
 Free mode, same category:
 
@@ -98,11 +98,11 @@ Growth points offered:
 - `0fd0ca752ab0` generalisation `click.core.Command.get_usage`: core.Command.get_usage hard-codes '\n'
 - `22b93e65f8b9` generalisation `click.core.Command.get_help`: core.Command.get_help hard-codes '\n'
 
-| idea | growth point | heuristic | result | failed gates |
-|---|---|---|---|---|
-| Callable show_default that formats the displayed default | `c3276e895c91` | generalisation | PASS | - |
-| Required options listed in the usage line | `a42079849185` | generalisation | PASS | - |
-| Form-feed truncation for option help, argument help and epilogs | `5e2a2d420f08` | generalisation | drop | not a bug fix |
+| idea | growth point | heuristic | demand | result | failed gates |
+|---|---|---|---|---|---|
+| Callable show_default that formats the displayed default | `c3276e895c91` | generalisation | demand: none | PASS | - |
+| Required options listed in the usage line | `a42079849185` | generalisation | demand: none | PASS | - |
+| Form-feed truncation for option help, argument help and epilogs | `5e2a2d420f08` | generalisation | demand: none | drop | not a bug fix |
 
 Free mode, same category:
 
@@ -123,11 +123,11 @@ Growth points offered:
 - `12de704fed29` generalisation `click.testing.Result.stdout`: testing.Result.stdout hard-codes '\r\n', '\n'
 - `8de9730e3ad0` generalisation `click.utils.echo`: utils.echo hard-codes '\n'
 
-| idea | growth point | heuristic | result | failed gates |
-|---|---|---|---|---|
-| Configurable or disabled forced help width in CliRunner | `96358f549c2a` | generalisation | drop | not in click or upstream |
-| Custom line terminator for echo via a string nl | `8de9730e3ad0` | generalisation | drop | not existing or past feature |
-| Per-call capture mode override in CliRunner.invoke | `5dd584863d09` | generalisation | drop | not in click or upstream; not existing or past feature |
+| idea | growth point | heuristic | demand | result | failed gates |
+|---|---|---|---|---|---|
+| Configurable or disabled forced help width in CliRunner | `96358f549c2a` | generalisation | demand: #1997 | drop | not in click or upstream |
+| Custom line terminator for echo via a string nl | `8de9730e3ad0` | generalisation | demand: #438 | drop | not existing or past feature |
+| Per-call capture mode override in CliRunner.invoke | `5dd584863d09` | generalisation | demand: none | drop | not in click or upstream; not existing or past feature |
 
 Free mode, same category:
 

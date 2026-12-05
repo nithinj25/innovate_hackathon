@@ -18,6 +18,7 @@ def before_after(tmp_path):
     text = core.read_text()
     text = text.replace("def __init__(self, count=False, multiple=False, flag=False):",
                         "def __init__(self, count=False, multiple=False, flag=False, strict=False, _hidden=0):")
+    text = text.replace("def use_opt():", "def use_opt(count=None):")
     text += ('\n\ndef render_all(items):\n    """A docstring that is long enough."""\n'
              '    return "a brand new message here"\n\n\ndef _private_new():\n    return 1\n')
     core.write_text(text)
@@ -26,7 +27,7 @@ def before_after(tmp_path):
 
 def test_patch_terms(before_after):
     terms = nv.patch_terms(*before_after)
-    assert terms.names == {"strict": "parameter", "render_all": "function"}
+    assert terms.names == {"strict": "parameter", "render_all": "function", "count": "mirrored"}
     assert terms.literals == ["a brand new message here"]
 
 
@@ -101,3 +102,21 @@ def test_recipe_overlap_warns_on_overridden_methods():
     assert got == ["changes click.core.Group.resolve_command, which docs recipes override "
                    "(docs/extending-click.md)"]
     assert nv.recipe_overlap(["click.types.Path"], recipes) == []
+
+
+def test_override_of_existing_method_is_not_a_new_name(tmp_path):
+    after_root = tmp_path / "after"
+    shutil.copytree(FIXTURE, after_root)
+    before = Package(FIXTURE, "growthpkg")
+    name = next(q.rsplit(".", 1)[-1] for q, (n, _) in before.symbols.items()
+                if q.count(".") == 3 and not q.rsplit(".", 1)[-1].startswith("_"))
+    core = after_root / "src" / "growthpkg" / "core.py"
+    core.write_text(core.read_text() + f"\n\nclass Extra:\n    def {name}(self):\n        return 2\n")
+    terms = nv.patch_terms(before, Package(after_root, "growthpkg"))
+    assert terms.names == {"Extra": "class", name: "mirrored"}
+
+
+def test_mirrored_names_only_warn():
+    r = nv.check_terms(nv.Terms({"allow_from_autoenv": "mirrored"}, []),
+                       lambda p: ["base: src/click/core.py:1: allow_from_autoenv=True"])
+    assert r.rejections == [] and "mirrored name" in r.warnings[0]

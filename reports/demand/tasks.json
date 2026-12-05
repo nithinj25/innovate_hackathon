@@ -1,0 +1,463 @@
+{
+ "task_01": {
+  "summary": "demand: none",
+  "evidence": [],
+  "verdicts": [
+   {
+    "number": 3822,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "`click.Path` should be generic on `path_type`",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 3834,
+    "kind": "pr",
+    "state": "closed",
+    "merged": false,
+    "title": "[rejected AI] Path is generic on path_type",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 479,
+    "kind": "pr",
+    "state": "closed",
+    "merged": false,
+    "title": "allow_dash fails to allow dash due to readable check",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 3406,
+    "kind": "issue",
+    "state": "open",
+    "merged": null,
+    "title": "Migrate sentinels to use Python 3.15's PEP 661 `sentinel` built-in with typing_extensions backport",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 3893,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "[rejected AI] `click.Path.to_info_dict()` omits `executable` and `resolve_path` configurations",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 3881,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "[rejected AI] click.Path.to_info_dict() and PathInfoDict omit resolve_path and executable",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 2675,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "click.Path() doesn't have any mechanism to return empty strings when you want a file, but no file was specified",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 2395,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": " click.format_filename regression in click 8 for non-unicode paths",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   }
+  ]
+ },
+ "task_02": {
+  "summary": "demand: none",
+  "evidence": [],
+  "verdicts": [
+   {
+    "number": 3624,
+    "kind": "pr",
+    "state": "closed",
+    "merged": false,
+    "title": "AI spam",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 3742,
+    "kind": "pr",
+    "state": "closed",
+    "merged": false,
+    "title": "AI junk",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 3775,
+    "kind": "pr",
+    "state": "closed",
+    "merged": false,
+    "title": "AI junk",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 3368,
+    "kind": "pr",
+    "state": "closed",
+    "merged": false,
+    "title": "Fix help option conflicting with parameter named 'help'",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 3843,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "[rejected AI] Envvar for multiple=True + nargs>1 silently drops incomplete trailing tokens",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 1552,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "Inconsistent support of help keyword for @click.argument",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 1111,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "Click multiple options : pass it as a string rather than a tuple",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 1246,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "Document that default should be a tuple when used with the multiple flag",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   }
+  ]
+ },
+ "task_03": {
+  "summary": "demand: #1346, #1674, #28",
+  "evidence": [
+   {
+    "number": 1346,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "Command aliases (again)",
+    "label": "requests_this_feature",
+    "quote": "When I think of aliases, I want simple static command-name-aliases.",
+    "verified": true
+   },
+   {
+    "number": 1674,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "Integrating alias functionality in Click's core",
+    "label": "requests_this_feature",
+    "quote": "Integrating alias functionality in Click's core",
+    "verified": true
+   },
+   {
+    "number": 28,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "Command aliases",
+    "label": "requests_this_feature",
+    "quote": "Multiple names for the same command are useful in some settings (e.g., `hg commit` has the alias `hg ci`).",
+    "verified": true
+   }
+  ],
+  "verdicts": [
+   {
+    "number": 1346,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "Command aliases (again)",
+    "label": "requests_this_feature",
+    "quote": "When I think of aliases, I want simple static command-name-aliases.",
+    "verified": true
+   },
+   {
+    "number": 3744,
+    "kind": "pr",
+    "state": "closed",
+    "merged": false,
+    "title": "AI junk",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 3785,
+    "kind": "pr",
+    "state": "closed",
+    "merged": false,
+    "title": "AI junk",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 3550,
+    "kind": "pr",
+    "state": "closed",
+    "merged": false,
+    "title": "AI spam",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 353,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "Can't view help text on subcommand when parent group has a missing required parameter",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 1674,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "Integrating alias functionality in Click's core",
+    "label": "requests_this_feature",
+    "quote": "Integrating alias functionality in Click's core",
+    "verified": true
+   },
+   {
+    "number": 1132,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "Invoke a command with the current context ?",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 28,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "Command aliases",
+    "label": "requests_this_feature",
+    "quote": "Multiple names for the same command are useful in some settings (e.g., `hg commit` has the alias `hg ci`).",
+    "verified": true
+   }
+  ]
+ },
+ "task_04": {
+  "summary": "demand: none",
+  "evidence": [],
+  "verdicts": [
+   {
+    "number": 1596,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "get help (-h) for a sub command of a group with arguments ",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 3473,
+    "kind": "pr",
+    "state": "closed",
+    "merged": true,
+    "title": "Add help parameter to arguments",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 3344,
+    "kind": "pr",
+    "state": "closed",
+    "merged": false,
+    "title": "fix: suggest unshadowed help option name in UsageError hint",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 1710,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "Group args not displayed in subcommand help",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 3000,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "False \"unexpected extra argument\" error when Click group contains command named \"list\"",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 1895,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "Click 8.0.0 `group.add_command(..)` does not replace name in description and when looking up defaults",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 499,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "no_args_is_help for command?",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 1283,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "Use several options together or not at all",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   }
+  ]
+ },
+ "task_05": {
+  "summary": "demand: none",
+  "evidence": [],
+  "verdicts": [
+   {
+    "number": 3832,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "Terminal escape-sequence injection in error messages",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 3625,
+    "kind": "pr",
+    "state": "closed",
+    "merged": false,
+    "title": "AI spam",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 3646,
+    "kind": "pr",
+    "state": "closed",
+    "merged": false,
+    "title": "AI junk",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 3575,
+    "kind": "pr",
+    "state": "closed",
+    "merged": false,
+    "title": "AI spam",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 3420,
+    "kind": "pr",
+    "state": "closed",
+    "merged": true,
+    "title": "Make `TextWrapper` ANSI-aware",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 3590,
+    "kind": "pr",
+    "state": "closed",
+    "merged": false,
+    "title": "AI junk",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 3580,
+    "kind": "pr",
+    "state": "closed",
+    "merged": false,
+    "title": "AI spam",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   },
+   {
+    "number": 2985,
+    "kind": "issue",
+    "state": "closed",
+    "merged": null,
+    "title": "Setting bold=True causes the text to change color",
+    "label": "unrelated",
+    "quote": "",
+    "verified": false
+   }
+  ]
+ }
+}

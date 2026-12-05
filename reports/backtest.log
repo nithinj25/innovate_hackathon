@@ -1,0 +1,54 @@
+.venv/bin/python -m factory.main backtest  
+backtest at 8.1.7 = 874ca2bc1c30d93a4ac6e36a15ed685eafe89097
+KB: 16 files, 83 past features, 105 growth points
+ground truth: 56 feature/behaviour entries after 8.1.7
+mechanical recall: all 45/47, offered 38/47; random 0.68/0.47
+  free parameter_types: 6 ideas (17 turns)
+  free options_arguments: 6 ideas (13 turns)
+  free commands_context: 6 ideas (11 turns)
+  free help_errors: 6 ideas (14 turns)
+  free terminal_testing: 6 ideas (15 turns)
+  growth parameter_types: 6 ideas (18 turns)
+  growth options_arguments: 6 ideas (19 turns)
+  growth commands_context: 6 ideas (19 turns)
+  growth help_errors: 6 ideas (16 turns)
+  growth terminal_testing: 6 ideas (18 turns)
+# Historical backtest at click 8.1.7 (`874ca2bc1c30d93a4ac6e36a15ed685eafe89097`)
+
+Ground truth: 56 feature or behaviour-change entries in CHANGES.md after 8.1.7 up to 8.5.1 (Haiku labels, cached).
+
+Definition: same_feature means the idea and the entry describe the same capability at the same place in click's API: the same class or function gains the same ability (names may differ). related means the same area or a similar goal but a different capability or API place. different otherwise.
+
+## Precision
+
+| mode | ideas | same_feature | related | precision@N (same) | same or related |
+|---|---|---|---|---|---|
+| free | 30 | 1 | 24 | 0.03 | 0.83 |
+| growth_points | 30 | 2 | 25 | 0.07 | 0.90 |
+
+## Mechanical recall (no model)
+
+For each later feature, the code it changed (its PR's diff in the local git history, else the symbols its entry names), and whether an old growth point's primary or related symbol was on that code (same symbol, its class, or a method of it).
+
+| growth points | count | features mapped | hit (symbol) | recall | random baseline | hit (module) |
+|---|---|---|---|---|---|---|
+| all ranked | 105 | 47 (unmapped 9) | 45 | 0.96 | 0.68 | 47 |
+| offered to discovery (top 8 per category) | 37 | 47 | 38 | 0.81 | 0.47 | 41 |
+
+Random baseline: the same number of points, each a random set of public symbols of the average growth-point size (seeded, mean of the trials).
+
+## Matched examples (verified quotes)
+
+- **free**: idea "Help text for positional arguments" = 8.5.0: "`Argument` accepts a `help` parameter, and help output includes a `Positional arguments` section when argument help is available."  
+  idea quote: "Argument(help='...') is accepted, and arguments with help text are listed in an 'Arguments:' section"; entry quote: "`Argument` accepts a `help` parameter, and help output includes a `Positional arguments` section when argument help is a"
+- **growth_points**: idea "String defaults split for multi-value parameters" = 8.4.0: "Split string values from `default_map` for parameters with `nargs > 1` or `Tuple` type, matching environment variable behavior."  
+  idea quote: "the string is split with the type's split_envvar_value, exactly as environment values are"; entry quote: "Split string values from `default_map` for parameters with `nargs > 1` or `Tuple` type, matching environment variable be"
+- **growth_points**: idea "Help text for positional arguments" = 8.5.0: "`Argument` accepts a `help` parameter, and help output includes a `Positional arguments` section when argument help is available."  
+  idea quote: "Argument accepts help='...' (cleaned with inspect.cleandoc)"; entry quote: "`Argument` accepts a `help` parameter, and help output includes a `Positional arguments` section when argument help is a"
+
+## Contamination caveat
+
+The model may remember click's history, so model-based precision can be inflated (the prompt names only the old release, the changelog stops there and the agent cannot search upstream, but training data cannot be removed). The mechanical recall uses no model and is not affected by memorisation. The free vs growth_points comparison runs under identical conditions, so it is the fair ablation.
+
+LLM: 90 calls (83 cached), $0.34 notional.
+

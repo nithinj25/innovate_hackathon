@@ -12,7 +12,7 @@
  "retries": 0,
  "nop": 0.0,
  "oracle": 1.0,
- "tokens": 32882,
- "cost": 0.1996,
- "seconds": 205.6
+ "tokens": 0,
+ "cost": 0.0,
+ "seconds": 153.7
 }

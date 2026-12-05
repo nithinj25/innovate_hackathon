@@ -196,6 +196,7 @@ def cmd_discover_growth(categories: list[str]) -> int:
     from .llm import LLM
     from .repo import base_repo
     from .schemas import GrowthPoint
+    from .knowledge.demand import demand as demand_of
     from .stages import novelty
     from .stages.discover import discover_growth, offered_points
     from .stages.filters import filter_ideas, growth_checks, select_growth
@@ -216,6 +217,8 @@ def cmd_discover_growth(categories: list[str]) -> int:
     repo = base_repo()
     code = CodeMap(repo.path)
     passing: dict[str, list] = {}
+    demand_info: dict[str, dict] = {}
+    demand_count: dict[str, int] = {}
     with Container(base_image()) as c:
         box = Toolbox(repo, code, c, cfg["repo"]["upstream_commit"])
         for category in categories:
@@ -227,29 +230,38 @@ def cmd_discover_growth(categories: list[str]) -> int:
             for v in verdicts:
                 v.checks.update(growth_checks(v.idea, by_id, code, territory))
                 i = v.idea
-                v.checks["not documented or a recipe (D2)"] = novelty.d2(
-                    novelty.feature_text(i.title, i.summary, i.public_api), docs, llm).rejection
+                feature = novelty.feature_text(i.title, i.summary, i.public_api)
+                v.checks["not documented or a recipe (D2)"] = novelty.d2(feature, docs, llm).rejection
+                d = demand_of(feature, llm)
+                v.checks["not in flight upstream (E)"] = d.rejection
+                demand_info[i.title] = {"summary": d.summary, "evidence": d.evidence,
+                                        "verdicts": d.verdicts}
+                demand_count[i.title] = len(d.evidence)
             passing[category] = [v.idea for v in verdicts if v.ok]
             (out / f"{category}.json").write_text(json.dumps({
                 "run": info, "offered": [p.model_dump() for p in offered],
-                "verdicts": [v.as_dict() for v in verdicts]}, indent=1))
+                "verdicts": [v.as_dict() | {"demand": demand_info[v.idea.title]} for v in verdicts]},
+                indent=1))
             print(f"\n{category}: {len(offered)} growth points offered, {len(verdicts)} ideas, "
                   f"agent {info['steps']} turns ({info['stop']})", flush=True)
             for v in verdicts:
                 print(f"  {'PASS' if v.ok else 'drop'}  {v.idea.title}  [{v.idea.heuristic} "
-                      f"{v.idea.growth_point_id}] [{v.idea.primary_symbol}]")
+                      f"{v.idea.growth_point_id}] [{v.idea.primary_symbol}] "
+                      f"[{demand_info[v.idea.title]['summary'][:80]}]")
                 for name, problem in v.checks.items():
                     if problem:
                         print(f"        {name}: {problem.splitlines()[0][:160]}")
-    chosen, note = select_growth(passing, scores, cfg["discovery"]["min_heuristics"])
+    chosen, note = select_growth(passing, scores, cfg["discovery"]["min_heuristics"], demand_count)
     build = ROOT / "build" / "discover_growth"
     build.mkdir(parents=True, exist_ok=True)
     (build / "selected.json").write_text(json.dumps(
-        {c: i.model_dump() for c, i in chosen.items()}, indent=1))
+        {c: i.model_dump() | {"demand_evidence": demand_info[i.title]["evidence"]}
+         for c, i in chosen.items()}, indent=1))
     print(f"\nselected ({note}):")
     for category in categories:
         idea = chosen.get(category)
-        print(f"  {category:18} " + (f"{idea.title}  [{idea.heuristic}]" if idea else "-- none --"))
+        print(f"  {category:18} " + (f"{idea.title}  [{idea.heuristic}] "
+                                     f"[{demand_info[idea.title]['summary'][:60]}]" if idea else "-- none --"))
     (out / "summary.md").write_text(growth_summary(categories, chosen, note))
     t = llm.total
     print(f"LLM {t.calls} calls ({t.cached_calls} cached), {t.output} output tokens, "
@@ -276,11 +288,13 @@ def growth_summary(categories: list[str], chosen: dict, note: str) -> str:
         lines += [f"\n## {c}\n", "Growth points offered:\n"]
         lines += [f"- `{p['id']}` {p['heuristic']} `{p['primary_symbol']}`: {p['summary'][:120]}"
                   for p in data["offered"]]
-        lines += ["\n| idea | growth point | heuristic | result | failed gates |", "|---|---|---|---|---|"]
+        lines += ["\n| idea | growth point | heuristic | demand | result | failed gates |",
+                  "|---|---|---|---|---|---|"]
         for v in data["verdicts"]:
             i = v["idea"]
             failed = "; ".join(f"{k}" for k, val in v["checks"].items() if val) or "-"
-            lines.append(f"| {i['title']} | `{i['growth_point_id']}` | {i['heuristic']} | "
+            dem = v.get("demand", {}).get("summary", "-")
+            lines.append(f"| {i['title']} | `{i['growth_point_id']}` | {i['heuristic']} | {dem} | "
                          f"{'PASS' if v['ok'] else 'drop'} | {failed} |")
         if (free_dir / f"{c}.json").exists():
             free = json.loads((free_dir / f"{c}.json").read_text())
@@ -355,6 +369,88 @@ def cmd_novelty_recheck() -> int:
     return int(bool(flagged))
 
 
+def cmd_demand() -> int:
+    """Part E: demand evidence for the submitted tasks (report only; offline snapshot)."""
+    import json
+
+    import yaml
+
+    from .knowledge.demand import demand, snapshot
+    from .llm import LLM
+    from .stages.novelty import feature_text
+
+    out = ROOT / "reports" / "demand"
+    out.mkdir(parents=True, exist_ok=True)
+    llm = LLM(log_file=out / "llm.jsonl")
+    ok, how = have_credentials(llm.backend)
+    if not ok:
+        print(f"demand needs a model: {how}")
+        return 1
+    snap = snapshot()
+    lines = [f"# Demand evidence (snapshot {snap['taken']}, {snap['counts']})\n",
+             "| task | result | evidence (verified quotes) |", "|---|---|---|"]
+    result = {}
+    for spec_file in sorted((ROOT / "specs").glob("task_*.yaml")):
+        spec = yaml.safe_load(spec_file.read_text())
+        d = demand(feature_text(spec["title"], spec["summary"], spec["public_api"]), llm)
+        result[spec_file.stem] = {"summary": d.summary, "evidence": d.evidence, "verdicts": d.verdicts}
+        quotes = "<br>".join(f"#{e['number']} {e['title'][:50]}: \"{e['quote'][:90]}\"" for e in d.evidence)
+        lines.append(f"| {spec_file.stem} {spec['title']} | {d.summary} | {quotes or '-'} |")
+        print(f"{spec_file.stem}: {d.summary}", flush=True)
+        for e in d.evidence:
+            print(f"    #{e['number']} ({e['kind']}, {e['state']}) {e['title'][:70]}: {e['quote'][:100]!r}")
+    (out / "tasks.json").write_text(json.dumps(result, indent=1))
+    (out / "tasks.md").write_text("\n".join(lines) + "\n")
+    t = llm.total
+    print(f"LLM {t.calls} calls ({t.cached_calls} cached), ${t.cost:.2f} notional")
+    return 0
+
+
+def cmd_growth_run(mode: str, first_id: int, only: list[str] = ()) -> int:
+    """Part G: build the growth-mode ideas as candidates in build/growth_run; then mutation
+    testing and reports/growth_run/summary.md. Nothing is promoted."""
+    import json
+    from collections import Counter
+
+    from .config import load
+    from .graph import GROWTH_BUILD, GROWTH_REPORTS, run_growth
+    from .quality.mutate import mutate_task
+
+    rows = run_growth(mode, first_id, only)
+    for r in rows:
+        if r["status"] == "accepted" and (not only or r["task_id"] in only or "mutation" not in r):
+            m = mutate_task(GROWTH_BUILD / "tasks" / r["task_id"])
+            r["mutation"] = f"{len(m.killed)}/{len(m.killed) + len(m.survived)}"
+            r["mutation_ok"] = m.rate >= load()["mutation"]["min_kill_rate"]
+            print(f"{r['task_id']}: mutation killed {r['mutation']}")
+    run = json.loads((GROWTH_REPORTS / "run.json").read_text())
+    run["rows"] = rows
+    (GROWTH_REPORTS / "run.json").write_text(json.dumps(run, indent=1))
+    accepted = [r for r in rows if r["status"] == "accepted"]
+    reasons = Counter(r["reason"].split(":")[1].strip().split("\n")[0][:60] if ":" in r["reason"] else r["reason"]
+                      for r in rows if r["status"] != "accepted")
+    lines = ["# Construction from growth-point ideas (Part G)\n",
+             f"Yield: {len(accepted)}/{len(rows)} accepted. Candidates live in build/growth_run; "
+             "nothing in tasks/ or specs/ was changed.\n",
+             "| candidate | category | title | heuristic | growth point | demand | status | nop | oracle "
+             "| rounds | arbiter | F2P | lines | mutation | cost | s |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        lines.append(f"| {r['task_id']} | {r['category']} | {r['title']} | {r['heuristic']} | "
+                     f"`{r['growth_point']}` | {', '.join('#%d' % d for d in r['demand']) or 'none'} | "
+                     f"{r['status']} | {r['nop']} | {r['oracle']} | {r['rounds']} | {r['arbiter']} | "
+                     f"{r['f2p']} | {r['lines']} | {r.get('mutation', '-')} | ${r['cost']:.2f} | {r['seconds']} |")
+    if reasons:
+        lines += ["\n## Rejection reasons\n"] + [f"- {k}: {v}" for k, v in reasons.most_common()]
+        lines += ["\n## Rejections in detail\n"] + [
+            f"- {r['task_id']} {r['title']}: {r['reason'].splitlines()[0][:400]}" for r in rows if r["reason"]]
+    lines.append(f"\nLLM: {run['llm']['calls']} calls ({run['llm']['cached']} cached), "
+                 f"${run['llm']['cost']:.2f} notional")
+    (GROWTH_REPORTS / "summary.md").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
+    return 0
+
+
 def cmd_mutate(only: list[str]) -> int:
     from .config import load
     from .quality.mutate import mutate_task
@@ -396,18 +492,74 @@ def cmd_quality(only: list[str]) -> int:
         result["coverage"][t.name] = {"rate": r.rate, "missing": r.missing, "bad_quotes": r.bad_quotes}
         print(f"{t.name}: instruction covers {len(r.covered)}/{len(r.covered) + len(r.missing)} behaviours"
               + (f"; missing {r.missing}" if r.missing else ""))
+    from .config import load
+    from .knowledge.territory import patch_territory
+
     repo = base_repo()
+    territory = {t.name: patch_territory(repo, (t / "solution/feature.patch").read_text()) for t in tasks}
     described = {t.name: diversity.describe(t, specs[t.name], repo) for t in tasks}
+    # Hard rules (CLAUDE.md section 4): distinct category and primary function.
+    # Structural overlap (files, touched functions, class bodies) is a reported warning (Part F).
+    print("\nStructural (warnings unless category or primary function is shared):")
     for p in diversity.compare(described):
-        row = {"a": p.a, "b": p.b, "same_category": p.same_category,
+        ta, tb = territory[p.a], territory[p.b]
+        same_primary = ta["primary_symbol"] == tb["primary_symbol"]
+        bodies = sorted(set(ta["class_bodies"]) & set(tb["class_bodies"]))
+        row = {"a": p.a, "b": p.b, "same_category": p.same_category, "same_primary": same_primary,
                "shared_files": p.shared_files, "shared_symbols": p.shared_symbols,
-               "text_similarity": p.text_similarity}
+               "shared_class_bodies": bodies, "text_similarity": p.text_similarity}
         result["diversity"].append(row)
-        failed |= p.same_category or bool(p.shared_symbols)
-        print(f"{p.a} vs {p.b}: shared symbols {p.shared_symbols or 'none'}, "
-              f"shared files {p.shared_files or 'none'}, wording overlap {p.text_similarity}")
+        failed |= p.same_category or same_primary
+        print(f"  {p.a} vs {p.b}: category {'SAME' if p.same_category else 'differs'}, primary "
+              f"{'SAME' if same_primary else 'differs'}; warnings: symbols {p.shared_symbols or 'none'}, "
+              f"class bodies {bodies or 'none'}, files {p.shared_files or 'none'}")
+    # Official variation criterion (Part F).
+    names = [t.name for t in tasks]
+    ax = {n: diversity.axes(specs[n], set(territory[n]["touched_symbols"]), llm) for n in names}
+    instructions = {t.name: (t / "instruction.md").read_text() for t in tasks}
+    rows = diversity.variation(ax, instructions, load()["variation"])
+    result["axes"], result["variation"] = ax, rows
+    print("\nVariation (official: behaviour, rules, interactions):")
+    for n in names:
+        print(f"  {n}: {ax[n]['behaviour']}\n      rules {len(ax[n]['rules'])}, interactions "
+              f"{ax[n]['interactions'] or 'none'}")
+    for r in rows:
+        failed |= not r["ok"]
+        print(f"  {r['a']} vs {r['b']}: behaviour {r['behaviour']}, rules {r['rules']}, "
+              f"interactions {r['interactions']}, instruction {r['instruction_overlap']} -> "
+              f"{'ok' if r['ok'] else 'FAIL: ' + '; '.join(r['problems'])}")
     (out / "quality.json").write_text(json.dumps(result, indent=1))
+    (out / "variation.md").write_text(variation_report(names, specs, ax, rows, territory))
     return int(failed)
+
+
+def variation_report(names, specs, ax, rows, territory) -> str:
+    import json
+
+    sel = ROOT / "cache" / "run" / "selected.json"
+    selected = json.loads(sel.read_text()) if sel.exists() else {}
+    lines = ["# Variation on behaviour, rules and interactions\n",
+             "| task | behaviour | rules | interactions (verified against the patch) | heuristic | growth point |",
+             "|---|---|---|---|---|---|"]
+    for n in names:
+        idea = selected.get(specs[n]["category"], {})
+        lines.append(f"| {n} | {ax[n]['behaviour']} | {'<br>'.join(ax[n]['rules'])} | "
+                     f"{'<br>'.join(ax[n]['interactions']) or '-'} | "
+                     f"{idea.get('heuristic', 'free mode')} | {idea.get('growth_point_id', '-')} |")
+    lines += ["\n| pair | behaviour | rules | interactions | instruction overlap | verdict |",
+              "|---|---|---|---|---|---|"]
+    for r in rows:
+        lines.append(f"| {r['a']} / {r['b']} | {r['behaviour']} | {r['rules']} | {r['interactions']} | "
+                     f"{r['instruction_overlap']} | {'ok' if r['ok'] else '; '.join(r['problems'])} |")
+    lines += ["\nStructural warnings (not the official criterion):\n"]
+    a = sorted(territory)
+    for i, x in enumerate(a):
+        for y in a[i + 1:]:
+            s = sorted(set(territory[x]["touched_symbols"]) & set(territory[y]["touched_symbols"]))
+            f = sorted(set(territory[x]["files"]) & set(territory[y]["files"]) - {"src/click/__init__.py"})
+            if s or f:
+                lines.append(f"- {x} / {y}: shared files {f or '-'}, shared symbols {s or '-'}")
+    return "\n".join(lines) + "\n"
 
 
 def cmd_solvability(only: list[str]) -> int:
@@ -505,6 +657,14 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("growth-points")
     sub.add_parser("territory")
     sub.add_parser("novelty-recheck")
+    sub.add_parser("demand")
+    bt = sub.add_parser("backtest")
+    bt.add_argument("--tag", default=None)
+    bt.add_argument("--replay", action="store_true")
+    gr = sub.add_parser("growth-run")
+    gr.add_argument("--replay", action="store_true")
+    gr.add_argument("--first-id", type=int, default=6)
+    gr.add_argument("only", nargs="*", help="candidate ids to (re)build; others are read from reports")
     sv = sub.add_parser("solvability")
     sv.add_argument("tasks", nargs="*")
     q = sub.add_parser("quality")
@@ -524,6 +684,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.cmd == "validate":
         return cmd_validate([Path(t).name for t in args.tasks])
+    if args.cmd == "backtest":
+        from .backtest import run as run_backtest
+        from .config import load
+
+        return run_backtest(args.tag or load()["backtest"]["tag"], "replay" if args.replay else "live")
+    if args.cmd == "growth-run":
+        return cmd_growth_run("replay" if args.replay else "live", args.first_id, args.only)
+    if args.cmd == "demand":
+        return cmd_demand()
     if args.cmd == "novelty-recheck":
         return cmd_novelty_recheck()
     if args.cmd == "territory":
