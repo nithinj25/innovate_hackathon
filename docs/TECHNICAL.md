@@ -335,3 +335,50 @@ body") was an artifact. task_04's only line in the Command class body is one bla
 two methods (`core.py:1326` after the patch). Blank lines are no longer counted; with that,
 the five tasks share no primary symbol and no class body, and `make quality` passes. No
 threshold was changed: this corrects what counts as an edit.
+
+## Discovery upgrade, Part C: discovery at growth points (`make discover-growth`)
+
+Behind `discovery.mode` / `discover --growth`; free mode is unchanged byte for byte (a unit
+test checks that today's free-mode system prompt equals the one in the shipped cache, so
+cache keys and replay hold). Output goes to `reports/discover_growth/` and
+`build/discover_growth/selected.json` only; `tasks/`, `specs/` and `cache/run/selected.json`
+are not touched.
+
+1. **Offered points:** per category, the top `discovery.top_k` (8) ranked growth points whose
+   symbol maps to the category (`categories_of`), excluding recipe points
+   (`allow_recipe_points: false`) and points that fail the territory gate.
+2. **Context packet**, stable to volatile: module summaries, code map and past features of
+   the category (as in free mode), the offered points with verbatim evidence, the territory
+   summary, then the request. System prompt = the free-mode prompt + `discover_growth.md`.
+3. **Schema:** `GrowthIdea` = `Idea` + `growth_point_id`, `heuristic`, `rationale`.
+4. **Gates** (in addition to all existing ones: size, grounding, novelty grep, probe, Haiku
+   review): the growth point must be one of those offered; the idea's primary or grounding
+   symbols (resolved through click's re-exports) must include the point's primary or a related
+   symbol; territory gate on the idea's primary symbol. The heuristic is copied from the growth
+   point by code; the model's value is ignored.
+5. **Selection rule (exact):** candidates per category are the ideas that pass every gate,
+   ranked by their growth point's score, then by the agent's order. Among all combinations of
+   one candidate per category with pairwise different primary symbols, keep those with at
+   least `discovery.min_heuristics` (3) distinct heuristics (if none, those with the most);
+   choose the highest total growth-point score; ties go to the smallest per-category ranks in
+   category order. Demand evidence becomes a tie-breaker in Part E.
+
+**Live run (2026-12-05, Sonnet 5.5 discovery, Haiku review; 10 calls, $1.46 notional):**
+15 ideas, 9 passed every gate (free mode: 15 ideas, 13 passed). Selected (3 distinct
+heuristics, rule met):
+
+| category | free mode (submitted) | growth mode | heuristic |
+|---|---|---|---|
+| parameter_types | Allowed file extensions on Path | Did-you-mean suggestions for invalid Choice values | generalisation |
+| options_arguments | Deduplicated values (`unique=True`) | Automatic environment variables for arguments | asymmetry |
+| commands_context | Command aliases registered by Group | Factory for `Context.ensure_object` / `make_pass_decorator` | stated_limitation |
+| help_errors | Named option groups in help | Callable `show_default` that formats the default | generalisation |
+| terminal_testing | Hyperlinks in `click.style` | none: all 3 ideas dropped | - |
+
+Drops: 4 by the novelty grep, 2 by the review (one "bug fix": `\f` truncation for option
+help; one existing capability: `CliRunner(capture=...)`). terminal_testing was offered only
+generalisation and stated-limitation points around `CliRunner`, and every idea there was
+already covered. Open issue: the composition-gap idea "Clamping for open FloatRange bounds"
+was dropped because the novelty grep matched click's own current error message ("Clamping
+is not supported for open bounds"); any idea that lifts an existing restriction will match
+the message that states it. The gate was not changed. Details: `reports/discover_growth/`.

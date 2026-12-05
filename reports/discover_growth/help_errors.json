@@ -1,0 +1,354 @@
+{
+ "run": {
+  "steps": 16,
+  "stop": "done",
+  "repaired": false
+ },
+ "offered": [
+  {
+   "id": "c3276e895c91",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.core.Option.get_help_extra",
+   "related_symbols": [
+    "click.core.Option"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 3470,
+     "text": "default_string = \", \".join(str(d) for d in default_value)"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 3474,
+     "text": "default_string = _(\"(dynamic)\")"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 3484,
+     "text": "default_string = '\"\"'"
+    }
+   ],
+   "summary": "core.Option.get_help_extra hard-codes ', ', '(dynamic)', '\"\"'",
+   "trend_weight": 0.95,
+   "interaction_degree": 7,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.5827
+  },
+  {
+   "id": "70a32d432a34",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.core.Option.get_help_record",
+   "related_symbols": [
+    "click.core.Option"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 3408,
+     "text": "_(\"env var: {var}\").format(var=\", \".join(extra[\"envvars\"]))"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 3411,
+     "text": "extra_items.append(_(\"default: {default}\").format(default=extra[\"default\"]))"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 3418,
+     "text": "extra_str = \"; \".join(extra_items)"
+    }
+   ],
+   "summary": "core.Option.get_help_record hard-codes 'env var: {var}', ', ', 'default: {default}', '; '",
+   "trend_weight": 0.95,
+   "interaction_degree": 4,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.5448
+  },
+  {
+   "id": "5e2a2d420f08",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.core.Command.format_help_text",
+   "related_symbols": [
+    "click.core.Command"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 1282,
+     "text": "text = inspect.cleandoc(self.help).partition(\"\\f\")[0]"
+    }
+   ],
+   "summary": "core.Command.format_help_text hard-codes '\\x0c'",
+   "trend_weight": 0.825,
+   "interaction_degree": 7,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.5091
+  },
+  {
+   "id": "d021f65d32b6",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.core.Command.format_arguments",
+   "related_symbols": [
+    "click.core.Command"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 1318,
+     "text": "with formatter.section(_(\"Positional arguments\")):"
+    }
+   ],
+   "summary": "core.Command.format_arguments hard-codes 'Positional arguments'",
+   "trend_weight": 0.825,
+   "interaction_degree": 7,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.5091
+  },
+  {
+   "id": "216313ce0f4f",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.core.Option.get_help_spec",
+   "related_symbols": [
+    "click.core.Option"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 3396,
+     "text": "return (\"; \" if any_prefix_is_slash else \" / \").join(rv)"
+    }
+   ],
+   "summary": "core.Option.get_help_spec hard-codes '; ', ' / '",
+   "trend_weight": 0.95,
+   "interaction_degree": 3,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.5033
+  },
+  {
+   "id": "a42079849185",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.core.Command.format_usage",
+   "related_symbols": [
+    "click.core.Command"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 1165,
+     "text": "formatter.write_usage(ctx.command_path, \" \".join(pieces))"
+    }
+   ],
+   "summary": "core.Command.format_usage hard-codes ' '",
+   "trend_weight": 0.825,
+   "interaction_degree": 6,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.4984
+  },
+  {
+   "id": "0fd0ca752ab0",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.core.Command.get_usage",
+   "related_symbols": [
+    "click.core.Command"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 1101,
+     "text": "return formatter.getvalue().rstrip(\"\\n\")"
+    }
+   ],
+   "summary": "core.Command.get_usage hard-codes '\\n'",
+   "trend_weight": 0.825,
+   "interaction_degree": 5,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.486
+  },
+  {
+   "id": "22b93e65f8b9",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.core.Command.get_help",
+   "related_symbols": [
+    "click.core.Command"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 1241,
+     "text": "return formatter.getvalue().rstrip(\"\\n\")"
+    }
+   ],
+   "summary": "core.Command.get_help hard-codes '\\n'",
+   "trend_weight": 0.825,
+   "interaction_degree": 4,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.4713
+  }
+ ],
+ "verdicts": [
+  {
+   "idea": {
+    "title": "Callable show_default that formats the displayed default",
+    "category": "help_errors",
+    "summary": "Option(show_default=callable) lets the user decide how the default value is written inside the help's \"[default: ...]\" item, instead of relying on click's built-in str() / \", \" join / \"(dynamic)\" rules.",
+    "motivation": "Raw defaults often look bad in help: byte sizes, long lists joined with \", \", or a callable default that only shows as \"(dynamic)\". Today the only other option is a fixed string, which goes stale when the real default changes, so users want a formatter that receives the actual value.",
+    "public_api": [
+     "click.Option(..., show_default=lambda value: str)",
+     "click.option('--size', default=1048576, show_default=lambda v: f'{v // 1024} KiB')"
+    ],
+    "primary_symbol": "click.core.Option.get_help_extra",
+    "grounding_symbols": [
+     "click.core.Option.get_help_extra",
+     "click.core.Option.get_help_record",
+     "click.core.Option.prompt_for_value",
+     "click.core.Option",
+     "click.termui.prompt"
+    ],
+    "observed_facts": [
+     "core.py:3457 only special-cases isinstance(self.show_default, str). Any other non-None value is used as a boolean (`show_default = self.show_default`).",
+     "core.py:3470 joins list/tuple defaults with \", \".join(str(d) ...) and core.py:3474 writes \"(dynamic)\" for function defaults.",
+     "Probe: option --size default=1048576 with show_default=lambda v: f\"{v // 1024} KiB\" renders '--size INTEGER  [default: 1048576]'. The callable is silently treated as True.",
+     "Probe: multiple option default ['a','b'] with show_default=lambda v: '|'.join(v) renders '[default: a, b]'.",
+     "core.py:3539-3540 passes self.show_default unchanged to click.prompt as prompt_kwargs['show_default']."
+    ],
+    "search_terms": [
+     "callable\\(self\\.show_default\\)",
+     "show_default\\(",
+     "show_default=lambda"
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option('--size', default=1048576, show_default=lambda v: f'{v // 1024} KiB')\n@click.option('--tags', multiple=True, default=['a', 'b'], show_default=lambda v: '|'.join(v))\n@click.option('--when', default=lambda: 7, show_default=lambda v: f'day {v}')\n@click.option('--quiet', default='x', show_default=lambda v: None)\ndef cli(size, tags, when, quiet):\n    pass\n\nout = CliRunner().invoke(cli, ['--help']).output\nprint(out)\nassert '[default: 1024 KiB]' in out\nassert '[default: a|b]' in out\nassert '[default: day 7]' in out\nassert out.count('[default:') == 3\n",
+    "estimated_lines": 45,
+    "growth_point_id": "c3276e895c91",
+    "heuristic": "generalisation",
+    "rationale": "Option.get_help_extra hard-codes how a default becomes text: \", \" for sequences, \"(dynamic)\" for callables, '\"\"' for empty strings and str() for everything else. A formatter callable accepted by the existing show_default setting is the natural generalisation: it gives users control over that conversion and keeps the shown value in sync with the real default."
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": "",
+    "growth point offered": "",
+    "grounded at the growth point": "",
+    "territory": ""
+   }
+  },
+  {
+   "idea": {
+    "title": "Required options listed in the usage line",
+    "category": "help_errors",
+    "summary": "A new Context setting, show_required_in_usage, makes the usage line list each required, visible option after [OPTIONS], so it reads like \"Usage: cli [OPTIONS] --name TEXT SRC\".",
+    "motivation": "When a required option is missing, click prints only \"Usage: cli [OPTIONS] SRC\", which hides the fact that --name must be given. Users of argparse-style tools expect required options to appear in the usage synopsis, and today they have to override collect_usage_pieces to get that.",
+    "public_api": [
+     "click.Context(command, show_required_in_usage=True)",
+     "@click.command(context_settings={'show_required_in_usage': True})",
+     "Context.show_required_in_usage: bool (inherited from parent when None, default False)"
+    ],
+    "primary_symbol": "click.core.Command.collect_usage_pieces",
+    "grounding_symbols": [
+     "click.core.Command.format_usage",
+     "click.core.Command.collect_usage_pieces",
+     "click.core.Command",
+     "click.core.Context",
+     "click.core.Option",
+     "click.core.Argument.get_usage_pieces"
+    ],
+    "observed_facts": [
+     "core.py:1165 format_usage does formatter.write_usage(ctx.command_path, \" \".join(pieces)) with pieces from collect_usage_pieces.",
+     "collect_usage_pieces (core.py:1171-1176) starts with options_metavar and extends with param.get_usage_pieces(ctx) for each param.",
+     "Probe: for options --name (required, metavar NAME), --mode Choice required, and a hidden required --secret, collect_usage_pieces returns ['[OPTIONS]'], and every Option.get_usage_pieces returns [].",
+     "Probe: a missing argument with a required --name and a required -v/--verbose flag prints 'Usage: c3 [OPTIONS] SRC'.",
+     "Probe: context_settings={'show_required_in_usage': True} raises TypeError: Context.__init__() got an unexpected keyword argument 'show_required_in_usage'.",
+     "core.py:505-508 Context inherits show_default from parent when it is None. That is the pattern the new setting would follow."
+    ],
+    "search_terms": [
+     "show_required_in_usage",
+     "required_in_usage",
+     "usage_required_options"
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n\n@click.command(context_settings={'show_required_in_usage': True})\n@click.option('--name', required=True)\n@click.option('-m', '--mode', type=click.Choice(['a', 'b']), required=True)\n@click.option('-v', '--verbose', is_flag=True, required=True)\n@click.option('--secret', required=True, hidden=True)\n@click.option('--opt')\n@click.argument('src')\ndef cli(name, mode, verbose, secret, opt, src):\n    pass\n\nr = CliRunner().invoke(cli, ['--help'], catch_exceptions=False)\nfirst = r.output.splitlines()[0]\nprint(first)\nassert first == 'Usage: cli [OPTIONS] --name TEXT -m [a|b] -v SRC', first\n",
+    "estimated_lines": 50,
+    "growth_point_id": "a42079849185",
+    "heuristic": "generalisation",
+    "rationale": "Command.format_usage builds the usage line by joining collect_usage_pieces with a space. Options contribute nothing except the fixed [OPTIONS] metavar, so required options can never appear in the usage line. An opt-in Context setting that adds required options as usage pieces is the natural next step for this hard-coded composition, and it reuses the per-parameter pieces mechanism that Argument already uses."
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": "",
+    "growth point offered": "",
+    "grounded at the growth point": "",
+    "territory": ""
+   }
+  },
+  {
+   "idea": {
+    "title": "Form-feed truncation for option help, argument help and epilogs",
+    "category": "help_errors",
+    "summary": "The \\f marker that already cuts a command's help text now also cuts option help, argument help and the command epilog in rendered help, while the stored help attributes stay unchanged.",
+    "motivation": "Projects build option and epilog help from docstrings or shared text blocks that contain internal notes after \\f. Click hides those notes for command help only, so the notes leak into --help everywhere else. Users expect one consistent rule: everything after \\f is never shown to end users.",
+    "public_api": [
+     "click.option('--name', help='Shown.\\fInternal notes')",
+     "click.argument('src', help='Shown.\\fInternal')",
+     "click.command(epilog='See docs.\\fInternal')"
+    ],
+    "primary_symbol": "click.core.Command.format_help_text",
+    "grounding_symbols": [
+     "click.core.Command.format_help_text",
+     "click.core.Command.format_epilog",
+     "click.core.Command.format_arguments",
+     "click.core.Option.get_help_record",
+     "click.core.Argument.get_help_record",
+     "click.core.Command"
+    ],
+    "observed_facts": [
+     "core.py:1282 has text = inspect.cleandoc(self.help).partition(\"\\f\")[0]. Only Command.format_help_text truncates at the form feed.",
+     "core.py:1324 format_epilog uses inspect.cleandoc(self.epilog) with no truncation, and Argument.get_help_record (core.py:3793) returns self.help or \"\" unchanged.",
+     "Probe: help output shows 'SRC  Source. Internal src', '--name TEXT     The name. Internal name  [default: x]' and 'See docs. Internal epilog', while the command text shows only 'Sub help.'.",
+     "Probe: an option with help='\\fall hidden' and show_default=True renders '--only INTEGER  all hidden  [default: 3]'.",
+     "docs/documentation.md:272 documents the \\f marker for Command help only."
+    ],
+    "search_terms": [
+     "format_epilog[^\\n]*partition",
+     "_truncate_help",
+     "help_before_form_feed"
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n\n@click.command(epilog='See docs.\\fInternal epilog')\n@click.option('--name', default='x', show_default=True, help='The name.\\fInternal name')\n@click.option('--only', default=3, show_default=True, help='\\fall hidden')\n@click.argument('src', help='Source.\\fInternal src')\ndef cli(name, only, src):\n    \"\"\"Sub help.\\fInternal sub\"\"\"\n\nout = CliRunner().invoke(cli, ['--help']).output\nprint(out)\nassert 'Internal' not in out\nassert 'all hidden' not in out\nassert '--only INTEGER  [default: 3]' in out\nassert 'The name.  [default: x]' in out\nassert cli.params[0].help == 'The name.\\fInternal name'\n",
+    "estimated_lines": 35,
+    "growth_point_id": "5e2a2d420f08",
+    "heuristic": "generalisation",
+    "rationale": "Command.format_help_text hard-codes \\f truncation for the command's own help. The probe shows the same marker leaking into option help, argument help and epilog text in the same --help output. Applying that truncation rule wherever help text is rendered is the direct generalisation of the hard-coded behaviour."
+   },
+   "ok": false,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "review: The \\f marker is documented as hiding internal text, but today it only truncates Command help. Option help, argument help and epilogs leak the text after \\f into rendered help, which is inconsistent and wrong by the documented intent. Extending truncation repairs that. Not offered by click today and not in the past features. Testable with CliRunner by checking that the post-\\f text is absent from help output.",
+    "not existing or past feature": "",
+    "testable offline": "",
+    "growth point offered": "",
+    "grounded at the growth point": "",
+    "territory": ""
+   }
+  }
+ ]
+}

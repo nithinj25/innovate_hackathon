@@ -1,0 +1,435 @@
+{
+ "run": {
+  "steps": 12,
+  "stop": "done",
+  "repaired": false
+ },
+ "offered": [
+  {
+   "id": "aa6dedd3a6de",
+   "heuristic": "asymmetry",
+   "primary_symbol": "click.core.Argument",
+   "related_symbols": [
+    "click.core.Option",
+    "click.core.Parameter"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 2995,
+     "text": "allow_from_autoenv: bool = True,"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 2988,
+     "text": "confirmation_prompt: bool | str = False,"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 2994,
+     "text": "count: bool = False,"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 3070,
+     "text": "def flag_activation_value(self) -> t.Any:"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 2992,
+     "text": "flag_value: t.Any = UNSET,"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 3423,
+     "text": "def get_help_extra(self, ctx: Context) -> types.OptionHelpExtra:"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 3367,
+     "text": "def get_help_spec(self, ctx: Context) -> str:"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 2998,
+     "text": "hidden: bool = False,"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 2990,
+     "text": "hide_input: bool = False,"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 3061,
+     "text": "def is_bool_flag(self) -> bool:"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 2991,
+     "text": "is_flag: bool | None = None,"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 2987,
+     "text": "prompt: bool | str = False,"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 3506,
+     "text": "def prompt_for_value(self, ctx: Context) -> t.Any:"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 2989,
+     "text": "prompt_required: bool = True,"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 2999,
+     "text": "show_choices: bool = True,"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 2986,
+     "text": "show_default: bool | str | None = None,"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 3000,
+     "text": "show_envvar: bool = False,"
+    }
+   ],
+   "summary": "Argument lacks allow_from_autoenv, confirmation_prompt, count, flag_activation_value, flag_value, get_help_extra that its siblings Option have",
+   "trend_weight": 0.75,
+   "interaction_degree": 12,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.7064
+  },
+  {
+   "id": "b5cba6184198",
+   "heuristic": "stated_limitation",
+   "primary_symbol": "click.core.Option.is_bool_flag",
+   "related_symbols": [
+    "click.core.Option"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 3064,
+     "text": "Derived from :attr:`is_flag` and :attr:`type`; computed on access so it cannot"
+    }
+   ],
+   "summary": "click.core.Option.is_bool_flag: Derived from :attr:`is_flag` and :attr:`type`; computed on access so it cannot",
+   "trend_weight": 0.95,
+   "interaction_degree": 8,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.5686
+  },
+  {
+   "id": "61c6dc0d1ea7",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.core.Option.__init__",
+   "related_symbols": [
+    "click.core.Option"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 3019,
+     "text": "prompt_text = self.name.replace(\"_\", \" \").capitalize()"
+    }
+   ],
+   "summary": "core.Option.__init__ hard-codes '_', ' '",
+   "trend_weight": 0.95,
+   "interaction_degree": 5,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.536
+  },
+  {
+   "id": "9855052d7bf8",
+   "heuristic": "stated_limitation",
+   "primary_symbol": "click.core.Option._resolve_lazy_default",
+   "related_symbols": [
+    "click.core.Option"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 3158,
+     "text": "(the introspection path) so the two views cannot drift apart. Callables are"
+    }
+   ],
+   "summary": "click.core.Option._resolve_lazy_default: (the introspection path) so the two views cannot drift apart. Callables are",
+   "trend_weight": 0.95,
+   "interaction_degree": 5,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.536
+  },
+  {
+   "id": "e542074fff47",
+   "heuristic": "composition_gap",
+   "primary_symbol": "click.core.Option._validate",
+   "related_symbols": [
+    "click.core.Option"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 3186,
+     "text": "if deprecated and prompt:"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 3187,
+     "text": "raise ValueError(\"`deprecated` options cannot use `prompt`.\")"
+    }
+   ],
+   "summary": "core.Option._validate: deprecated, prompt cannot be combined: '`deprecated` options cannot use `prompt`.'",
+   "trend_weight": 0.95,
+   "interaction_degree": 3,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.5151
+  },
+  {
+   "id": "e2b6620a614f",
+   "heuristic": "composition_gap",
+   "primary_symbol": "click.core.Option._parse_decls",
+   "related_symbols": [
+    "click.core.Option"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 3288,
+     "text": "if first == second:"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 3289,
+     "text": "raise ValueError("
+    }
+   ],
+   "summary": "core.Option._parse_decls: first, second cannot be combined: 'Boolean option {decl!r} cannot use the same flag for true/false.'",
+   "trend_weight": 0.95,
+   "interaction_degree": 1,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.4593
+  },
+  {
+   "id": "9ae678df1c47",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.core.Option.get_error_hint",
+   "related_symbols": [
+    "click.core.Option"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 3260,
+     "text": "var_str = \", \".join(f\"'{var}'\" for var in envvars)"
+    }
+   ],
+   "summary": "core.Option.get_error_hint hard-codes ', '",
+   "trend_weight": 0.95,
+   "interaction_degree": 1,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.4476
+  },
+  {
+   "id": "bfa06f00a796",
+   "heuristic": "stated_limitation",
+   "primary_symbol": "click.core.Parameter.__init__",
+   "related_symbols": [
+    "click.core.Parameter"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 2333,
+     "text": "# XXX The default historically embed two concepts:"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 2338,
+     "text": "# It is confusing and is the source of many issues. In the future, we might"
+    }
+   ],
+   "summary": "click.core.Parameter.__init__: # XXX The default historically embed two concepts:",
+   "trend_weight": 0.55,
+   "interaction_degree": 11,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.4435
+  }
+ ],
+ "verdicts": [
+  {
+   "idea": {
+    "title": "Automatic environment variables for arguments",
+    "category": "options_arguments",
+    "summary": "Argument gains an opt-in allow_from_autoenv flag: when set, a missing positional value is read from the variable named {auto_envvar_prefix}_{NAME}, just as options already do.",
+    "motivation": "Apps that set auto_envvar_prefix expect every input to be settable from the environment, but today positional arguments silently ignore the prefix and users must repeat envvar=... on each argument. An opt-in flag closes this gap without changing existing CLIs, where an unexpected environment variable could otherwise fill in a required argument.",
+    "public_api": [
+     "click.Argument(param_decls, allow_from_autoenv=False, ...)",
+     "click.argument('src', allow_from_autoenv=True)",
+     "Argument.allow_from_autoenv attribute",
+     "Argument.to_info_dict()['allow_from_autoenv']"
+    ],
+    "primary_symbol": "click.core.Argument.__init__",
+    "grounding_symbols": [
+     "click.core.Argument",
+     "click.core.Option.resolve_envvar_value",
+     "click.core.Parameter.resolve_envvar_value",
+     "click.core.Parameter.value_from_envvar",
+     "click.core.Parameter.consume_value"
+    ],
+    "observed_facts": [
+     "click.Argument(['src'], allow_from_autoenv=True) raises TypeError: Parameter.__init__() got an unexpected keyword argument 'allow_from_autoenv'",
+     "Option.resolve_envvar_value falls back to f\"{ctx.auto_envvar_prefix}_{self.name.upper()}\" when self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name",
+     "With auto_envvar_prefix='APP' and env APP_SRC=a, a required argument 'src' fails with \"Error: Missing argument 'SRC'.\" (exit 2)",
+     "With env APP_DST=b, an optional argument 'dst' still receives None",
+     "An explicit envvar='SRCX' on an argument works today: the value 'x' is used",
+     "Parameter.value_from_envvar splits the value with type.split_envvar_value when nargs != 1",
+     "Parameter.resolve_envvar_value treats an empty string as unset"
+    ],
+    "search_terms": [
+     "Argument.*allow_from_autoenv",
+     "allow_from_autoenv.*argument"
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n@click.command(context_settings={'auto_envvar_prefix': 'APP'})\n@click.argument('src', allow_from_autoenv=True)\n@click.argument('files', nargs=-1, allow_from_autoenv=True)\ndef cli(src, files):\n    click.echo(f'{src} {files!r}')\nr = CliRunner().invoke(cli, [], env={'APP_SRC': 'a', 'APP_FILES': 'x y'})\nassert r.exit_code == 0, r.output\nassert r.output == \"a ('x', 'y')\\n\", r.output\nr = CliRunner().invoke(cli, ['cmd'], env={'APP_SRC': 'a'})\nassert r.output == 'cmd ()\\n'\nassert click.Argument(['q']).allow_from_autoenv is False\nassert click.Argument(['q'], allow_from_autoenv=True).to_info_dict()['allow_from_autoenv'] is True",
+    "estimated_lines": 45,
+    "growth_point_id": "aa6dedd3a6de",
+    "heuristic": "asymmetry",
+    "rationale": "The evidence shows that Option has allow_from_autoenv (core.py:2995) and resolves {prefix}_{NAME}, but Argument does not accept the keyword and ignores auto_envvar_prefix. Adding the same opt-in flag to Argument, reusing Option's lookup rule, is the direct way to remove this asymmetry."
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": "",
+    "growth point offered": "",
+    "grounded at the growth point": "",
+    "territory": ""
+   }
+  },
+  {
+   "idea": {
+    "title": "Default and env var annotations in argument help rows",
+    "category": "options_arguments",
+    "summary": "Argument accepts show_default and show_envvar, and its row in the Positional arguments section gets the same '[env var: X; default: Y]' suffix that option rows get.",
+    "motivation": "Since 8.5 arguments have help rows, but those rows never say what default or environment variable applies. Users must hand-write that text, while options get it automatically from show_default, show_envvar or context_settings show_default.",
+    "public_api": [
+     "click.Argument(param_decls, show_default=None, show_envvar=False, ...)",
+     "click.argument('name', default='world', show_default=True)",
+     "click.argument('n', envvar='N', show_envvar=True)",
+     "Argument.get_help_record(ctx) -> ('[NAME]', 'who  [default: world]')"
+    ],
+    "primary_symbol": "click.core.Argument.get_help_record",
+    "grounding_symbols": [
+     "click.core.Argument",
+     "click.core.Option.get_help_record",
+     "click.core.Option.get_help_extra",
+     "click.types.OptionHelpExtra"
+    ],
+    "observed_facts": [
+     "click.Argument(['src'], show_default=True) raises TypeError: Parameter.__init__() got an unexpected keyword argument 'show_default'",
+     "click.Argument(['src'], show_envvar=True) raises TypeError: unexpected keyword argument 'show_envvar'",
+     "Argument.get_help_record returns self.make_metavar(ctx), self.help or \"\"",
+     "With context_settings={'show_default': True}, an argument with default='world' and help='who' renders '  [NAME]  who' with no default shown",
+     "Option.get_help_record joins the extras with '; ' and appends f\"{help}  [{extra_str}]\", or f\"[{extra_str}]\" when help is empty",
+     "Option.get_help_extra renders a list or tuple default as ', '.join, a function default as '(dynamic)', a string show_default as f\"({self.show_default})\", and an empty string as '\"\"'"
+    ],
+    "search_terms": [
+     "Argument.*show_default",
+     "Argument.*show_envvar",
+     "argument.*get_help_extra"
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n@click.command()\n@click.argument('name', default='world', help='who', show_default=True)\n@click.argument('n', default=3, envvar='N', show_envvar=True, show_default=True)\n@click.argument('rest', nargs=-1, default=('a', 'b'), show_default='all of them')\ndef cli(name, n, rest):\n    pass\nout = CliRunner().invoke(cli, ['--help']).output\nassert 'who  [default: world]' in out, out\nassert '[env var: N; default: 3]' in out, out\nassert '[default: (all of them)]' in out, out",
+    "estimated_lines": 70,
+    "growth_point_id": "aa6dedd3a6de",
+    "heuristic": "asymmetry",
+    "rationale": "Option has get_help_extra (core.py:3423), which builds envvar, default and range annotations, but Argument.get_help_record only returns the bare help text. Now that arguments have their own help section, giving them the same show_default and show_envvar annotations is the natural next step for this asymmetry."
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": "",
+    "growth point offered": "",
+    "grounded at the growth point": "",
+    "territory": ""
+   }
+  },
+  {
+   "idea": {
+    "title": "Interactive prompt for missing arguments",
+    "category": "options_arguments",
+    "summary": "Argument accepts prompt=True or a prompt string, plus hide_input, so a positional argument missing from the command line, environment, default_map and default is asked for interactively instead of failing with 'Missing argument'.",
+    "motivation": "Users often want `tool deploy TARGET` to ask for TARGET when it is left off, but today only options can prompt, which pushes them to turn natural positionals into options. The prompt would reuse Option's flow: the value is converted with the argument's type, the user is asked again on a bad value, and the source is ParameterSource.PROMPT.",
+    "public_api": [
+     "click.Argument(param_decls, prompt=False, hide_input=False, ...)",
+     "click.argument('target', prompt=True)  # prompt text 'Target'",
+     "click.argument('target', prompt='Deploy where')",
+     "Argument.to_info_dict()['prompt']",
+     "ValueError('Arguments with nargs != 1 cannot use prompt.')"
+    ],
+    "primary_symbol": "click.core.Argument",
+    "grounding_symbols": [
+     "click.core.Argument.__init__",
+     "click.core.Option.consume_value",
+     "click.core.Option.prompt_for_value",
+     "click.core.Option.__init__",
+     "click.core.Parameter.consume_value",
+     "click.termui.prompt"
+    ],
+    "observed_facts": [
+     "click.Argument(['src'], prompt=True) raises TypeError: Parameter.__init__() got an unexpected keyword argument 'prompt'",
+     "A missing required argument fails with \"Error: Missing argument 'SRC'.\" and exit code 2",
+     "Parameter.consume_value looks for a value on the command line, then in the envvar, then in default_map, then in the default, and returns UNSET if none is found",
+     "Option.consume_value calls prompt_for_value and sets ParameterSource.PROMPT when the value is UNSET and not ctx.resilient_parsing",
+     "Option.prompt_for_value calls prompt(self.prompt, default=..., type=self.type, hide_input=self.hide_input, value_proc=lambda x: self.process_value(ctx, x))",
+     "Option.__init__ builds the default prompt text with self.name.replace(\"_\", \" \").capitalize()"
+    ],
+    "search_terms": [
+     "Argument.*prompt",
+     "arguments with nargs.*prompt",
+     "argument.*prompt_for_value"
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n@click.command()\n@click.argument('target_host', prompt=True)\n@click.argument('count', type=int, prompt='How many')\ndef cli(target_host, count):\n    ctx = click.get_current_context()\n    click.echo(f'{target_host}:{count}:{ctx.get_parameter_source(\"count\").name}')\nr = CliRunner().invoke(cli, [], input='web1\\nabc\\n4\\n')\nassert r.exit_code == 0, r.output\nassert 'Target host: ' in r.output and 'How many: ' in r.output, r.output\nassert r.output.rstrip().endswith('web1:4:PROMPT'), r.output\nr = CliRunner().invoke(cli, ['h', '2'])\nassert r.output == 'h:2:COMMANDLINE\\n'\ntry:\n    click.Argument(['xs'], nargs=-1, prompt=True)\n    raise AssertionError('expected ValueError')\nexcept ValueError as e:\n    assert 'nargs' in str(e)",
+    "estimated_lines": 75,
+    "growth_point_id": "aa6dedd3a6de",
+    "heuristic": "asymmetry",
+    "rationale": "The evidence lists confirmation_prompt and the prompt machinery as Option-only (core.py:2988), and Argument cannot be built with prompt at all. A required positional that can ask for its value reuses Option's existing prompt flow (Parameter.consume_value then prompt_for_value), so it is the natural next step for this asymmetry."
+   },
+   "ok": false,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "'Argument.*prompt' matches at base: CHANGES.md:772:- Fix type annotation for `type` argument in `prompt` function.\n'Argument.*prompt' matches at upstream main: CHANGES.md:803:- Fix type annotation for `type` argument in `prompt` function.",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": "",
+    "growth point offered": "",
+    "grounded at the growth point": "",
+    "territory": ""
+   }
+  }
+ ]
+}

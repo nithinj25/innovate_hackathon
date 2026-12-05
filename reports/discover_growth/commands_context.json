@@ -1,0 +1,364 @@
+{
+ "run": {
+  "steps": 13,
+  "stop": "done",
+  "repaired": false
+ },
+ "offered": [
+  {
+   "id": "5661b2f21b96",
+   "heuristic": "stated_limitation",
+   "primary_symbol": "click.core.Context",
+   "related_symbols": [],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 245,
+     "text": "Click (this currently only affects help"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 262,
+     "text": "and arguments cannot be mixed.  The"
+    }
+   ],
+   "summary": "click.core.Context: Click (this currently only affects help",
+   "trend_weight": 0.95,
+   "interaction_degree": 143,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.8035
+  },
+  {
+   "id": "bce3afdfd062",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.core.Context.__init__",
+   "related_symbols": [
+    "click.core.Context"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 461,
+     "text": "help_option_names = [\"--help\"]"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 494,
+     "text": "auto_envvar_prefix = auto_envvar_prefix.replace(\"-\", \"_\")"
+    }
+   ],
+   "summary": "core.Context.__init__ hard-codes '--help', '-', '_'",
+   "trend_weight": 0.95,
+   "interaction_degree": 19,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.6446
+  },
+  {
+   "id": "833e30d34973",
+   "heuristic": "stated_limitation",
+   "primary_symbol": "click.core.Context.__init__",
+   "related_symbols": [
+    "click.core.Context"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 513,
+     "text": "# Tracks whether the option that currently owns each parameter slot in"
+    }
+   ],
+   "summary": "click.core.Context.__init__: # Tracks whether the option that currently owns each parameter slot in",
+   "trend_weight": 0.95,
+   "interaction_degree": 19,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.6329
+  },
+  {
+   "id": "735044733c31",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.core.Command.parse_args",
+   "related_symbols": [
+    "click.core.Command"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 1390,
+     "text": "\"Got unexpected extra argument ({args})\","
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 1391,
+     "text": "\"Got unexpected extra arguments ({args})\","
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 1393,
+     "text": ").format(args=\" \".join(map(str, args)))"
+    }
+   ],
+   "summary": "core.Command.parse_args hard-codes 'Got unexpected extra argument ({args})', 'Got unexpected extra arguments ({args})', ' '",
+   "trend_weight": 0.825,
+   "interaction_degree": 9,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.5506
+  },
+  {
+   "id": "2550790e8121",
+   "heuristic": "stated_limitation",
+   "primary_symbol": "click.core.Context.find_object",
+   "related_symbols": [
+    "click.core.Context"
+   ],
+   "evidence": [
+    {
+     "source": "docs/complex.md",
+     "line": 193,
+     "text": "which will find the object, and if it cannot find it, will create one and"
+    }
+   ],
+   "summary": "click.core.Context.find_object: which will find the object, and if it cannot find it, will create one and",
+   "trend_weight": 0.95,
+   "interaction_degree": 2,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.4802
+  },
+  {
+   "id": "b67aafd07814",
+   "heuristic": "stated_limitation",
+   "primary_symbol": "click.core.Context.forward",
+   "related_symbols": [
+    "click.core.Context"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 916,
+     "text": "it.  This cannot invoke callbacks directly, only other commands."
+    }
+   ],
+   "summary": "click.core.Context.forward: it.  This cannot invoke callbacks directly, only other commands.",
+   "trend_weight": 0.95,
+   "interaction_degree": 1,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.4476
+  },
+  {
+   "id": "bf40d98150df",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.core.Group.__init__",
+   "related_symbols": [
+    "click.core.Group"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 1764,
+     "text": "subcommand_metavar = \"[COMMAND1] [ARGS]... [COMMAND2 [ARGS]...]...\""
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 1766,
+     "text": "subcommand_metavar = \"COMMAND1 [ARGS]... [COMMAND2 [ARGS]...]...\""
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 1768,
+     "text": "subcommand_metavar = \"[COMMAND] [ARGS]...\""
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 1770,
+     "text": "subcommand_metavar = \"COMMAND [ARGS]...\""
+    }
+   ],
+   "summary": "core.Group.__init__ hard-codes '[COMMAND1] [ARGS]... [COMMAND2 [ARGS]...]...', 'COMMAND1 [ARGS]... [COMMAND2 [ARGS]...]...', '[COMMAND] [ARGS]...', 'COMMAND [ARGS]...'",
+   "trend_weight": 0.525,
+   "interaction_degree": 5,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.4013
+  },
+  {
+   "id": "45cd24961f06",
+   "heuristic": "composition_gap",
+   "primary_symbol": "click.core.Group.__init__",
+   "related_symbols": [
+    "click.core.Group"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/core.py",
+     "line": 1780,
+     "text": "if isinstance(param, Argument) and not param.required:"
+    },
+    {
+     "source": "src/click/core.py",
+     "line": 1781,
+     "text": "raise RuntimeError("
+    }
+   ],
+   "summary": "core.Group.__init__: Argument, param, required cannot be combined: 'A group in chain mode cannot have optional arguments.'",
+   "trend_weight": 0.525,
+   "interaction_degree": 5,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.3777
+  }
+ ],
+ "verdicts": [
+  {
+   "idea": {
+    "title": "Context.forward for plain callbacks",
+    "category": "commands_context",
+    "summary": "Context.forward accepts an ordinary Python callable as well as a Command, and passes it the current context's params that match the callable's signature.",
+    "motivation": "People split command logic into plain helper functions and want to hand them the parsed options without writing every keyword out, but forward() rejects anything that is not a Command. Wrapping a helper in a Command just to forward to it is boilerplate, so a signature-aware forward is a common request.",
+    "public_api": [
+     "click.Context.forward(callback, *args, **kwargs)  # callback may be a Command or any callable"
+    ],
+    "primary_symbol": "click.core.Context.forward",
+    "grounding_symbols": [
+     "click.core.Context",
+     "click.core.Context.forward",
+     "click.core.Context.invoke",
+     "click.core.Context._make_sub_context"
+    ],
+    "observed_facts": [
+     "core.py:916 docstring of forward: 'This cannot invoke callbacks directly, only other commands.'",
+     "core.py:923-924: `if not isinstance(cmd, Command): raise TypeError(\"Callback is not a command.\")`",
+     "Probe: ctx.forward(helper, count=3) on a plain function raised 'TypeError: Callback is not a command.'",
+     "core.py:926-928: forward copies every key from self.params that is not already in kwargs, then calls self.invoke(cmd, *args, **kwargs)",
+     "core.py:907-911: invoke runs a non-Command callback with ctx = self, inside augment_usage_errors(self)"
+    ],
+    "search_terms": [
+     "Callback is not callable",
+     "forward\\(.*callable",
+     "signature\\(.*forward|forward.*inspect\\.signature"
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n\ndef helper(name, count=1):\n    return (name, count)\n\ndef anykw(**kw):\n    return sorted(kw.items())\n\n@click.command()\n@click.option('--name', default='a')\n@click.option('--verbose', is_flag=True)\n@click.pass_context\ndef f(ctx, name, verbose):\n    click.echo(repr(ctx.forward(helper, count=3)))\n    click.echo(repr(ctx.forward(helper, name='z')))\n    click.echo(repr(ctx.forward(anykw)))\n    try:\n        ctx.forward(42)\n    except TypeError as e:\n        click.echo(str(e))\n\nr = CliRunner().invoke(f, ['--name', 'bob'])\nassert r.exit_code == 0, r.output\nassert r.output.splitlines() == [\"('bob', 3)\", \"('z', 1)\", \"[('name', 'bob'), ('verbose', False)]\", 'Callback is not callable.'], r.output",
+    "estimated_lines": 40,
+    "growth_point_id": "b67aafd07814",
+    "heuristic": "stated_limitation",
+    "rationale": "The forward docstring says outright that it cannot invoke callbacks directly, and the code rejects anything that is not a Command with a TypeError, while invoke() next to it already handles plain callables. The obvious next step is to lift that limit: forward only the params the callable can take (or all of them when it has **kwargs), let explicit kwargs win, and still reject non-callables."
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": "",
+    "growth point offered": "",
+    "grounded at the growth point": "",
+    "territory": ""
+   }
+  },
+  {
+   "idea": {
+    "title": "Factory for Context.ensure_object and make_pass_decorator",
+    "category": "commands_context",
+    "summary": "ensure_object and make_pass_decorator(ensure=True) accept a factory callable, so context objects whose constructors need arguments can be created on demand.",
+    "motivation": "The docs say that ensure=True only works when the object type has a constructor with no arguments, which rules out real objects such as a Repo that needs a path or a client that needs config. Users fall back to hand-written pass decorators, when a factory hook would cover the case directly.",
+    "public_api": [
+     "click.Context.ensure_object(object_type, factory=None)",
+     "click.make_pass_decorator(object_type, ensure=False, factory=None)"
+    ],
+    "primary_symbol": "click.core.Context.ensure_object",
+    "grounding_symbols": [
+     "click.core.Context",
+     "click.core.Context.ensure_object",
+     "click.core.Context.find_object",
+     "click.decorators.make_pass_decorator"
+    ],
+    "observed_facts": [
+     "docs/complex.md:204-205: 'For this to work, the object type needs to have a constructor that accepts no arguments.'",
+     "core.py:760-763: ensure_object calls find_object and, if that returns None, sets `self.obj = rv = object_type()`",
+     "Probe: inspect.signature(click.Context.ensure_object) is (self, object_type: 'type[V]') -> 'V'",
+     "Probe: ctx.ensure_object(Repo, factory=...) raised \"Context.ensure_object() got an unexpected keyword argument 'factory'\"",
+     "Probe: ctx.ensure_object(Repo) for a Repo that requires 'path' raised \"Repo.__init__() missing 1 required positional argument: 'path'\"",
+     "decorators.py:51-52: make_pass_decorator(object_type, ensure=False) has no factory parameter, and decorators.py:81-82 calls ctx.ensure_object(object_type)"
+    ],
+    "search_terms": [
+     "ensure_object\\([^)]*factory",
+     "make_pass_decorator\\([^)]*factory",
+     "factory returned"
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n\nclass Repo:\n    def __init__(self, path):\n        self.path = path\n\npass_repo = click.make_pass_decorator(Repo, ensure=True, factory=lambda: Repo('/x'))\n\n@click.command()\n@pass_repo\ndef cp(repo):\n    click.echo(repo.path)\n\nr = CliRunner().invoke(cp, [])\nassert r.exit_code == 0 and r.output == '/x\\n', r.output\n\n@click.command()\n@click.pass_context\ndef c(ctx):\n    a = ctx.ensure_object(Repo, factory=lambda: Repo('/y'))\n    b = ctx.ensure_object(Repo, factory=lambda: Repo('/z'))\n    click.echo(f'{a.path} {a is b} {ctx.obj is a}')\n    try:\n        ctx.ensure_object(dict, factory=lambda: 5)\n    except TypeError as e:\n        click.echo(str(e))\n\nr = CliRunner().invoke(c, [])\nassert r.output.splitlines()[0] == '/y True True', r.output\nassert r.output.splitlines()[1] == \"ensure_object factory returned 'int', expected an instance of 'dict'.\", r.output",
+    "estimated_lines": 40,
+    "growth_point_id": "2550790e8121",
+    "heuristic": "stated_limitation",
+    "rationale": "The docs say that ensure_object and make_pass_decorator(ensure=True) only work for types with a no-argument constructor, and the code hard-codes `object_type()`. Adding a factory callable, with a type check on its result, removes exactly that limitation and leaves the existing find-then-create behaviour unchanged."
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": "",
+    "growth point offered": "",
+    "grounded at the growth point": "",
+    "territory": ""
+   }
+  },
+  {
+   "idea": {
+    "title": "Non-nested auto envvar prefix for subcommands",
+    "category": "commands_context",
+    "summary": "A new Context setting, auto_envvar_nested, lets subcommands reuse the parent's auto envvar prefix as is instead of appending _SUBCOMMAND, so APP_NAME works for every subcommand.",
+    "motivation": "Many CLIs want one shared variable such as APP_TOKEN to configure an option that every subcommand has, but Click always extends the prefix per subcommand (APP_GREET_TOKEN, APP_DEPLOY_TOKEN). The only workaround today is to set envvar= on every option by hand.",
+    "public_api": [
+     "click.Context(command, auto_envvar_prefix='APP', auto_envvar_nested=False)",
+     "context_settings={'auto_envvar_nested': False}",
+     "click.Context.auto_envvar_nested  # attribute, inherited from parent, default True"
+    ],
+    "primary_symbol": "click.core.Context.__init__",
+    "grounding_symbols": [
+     "click.core.Context",
+     "click.core.Context.__init__",
+     "click.core.Option.resolve_envvar_value"
+    ],
+    "observed_facts": [
+     "core.py:481-489: if no prefix is given and the parent has one, the prefix becomes f\"{parent.auto_envvar_prefix}_{self.info_name.upper()}\"",
+     "core.py:493-494: `auto_envvar_prefix = auto_envvar_prefix.replace(\"-\", \"_\")`",
+     "Probe: with auto_envvar_prefix='APP' and env APP_NAME=shared, APP_GREET_NAME=nested, the 'greet' subcommand printed 'name=nested'",
+     "Probe: Context(g, auto_envvar_prefix='my-app') gives 'MY_APP', and a child with info_name 'greet-it' gives 'MY_APP_GREET_IT'",
+     "Probe: Context(..., auto_envvar_nested=False) raised \"Context.__init__() got an unexpected keyword argument 'auto_envvar_nested'\"",
+     "core.py:3571: Option builds the name as f\"{ctx.auto_envvar_prefix}_{self.name.upper()}\""
+    ],
+    "search_terms": [
+     "auto_envvar_nested",
+     "envvar_nested"
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n\n@click.group(context_settings={'auto_envvar_nested': False})\ndef g():\n    pass\n\n@g.command()\n@click.option('--name')\ndef greet(name):\n    click.echo(f'name={name}')\n\n@g.group()\ndef sub():\n    pass\n\n@sub.command()\n@click.option('--name')\ndef deep(name):\n    click.echo(f'deep={name}')\n\nenv = {'APP_NAME': 'shared', 'APP_GREET_NAME': 'nested'}\nr = CliRunner().invoke(g, ['greet'], env=env, auto_envvar_prefix='APP')\nassert r.output == 'name=shared\\n', r.output\nr = CliRunner().invoke(g, ['sub', 'deep'], env=env, auto_envvar_prefix='APP')\nassert r.output == 'deep=shared\\n', r.output\nctx = click.Context(g, auto_envvar_prefix='APP', auto_envvar_nested=False)\nchild = click.Context(greet, parent=ctx, info_name='greet')\nassert child.auto_envvar_nested is False and child.auto_envvar_prefix == 'APP'",
+    "estimated_lines": 30,
+    "growth_point_id": "bce3afdfd062",
+    "heuristic": "generalisation",
+    "rationale": "Context.__init__ hard-codes how a child's auto envvar prefix is built: it joins the parent prefix and the upper-cased command name with '_' and replaces '-' with '_', and users cannot turn that nesting off. An inherited auto_envvar_nested setting, where an explicit auto_envvar_prefix still wins, makes this hard-coded rule configurable for the common shared-variable case."
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": "",
+    "growth point offered": "",
+    "grounded at the growth point": "",
+    "territory": ""
+   }
+  }
+ ]
+}

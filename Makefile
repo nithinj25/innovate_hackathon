@@ -4,7 +4,7 @@ PY ?= .venv/bin/python
 ifneq ($(wildcard .docker/config.json),)
 export DOCKER_CONFIG := $(CURDIR)/.docker
 endif
-.PHONY: territory growth-points solvability quality setup test check-base kb discover mutate run replay validate lint-tasks images clean-docker docker-build
+.PHONY: discover-growth territory growth-points solvability quality setup test check-base kb discover mutate run replay validate lint-tasks images clean-docker docker-build
 
 setup:
 ifeq ($(FACTORY_IMAGE),1)
@@ -28,6 +28,10 @@ kb:
 
 discover:
 	$(PY) -m factory.main discover $(CATS)
+
+# Discovery at growth points (DISCOVERY_UPGRADE.md Part C): build/ and reports/ only
+discover-growth:
+	$(PY) -m factory.main discover --growth $(CATS)
 
 # Mechanical growth points of click (no model): cache/kb, reports/growth_points.md
 growth-points:

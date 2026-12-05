@@ -80,6 +80,8 @@ tool_output_chars: 8000       # test output returned to the implementer per call
 discovery:
   mode: free                     # free | growth_points
   allow_recipe_points: false
+  top_k: 8                       # growth points offered per category
+  min_heuristics: 3              # distinct heuristics among the selected ideas
 # Growth points (Part A): mechanical extraction, no model.
 growth_points:
   # Modules whose literals shape user-visible output or parsing (A2).

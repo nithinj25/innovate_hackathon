@@ -184,6 +184,106 @@ def cmd_discover(categories: list[str]) -> int:
     return int(any(c not in chosen for c in categories))
 
 
+def cmd_discover_growth(categories: list[str]) -> int:
+    """Part C: discovery at growth points, into reports/discover_growth and build/ only."""
+    import json
+
+    from .config import load
+    from .docker_utils import Container, base_image
+    from .knowledge.l0_map import CodeMap
+    from .knowledge.territory import load_territory, territory_summary
+    from .knowledge.tools import Toolbox
+    from .llm import LLM
+    from .repo import base_repo
+    from .schemas import GrowthPoint
+    from .stages.discover import discover_growth, offered_points
+    from .stages.filters import filter_ideas, growth_checks, select_growth
+
+    cfg = load()
+    categories = categories or cfg["categories"]
+    out = ROOT / "reports" / "discover_growth"
+    out.mkdir(parents=True, exist_ok=True)
+    llm = LLM(log_file=out / "llm.jsonl")
+    ok, how = have_credentials(llm.backend)
+    if not ok:
+        print(f"discover needs a model: {how}")
+        return 1
+    points = [GrowthPoint.model_validate(p) for p in
+              json.loads((ROOT / "cache" / "kb" / "growth_points.json").read_text())]
+    scores = {p.id: p.score for p in points}
+    territory = load_territory()
+    repo = base_repo()
+    code = CodeMap(repo.path)
+    passing: dict[str, list] = {}
+    with Container(base_image()) as c:
+        box = Toolbox(repo, code, c, cfg["repo"]["upstream_commit"])
+        for category in categories:
+            offered = offered_points(category, points, territory)
+            ideas, info = discover_growth(category, llm, box, offered, territory_summary(territory))
+            verdicts = filter_ideas(ideas.ideas, llm, repo, code, box.run_probe)
+            by_id = {p.id: p for p in offered}
+            for v in verdicts:
+                v.checks.update(growth_checks(v.idea, by_id, code, territory))
+            passing[category] = [v.idea for v in verdicts if v.ok]
+            (out / f"{category}.json").write_text(json.dumps({
+                "run": info, "offered": [p.model_dump() for p in offered],
+                "verdicts": [v.as_dict() for v in verdicts]}, indent=1))
+            print(f"\n{category}: {len(offered)} growth points offered, {len(verdicts)} ideas, "
+                  f"agent {info['steps']} turns ({info['stop']})", flush=True)
+            for v in verdicts:
+                print(f"  {'PASS' if v.ok else 'drop'}  {v.idea.title}  [{v.idea.heuristic} "
+                      f"{v.idea.growth_point_id}] [{v.idea.primary_symbol}]")
+                for name, problem in v.checks.items():
+                    if problem:
+                        print(f"        {name}: {problem.splitlines()[0][:160]}")
+    chosen, note = select_growth(passing, scores, cfg["discovery"]["min_heuristics"])
+    build = ROOT / "build" / "discover_growth"
+    build.mkdir(parents=True, exist_ok=True)
+    (build / "selected.json").write_text(json.dumps(
+        {c: i.model_dump() for c, i in chosen.items()}, indent=1))
+    print(f"\nselected ({note}):")
+    for category in categories:
+        idea = chosen.get(category)
+        print(f"  {category:18} " + (f"{idea.title}  [{idea.heuristic}]" if idea else "-- none --"))
+    (out / "summary.md").write_text(growth_summary(categories, chosen, note))
+    t = llm.total
+    print(f"LLM {t.calls} calls ({t.cached_calls} cached), {t.output} output tokens, "
+          f"cost ${t.cost:.2f}{' (notional: subscription)' if llm.backend == 'claude_code' else ''}")
+    return int(any(c not in chosen for c in categories))
+
+
+def growth_summary(categories: list[str], chosen: dict, note: str) -> str:
+    """Per category: offered points, ideas and gates, selection; free mode side by side."""
+    import json
+
+    free_dir, growth_dir = ROOT / "reports" / "discover", ROOT / "reports" / "discover_growth"
+    free_sel = json.loads((free_dir / "selected.json").read_text()) if (free_dir / "selected.json").exists() else {}
+    lines = ["# Discovery at growth points vs free discovery\n", f"Selection: {note}.\n",
+             "| category | free mode: selected | growth mode: selected | heuristic | growth point |",
+             "|---|---|---|---|---|"]
+    for c in categories:
+        g = chosen.get(c)
+        f = free_sel.get(c, {})
+        lines.append(f"| {c} | {f.get('title', '-')} | {g.title if g else '-'} | "
+                     f"{g.heuristic if g else '-'} | {g.growth_point_id if g else '-'} |")
+    for c in categories:
+        data = json.loads((growth_dir / f"{c}.json").read_text())
+        lines += [f"\n## {c}\n", "Growth points offered:\n"]
+        lines += [f"- `{p['id']}` {p['heuristic']} `{p['primary_symbol']}`: {p['summary'][:120]}"
+                  for p in data["offered"]]
+        lines += ["\n| idea | growth point | heuristic | result | failed gates |", "|---|---|---|---|---|"]
+        for v in data["verdicts"]:
+            i = v["idea"]
+            failed = "; ".join(f"{k}" for k, val in v["checks"].items() if val) or "-"
+            lines.append(f"| {i['title']} | `{i['growth_point_id']}` | {i['heuristic']} | "
+                         f"{'PASS' if v['ok'] else 'drop'} | {failed} |")
+        if (free_dir / f"{c}.json").exists():
+            free = json.loads((free_dir / f"{c}.json").read_text())
+            lines += ["\nFree mode, same category:\n"]
+            lines += [f"- {'PASS' if v['ok'] else 'drop'} {v['idea']['title']}" for v in free["verdicts"]]
+    return "\n".join(lines) + "\n"
+
+
 def cmd_mutate(only: list[str]) -> int:
     from .config import load
     from .quality.mutate import mutate_task
@@ -341,6 +441,8 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("tasks", nargs="*")
     d = sub.add_parser("discover")
     d.add_argument("categories", nargs="*", help="default: all five")
+    d.add_argument("--growth", action="store_true",
+                   help="discover at growth points (Part C) into build/ and reports/discover_growth")
     k = sub.add_parser("kb")
     k.add_argument("--no-llm", action="store_true")
     sub.add_parser("lint-tasks")
@@ -361,6 +463,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "mutate":
         return cmd_mutate([Path(t).name for t in args.tasks])
     if args.cmd == "discover":
+        if args.growth:
+            return cmd_discover_growth(args.categories)
         return cmd_discover(args.categories)
     if args.cmd == "kb":
         return cmd_kb(args.no_llm)

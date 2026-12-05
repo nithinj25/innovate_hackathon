@@ -31,6 +31,18 @@ class IdeaList(Strict):
     ideas: list[Idea]
 
 
+class GrowthIdea(Idea):
+    """An idea designed at one growth point (discovery.mode: growth_points)."""
+
+    growth_point_id: str = Field(description="The id of the growth point this idea builds on")
+    heuristic: str = Field(description="That growth point's heuristic")
+    rationale: str = Field(description="Why this feature is the natural next step at that point")
+
+
+class GrowthIdeaList(Strict):
+    ideas: list[GrowthIdea]
+
+
 class IdeaReview(Strict):
     """The filter model's judgement of one idea; advisory input to the code filters."""
 

@@ -147,3 +147,66 @@ def select(verdicts_by_category: dict[str, list[Verdict]]) -> dict[str, Idea]:
                 used.add(v.idea.primary_symbol)
                 break
     return chosen
+
+
+# ---- discovery.mode: growth_points (DISCOVERY_UPGRADE.md Part C) -------------------------
+
+def growth_checks(idea, offered: dict, code: CodeMap, territory: dict) -> dict[str, str]:
+    """Extra gates for an idea designed at a growth point; '' means passed. The idea's
+    heuristic is set from its growth point by code, never taken from the model."""
+    from ..knowledge.territory import overlap
+
+    checks = {}
+    point = offered.get(idea.growth_point_id)
+    if point is None:
+        checks["growth point offered"] = f"{idea.growth_point_id!r} is not one of the offered points"
+        checks["grounded at the growth point"] = "no growth point"
+    else:
+        checks["growth point offered"] = ""
+        idea.heuristic = point.heuristic
+        site = {point.primary_symbol, *point.related_symbols}
+        names = set()
+        for n in [idea.primary_symbol, *idea.grounding_symbols]:
+            found = code.find_symbol(n)
+            names.add(found.qualname if found else n)
+        checks["grounded at the growth point"] = "" if names & site else (
+            f"grounding symbols {sorted(names)[:6]} include none of {sorted(site)[:6]}")
+    checks["territory"] = overlap(idea.primary_symbol, territory)
+    return checks
+
+
+def select_growth(passing: dict[str, list], scores: dict[str, float], min_heuristics: int):
+    """One idea per category, by an exact rule:
+
+    1. Candidates per category are the ideas that passed every gate, ranked by their growth
+       point's score (higher first), then by the order the agent gave them.
+    2. Among all combinations (one candidate per category that has any) whose primary
+       symbols are all different, keep those with at least *min_heuristics* distinct
+       heuristics. If none qualifies, keep those with the most distinct heuristics.
+    3. Choose the highest total growth-point score; ties go to the combination whose
+       per-category ranks are smallest, compared in category order.
+
+    Returns ({category: idea}, note).
+    """
+    import itertools
+
+    cats = [c for c in passing if passing[c]]
+    ranked = {c: sorted(enumerate(passing[c]),
+                        key=lambda x: (-scores.get(x[1].growth_point_id, 0.0), x[0]))
+              for c in cats}
+    best, best_key = None, None
+    for combo in itertools.product(*(range(len(ranked[c])) for c in cats)):
+        ideas = [ranked[c][i][1] for c, i in zip(cats, combo)]
+        if len({i.primary_symbol for i in ideas}) < len(ideas):
+            continue
+        distinct = len({i.heuristic for i in ideas})
+        total = sum(scores.get(i.growth_point_id, 0.0) for i in ideas)
+        key = (min(distinct, min_heuristics), round(total, 6), [-r for r in combo])
+        if best_key is None or key > best_key:
+            best, best_key = dict(zip(cats, ideas)), key
+    if best is None:
+        return {}, "no combination with distinct primary symbols"
+    distinct = len({i.heuristic for i in best.values()})
+    note = (f"{distinct} distinct heuristics (rule: at least {min_heuristics})"
+            + ("" if distinct >= min_heuristics else ": RULE NOT MET with the passing ideas"))
+    return best, note

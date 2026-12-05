@@ -1,0 +1,375 @@
+{
+ "run": {
+  "steps": 15,
+  "stop": "done",
+  "repaired": false
+ },
+ "offered": [
+  {
+   "id": "96358f549c2a",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.testing.CliRunner.isolation",
+   "related_symbols": [
+    "click.testing.CliRunner"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/testing.py",
+     "line": 438,
+     "text": "formatting.FORCED_WIDTH = 80"
+    },
+    {
+     "source": "src/click/testing.py",
+     "line": 450,
+     "text": "bytes_input, encoding=self.charset, name=\"<stdin>\", mode=\"r\""
+    },
+    {
+     "source": "src/click/testing.py",
+     "line": 461,
+     "text": "name=\"<stdout>\","
+    },
+    {
+     "source": "src/click/testing.py",
+     "line": 462,
+     "text": "mode=\"w\","
+    },
+    {
+     "source": "src/click/testing.py",
+     "line": 468,
+     "text": "name=\"<stderr>\","
+    },
+    {
+     "source": "src/click/testing.py",
+     "line": 469,
+     "text": "mode=\"w\","
+    }
+   ],
+   "summary": "testing.CliRunner.isolation hard-codes 80, '<stdin>', 'r', '<stdout>', 'w'",
+   "trend_weight": 0.6285,
+   "interaction_degree": 15,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.5451
+  },
+  {
+   "id": "ee8b2c9e494f",
+   "heuristic": "stated_limitation",
+   "primary_symbol": "click.testing.CliRunner",
+   "related_symbols": [],
+   "evidence": [
+    {
+     "source": "src/click/testing.py",
+     "line": 334,
+     "text": "user code that calls :func:`os.dup2` on ``sys.stdout.fileno()`` cannot"
+    },
+    {
+     "source": "src/click/testing.py",
+     "line": 338,
+     "text": "``fd`` is not supported on Windows."
+    }
+   ],
+   "summary": "click.testing.CliRunner: user code that calls :func:`os.dup2` on ``sys.stdout.fileno()`` cannot",
+   "trend_weight": 0.6285,
+   "interaction_degree": 22,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.5273
+  },
+  {
+   "id": "5dd584863d09",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.testing.CliRunner.invoke",
+   "related_symbols": [
+    "click.testing.CliRunner"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/testing.py",
+     "line": 656,
+     "text": "if self.capture == \"fd\":"
+    },
+    {
+     "source": "src/click/testing.py",
+     "line": 658,
+     "text": "cap_err = _FDCapture(2)"
+    },
+    {
+     "source": "src/click/testing.py",
+     "line": 699,
+     "text": "sys.stdout.write(\"\\n\")"
+    }
+   ],
+   "summary": "testing.CliRunner.invoke hard-codes 'fd', 2, '\\n'",
+   "trend_weight": 0.6285,
+   "interaction_degree": 12,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.4931
+  },
+  {
+   "id": "b60cd34aec49",
+   "heuristic": "stated_limitation",
+   "primary_symbol": "click.testing.CliRunner.invoke",
+   "related_symbols": [
+    "click.testing.CliRunner"
+   ],
+   "evidence": [
+    {
+     "source": "docs/testing.md",
+     "line": 171,
+     "text": "overwrite each other's state, so the runner cannot be driven from several"
+    }
+   ],
+   "summary": "click.testing.CliRunner.invoke: overwrite each other's state, so the runner cannot be driven from several",
+   "trend_weight": 0.6285,
+   "interaction_degree": 12,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.4696
+  },
+  {
+   "id": "aa63c35c711a",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.termui.prompt",
+   "related_symbols": [],
+   "evidence": [
+    {
+     "source": "src/click/termui.py",
+     "line": 256,
+     "text": "confirmation_prompt = _(\"Repeat for confirmation\")"
+    },
+    {
+     "source": "src/click/termui.py",
+     "line": 275,
+     "text": "echo(_(\"Error: {message}\").format(message=message), err=err)"
+    },
+    {
+     "source": "src/click/termui.py",
+     "line": 286,
+     "text": "echo(_(\"Error: The two entered values do not match.\"), err=err)"
+    }
+   ],
+   "summary": "termui.prompt hard-codes 'Repeat for confirmation', 'Error: {message}', 'Error: The two entered values do not match.'",
+   "trend_weight": 0.1321,
+   "interaction_degree": 20,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.3332
+  },
+  {
+   "id": "e8a089ee7f4a",
+   "heuristic": "stated_limitation",
+   "primary_symbol": "click.utils.echo",
+   "related_symbols": [],
+   "evidence": [
+    {
+     "source": "docs/wincmd.md",
+     "line": 45,
+     "text": "- On Windows 7 and below, there is a limitation where at most 64k characters can be written in one call in binary mode."
+    },
+    {
+     "source": "docs/wincmd.md",
+     "line": 46,
+     "text": "In this situation, `sys.stdout` and `sys.stderr` are replaced with wrappers that work around the limitation."
+    }
+   ],
+   "summary": "click.utils.echo: - On Windows 7 and below, there is a limitation where at most 64k characters can be written in one call in binary mode.",
+   "trend_weight": 0.008,
+   "interaction_degree": 33,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.3106
+  },
+  {
+   "id": "12de704fed29",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.testing.Result.stdout",
+   "related_symbols": [
+    "click.testing.Result"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/testing.py",
+     "line": 298,
+     "text": "\"\\r\\n\", \"\\n\""
+    }
+   ],
+   "summary": "testing.Result.stdout hard-codes '\\r\\n', '\\n'",
+   "trend_weight": 0.1285,
+   "interaction_degree": 18,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.3002
+  },
+  {
+   "id": "8de9730e3ad0",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.utils.echo",
+   "related_symbols": [],
+   "evidence": [
+    {
+     "source": "src/click/utils.py",
+     "line": 308,
+     "text": "out += \"\\n\""
+    }
+   ],
+   "summary": "utils.echo hard-codes '\\n'",
+   "trend_weight": 0.008,
+   "interaction_degree": 33,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.2988
+  }
+ ],
+ "verdicts": [
+  {
+   "idea": {
+    "title": "Configurable or disabled forced help width in CliRunner",
+    "category": "terminal_testing",
+    "summary": "CliRunner(terminal_width=...) sets the help-formatting width that isolation() forces. It defaults to 80, and None turns the forcing off.",
+    "motivation": "Projects that snapshot help output for narrow or wide layouts must repeat terminal_width=... on every invoke() call, and isolation() used without invoke() cannot change the width at all. Some users also want isolation to keep click's normal width detection instead of a fixed 80 columns.",
+    "public_api": [
+     "click.testing.CliRunner(terminal_width=80)",
+     "click.testing.CliRunner(terminal_width=None)",
+     "click.testing.CliRunner.terminal_width"
+    ],
+    "primary_symbol": "click.testing.CliRunner.isolation",
+    "grounding_symbols": [
+     "click.testing.CliRunner.isolation",
+     "click.testing.CliRunner",
+     "click.testing.CliRunner.__init__",
+     "click.formatting.HelpFormatter.__init__",
+     "click.formatting.FORCED_WIDTH"
+    ],
+    "observed_facts": [
+     "src/click/testing.py:437-438: old_forced_width = formatting.FORCED_WIDTH; formatting.FORCED_WIDTH = 80",
+     "src/click/testing.py:592 restores formatting.FORCED_WIDTH = old_forced_width in the finally block",
+     "Probe: CliRunner(terminal_width=100) -> TypeError: CliRunner.__init__() got an unexpected keyword argument 'terminal_width'",
+     "Probe: inside CliRunner().isolation(), formatting.FORCED_WIDTH is 80",
+     "src/click/formatting.py:139-141: width = FORCED_WIDTH, falling back to max(min(shutil.get_terminal_size().columns, max_width) - 2, 50)",
+     "CliRunner.__init__ already validates its capture argument and raises ValueError for unsupported values"
+    ],
+    "search_terms": [
+     "CliRunner\\([^)]*terminal_width",
+     "self\\.terminal_width",
+     "FORCED_WIDTH = self\\."
+    ],
+    "probe": "import click, sys\nfrom click import formatting\nfrom click.testing import CliRunner\nr = CliRunner(terminal_width=120)\nassert r.terminal_width == 120\nwith r.isolation():\n    assert formatting.FORCED_WIDTH == 120\nr2 = CliRunner(terminal_width=None)\nwith r2.isolation():\n    assert formatting.FORCED_WIDTH is None\nassert CliRunner().terminal_width == 80\ntry:\n    CliRunner(terminal_width=0)\nexcept ValueError as e:\n    print(e)\nelse:\n    raise AssertionError('no error')",
+    "estimated_lines": 35,
+    "growth_point_id": "96358f549c2a",
+    "heuristic": "generalisation",
+    "rationale": "CliRunner.isolation hard-codes formatting.FORCED_WIDTH = 80 for every isolated run, and nothing on the runner can change it. Making that constant a validated runner setting, with None meaning 'do not force', is the direct generalisation of the hard-coded value."
+   },
+   "ok": false,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "'self\\\\.terminal_width' matches at base: src/click/core.py:417:        self.terminal_width = terminal_width\n'self\\\\.terminal_width' matches at upstream main: src/click/core.py:440:        self.terminal_width = terminal_width",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": "",
+    "growth point offered": "",
+    "grounded at the growth point": "",
+    "territory": ""
+   }
+  },
+  {
+   "idea": {
+    "title": "Custom line terminator for echo via a string nl",
+    "category": "terminal_testing",
+    "summary": "click.echo accepts a string for nl, such as '\\r\\n' or '\\0', and writes it after the message instead of '\\n'. It is encoded for bytes messages, and True and False keep their current meaning.",
+    "motivation": "Tools that write CRLF protocols, NUL-separated lists for xargs -0, or Windows-style files through click.echo currently have to set nl=False and add the terminator themselves. That is awkward and breaks for bytes messages.",
+    "public_api": [
+     "click.echo(message, nl='\\r\\n')",
+     "click.echo(b'data', nl='\\0')",
+     "click.secho(message, nl='\\r\\n')"
+    ],
+    "primary_symbol": "click.utils.echo",
+    "grounding_symbols": [
+     "click.utils.echo",
+     "click.termui.secho"
+    ],
+    "observed_facts": [
+     "src/click/utils.py:306-310: if nl: if isinstance(out, str): out += \"\\n\" else: out += b\"\\n\"",
+     "echo signature: nl: bool = True",
+     "Probe: click.echo('a', file=StringIO, nl='\\r\\n') writes 'a\\n' (the string is only treated as truthy)",
+     "Probe: click.echo(b'a', file=BytesIO, nl='\\r\\n') writes b'a\\n'",
+     "secho forwards nl unchanged: return echo(message, file=file, nl=nl, err=err, color=color)"
+    ],
+    "search_terms": [
+     "nl: bool \\| str",
+     "isinstance\\(nl, str\\)",
+     "line_terminator"
+    ],
+    "probe": "import io, click\ns = io.StringIO()\nclick.echo('a', file=s, nl='\\r\\n')\nassert s.getvalue() == 'a\\r\\n', repr(s.getvalue())\nb = io.BytesIO()\nclick.echo(b'a', file=b, nl='\\0')\nassert b.getvalue() == b'a\\x00', repr(b.getvalue())\ns2 = io.StringIO()\nclick.echo('x', file=s2, nl='')\nassert s2.getvalue() == 'x'",
+    "estimated_lines": 30,
+    "growth_point_id": "8de9730e3ad0",
+    "heuristic": "generalisation",
+    "rationale": "echo hard-codes '\\n' (and b'\\n') as the only possible terminator, and nl is just an on/off switch. Letting nl also be the terminator string generalises that constant while True and False keep working as before."
+   },
+   "ok": false,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "review: Passing a string to nl is outside the bool-typed signature, so it is new behaviour rather than a repair. Users already get a custom terminator with click.echo(msg + '\\r\\n', nl=False) or click.echo(msg, nl=False) followed by a manual write. Testable offline by comparing written bytes/strings to StringIO/BytesIO.",
+    "testable offline": "",
+    "growth point offered": "",
+    "grounded at the growth point": "",
+    "territory": ""
+   }
+  },
+  {
+   "idea": {
+    "title": "Per-call capture mode override in CliRunner.invoke",
+    "category": "terminal_testing",
+    "summary": "CliRunner.invoke(cli, capture='fd'|'sys'|None) chooses the output capture strategy for one call. None uses the runner's setting, and invalid values raise the same ValueError as the constructor.",
+    "motivation": "Only a few tests need fd-level capture (for C extensions, os.write, or stale stream references), but today the whole runner, or a second one, has to be built with capture='fd'. Overriding catch_exceptions per invoke() call already works, and capture should work the same way.",
+    "public_api": [
+     "click.testing.CliRunner.invoke(cli, args, capture='fd')",
+     "click.testing.CliRunner.invoke(cli, args, capture='sys')",
+     "click.testing.CliRunner.invoke(cli, args, capture=None)"
+    ],
+    "primary_symbol": "click.testing.CliRunner.invoke",
+    "grounding_symbols": [
+     "click.testing.CliRunner.invoke",
+     "click.testing.CliRunner",
+     "click.testing.CliRunner.__init__"
+    ],
+    "observed_facts": [
+     "src/click/testing.py:656-658: if self.capture == \"fd\": cap_out = _FDCapture(1); cap_err = _FDCapture(2)",
+     "src/click/testing.py:649-650: if catch_exceptions is None: catch_exceptions = self.catch_exceptions",
+     "CliRunner.__init__ raises ValueError(f\"capture={capture!r} is not valid. Choose from 'sys' or 'fd'.\") and a separate Windows ValueError for 'fd'",
+     "Probe: runner.invoke(cli, capture='fd') -> result.exception is TypeError(\"Context.__init__() got an unexpected keyword argument 'capture'\") because unknown keyword arguments go to main()",
+     "Probe: invoke signature is (self, cli, args=None, input=None, env=None, catch_exceptions=None, color=False, **extra)"
+    ],
+    "search_terms": [
+     "capture: CaptureMode \\| None",
+     "if capture is None:\\s*capture = self\\.capture",
+     "capture=\"fd\"\\)\\s*$"
+    ],
+    "probe": "import os, click\nfrom click.testing import CliRunner\n@click.command()\ndef cli():\n    os.write(1, b'raw\\n')\n    click.echo('hi')\nrunner = CliRunner()\nr = runner.invoke(cli, capture='fd')\nassert r.exception is None, repr(r.exception)\nassert 'raw' in r.stdout and 'hi' in r.stdout, repr(r.stdout)\nassert runner.capture == 'sys'\ntry:\n    runner.invoke(cli, capture='bogus')\nexcept ValueError as e:\n    assert \"capture='bogus' is not valid\" in str(e)\nelse:\n    raise AssertionError('no ValueError')",
+    "estimated_lines": 30,
+    "growth_point_id": "5dd584863d09",
+    "heuristic": "generalisation",
+    "rationale": "invoke hard-codes the capture strategy by checking self.capture == 'fd', so the mode is fixed when the runner is built, even though catch_exceptions can already be overridden per call. Adding a per-invoke capture parameter that falls back to self.capture, with the same validation as the constructor, is the natural next step."
+   },
+   "ok": false,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "'capture=\"fd\"\\\\)\\\\s*$' matches at base: docs/testing.md:263:    runner = CliRunner(capture=\"fd\")\n'capture=\"fd\"\\\\)\\\\s*$' matches at upstream main: docs/testing.md:327:    runner = CliRunner(capture=\"fd\")",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "review: Add `capture` parameter to `CliRunner` with two modes: `sys` (default) and `fd`.",
+    "testable offline": "",
+    "growth point offered": "",
+    "grounded at the growth point": "",
+    "territory": ""
+   }
+  }
+ ]
+}

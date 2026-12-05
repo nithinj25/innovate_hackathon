@@ -1,0 +1,361 @@
+{
+ "run": {
+  "steps": 11,
+  "stop": "done",
+  "repaired": false
+ },
+ "offered": [
+  {
+   "id": "569c9d07abdc",
+   "heuristic": "stated_limitation",
+   "primary_symbol": "click.types.Choice",
+   "related_symbols": [],
+   "evidence": [
+    {
+     "source": "docs/faqs.md",
+     "line": 201,
+     "text": "Readline completes file names. It knows nothing about the parameter, so it cannot complete other values, such as the choices of a {class}`~click.Choice` parameter. Click embeds no line editor of its own: for completion of such values at a prompt, use one of the [interactive input libraries](contrib.md#interactive-input-libraries)."
+    }
+   ],
+   "summary": "click.types.Choice: Readline completes file names. It knows nothing about the parameter, so it cannot complete other values, such as the cho",
+   "trend_weight": 0.4892,
+   "interaction_degree": 7,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.3748
+  },
+  {
+   "id": "6acf3aa70209",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.types.Choice.get_metavar",
+   "related_symbols": [
+    "click.types.Choice"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/types.py",
+     "line": 431,
+     "text": "choices_str = \"|\".join([*dict.fromkeys(choice_metavars)])"
+    },
+    {
+     "source": "src/click/types.py",
+     "line": 433,
+     "text": "choices_str = \"|\".join("
+    }
+   ],
+   "summary": "types.Choice.get_metavar hard-codes '|', '|'",
+   "trend_weight": 0.4892,
+   "interaction_degree": 4,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.3487
+  },
+  {
+   "id": "d78b192751c3",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.types.Choice.get_invalid_choice_message",
+   "related_symbols": [
+    "click.types.Choice"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/types.py",
+     "line": 485,
+     "text": "choices_str = \", \".join(map(repr, self._normalized_mapping(ctx=ctx).values()))"
+    },
+    {
+     "source": "src/click/types.py",
+     "line": 487,
+     "text": "\"{value!r} is not {choice}.\","
+    },
+    {
+     "source": "src/click/types.py",
+     "line": 488,
+     "text": "\"{value!r} is not one of {choices}.\","
+    }
+   ],
+   "summary": "types.Choice.get_invalid_choice_message hard-codes ', ', '{value!r} is not {choice}.', '{value!r} is not one of {choices}.'",
+   "trend_weight": 0.4892,
+   "interaction_degree": 3,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.3426
+  },
+  {
+   "id": "5ef527f6eacd",
+   "heuristic": "stated_limitation",
+   "primary_symbol": "click.types.File",
+   "related_symbols": [],
+   "evidence": [
+    {
+     "source": "docs/handling-files.md",
+     "line": 84,
+     "text": "will be opened immediately. This will give the user direct feedback when a file cannot be opened. Files opened for"
+    }
+   ],
+   "summary": "click.types.File: will be opened immediately. This will give the user direct feedback when a file cannot be opened. Files opened for",
+   "trend_weight": 0.2892,
+   "interaction_degree": 13,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.3399
+  },
+  {
+   "id": "388a402bec50",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.types.Choice.get_missing_message",
+   "related_symbols": [
+    "click.types.Choice"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/types.py",
+     "line": 450,
+     "text": "return _(\"Choose from:\\n\\t{choices}\").format("
+    },
+    {
+     "source": "src/click/types.py",
+     "line": 451,
+     "text": "choices=\",\\n\\t\".join(self._normalized_mapping(ctx=ctx).values())"
+    }
+   ],
+   "summary": "types.Choice.get_missing_message hard-codes 'Choose from:\\n\\t{choices}', ',\\n\\t'",
+   "trend_weight": 0.4892,
+   "interaction_degree": 3,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.3308
+  },
+  {
+   "id": "2176bc7339a7",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.types.DateTime.convert",
+   "related_symbols": [
+    "click.types.DateTime"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/types.py",
+     "line": 578,
+     "text": "formats_str = \", \".join(map(repr, self.formats))"
+    },
+    {
+     "source": "src/click/types.py",
+     "line": 581,
+     "text": "\"{value!r} does not match the format {format}.\","
+    },
+    {
+     "source": "src/click/types.py",
+     "line": 582,
+     "text": "\"{value!r} does not match the formats {formats}.\","
+    }
+   ],
+   "summary": "types.DateTime.convert hard-codes ', ', '{value!r} does not match the format {format}.', '{value!r} does not match the formats {formats}.'",
+   "trend_weight": 0.3891,
+   "interaction_degree": 3,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.3025
+  },
+  {
+   "id": "515b749b3a81",
+   "heuristic": "stated_limitation",
+   "primary_symbol": "click.types.FloatRange",
+   "related_symbols": [],
+   "evidence": [
+    {
+     "source": "src/click/types.py",
+     "line": 785,
+     "text": "boundary instead of failing. This is not supported if either"
+    }
+   ],
+   "summary": "click.types.FloatRange: boundary instead of failing. This is not supported if either",
+   "trend_weight": 0.3891,
+   "interaction_degree": 2,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.2558
+  },
+  {
+   "id": "cc619d1510c2",
+   "heuristic": "generalisation",
+   "primary_symbol": "click.types.BoolParamType.convert",
+   "related_symbols": [
+    "click.types.BoolParamType"
+   ],
+   "evidence": [
+    {
+     "source": "src/click/types.py",
+     "line": 877,
+     "text": "\"{value!r} is not a valid boolean. Recognized values: {states}\""
+    },
+    {
+     "source": "src/click/types.py",
+     "line": 878,
+     "text": ").format(value=value, states=\", \".join(sorted(self.bool_states))),"
+    }
+   ],
+   "summary": "types.BoolParamType.convert hard-codes '{value!r} is not a valid boolean. Recognized values: {states}', ', '",
+   "trend_weight": 0.2892,
+   "interaction_degree": 3,
+   "novelty_risk": "low",
+   "message_only": false,
+   "score": 0.2508
+  }
+ ],
+ "verdicts": [
+  {
+   "idea": {
+    "title": "Clamping for open FloatRange bounds",
+    "category": "parameter_types",
+    "summary": "FloatRange(clamp=True) can now be combined with min_open/max_open: out-of-range values are clamped to the nearest float inside the open bound, or to bound \u00b1 a configurable clamp_step.",
+    "motivation": "Users who want an exclusive range such as 0 < x <= 1 with clamping (probabilities, learning rates, ratios) get a TypeError today and have to write a callback themselves. IntRange already clamps open bounds to bound \u00b1 1, so FloatRange is the odd one out.",
+    "public_api": [
+     "click.FloatRange(min=0, max=1, min_open=True, max_open=True, clamp=True)",
+     "click.FloatRange(min=0, min_open=True, clamp=True, clamp_step=0.01)",
+     "FloatRange.to_info_dict()['clamp_step']"
+    ],
+    "primary_symbol": "click.types.FloatRange",
+    "grounding_symbols": [
+     "click.types.FloatRange",
+     "click.types.FloatRange._clamp",
+     "click.types._NumberRangeBase.convert",
+     "click.types.IntRange._clamp",
+     "click.types._NumberRangeBase.to_info_dict"
+    ],
+    "observed_facts": [
+     "types.py:806-807: `if (min_open or max_open) and clamp: raise TypeError(\"Clamping is not supported for open bounds.\")`",
+     "types.py:813-816 comment: 'Could use math.nextafter here, but clamping an open float range doesn't seem to be particularly useful' and FloatRange._clamp raises RuntimeError for open bounds",
+     "IntRange._clamp returns `bound + dir` for open bounds (types.py:761-765)",
+     "Probe: click.FloatRange(0, 1, min_open=True, clamp=True) -> TypeError 'Clamping is not supported for open bounds.'",
+     "Probe: FloatRange(..., clamp_step=0.01) -> TypeError unexpected keyword argument 'clamp_step'"
+    ],
+    "search_terms": [
+     "clamp_step",
+     "nextafter\\(",
+     "Clamping is not supported for open bounds"
+    ],
+    "probe": "import click, math\nr = click.FloatRange(0, 1, min_open=True, max_open=True, clamp=True)\nassert r.convert('-5', None, None) == math.nextafter(0.0, math.inf)\nassert r.convert('5', None, None) == math.nextafter(1.0, -math.inf)\nassert r.convert('0.5', None, None) == 0.5\nr2 = click.FloatRange(0, 1, min_open=True, clamp=True, clamp_step=0.01)\nassert r2.convert('-5', None, None) == 0.01\nassert r2.to_info_dict()['clamp_step'] == 0.01\n",
+    "estimated_lines": 35,
+    "growth_point_id": "515b749b3a81",
+    "heuristic": "stated_limitation",
+    "rationale": "The FloatRange docstring says clamping 'is not supported if either boundary is marked open', __init__ raises a TypeError, and a code comment points to math.nextafter as the missing piece. Supporting it removes the stated limitation and brings FloatRange in line with IntRange, which already clamps open bounds by stepping one unit inside. Rules: the default step is math.nextafter toward the inside of the range. An explicit clamp_step must be > 0, otherwise ValueError. clamp_step without clamp=True raises TypeError. Closed bounds still clamp to the bound itself. clamp_step is included in to_info_dict."
+   },
+   "ok": false,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "'Clamping is not supported for open bounds' matches at base: src/click/types.py:807:            raise TypeError(\"Clamping is not supported for open bounds.\")\n'Clamping is not supported for open bounds' matches at upstream main: src/click/types.py:778:            raise TypeError(\"Clamping is not supported for open bounds.\")",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": "",
+    "growth point offered": "",
+    "grounded at the growth point": "",
+    "territory": ""
+   }
+  },
+  {
+   "idea": {
+    "title": "Per-instance true and false words for BoolParamType",
+    "category": "parameter_types",
+    "summary": "BoolParamType(true_values=[...], false_values=[...]) builds a boolean type that accepts only the given words (matched case-insensitively after stripping whitespace), and its error message lists exactly those words.",
+    "motivation": "Localised or domain-specific CLIs want to accept words like 'oui'/'non' or 'enable'/'disable' for boolean options and env vars, but the recognised words are a single class-level dict shared by every BOOL parameter. The class docstring itself says making this mapping user-configurable is planned future work.",
+    "public_api": [
+     "click.types.BoolParamType(true_values=['si', 'oui'], false_values=['non'])",
+     "BoolParamType.to_info_dict()['true_values']",
+     "BoolParamType.to_info_dict()['false_values']"
+    ],
+    "primary_symbol": "click.types.BoolParamType",
+    "grounding_symbols": [
+     "click.types.BoolParamType",
+     "click.types.BoolParamType.convert",
+     "click.types.BoolParamType.str_to_bool",
+     "click.types.BoolParamType.bool_states"
+    ],
+    "observed_facts": [
+     "bool_states docstring (types.py:851-852): 'Future work my be considered to make this mapping user-configurable from public API.'",
+     "str_to_bool is a staticmethod that reads `BoolParamType.bool_states.get(value.strip().lower())`, so it cannot use per-instance states",
+     "Error text format: \"{value!r} is not a valid boolean. Recognized values: {states}\" with states = \", \".join(sorted(self.bool_states))",
+     "Probe: click.BOOL.convert('si', None, None) -> \"'si' is not a valid boolean. Recognized values: , 0, 1, f, false, n, no, off, on, t, true, y, yes\"",
+     "Probe: BoolParamType(true_values=..., false_values=...) -> TypeError: BoolParamType() takes no arguments",
+     "BoolParamType is not exported as click.BoolParamType (AttributeError); it lives in click.types"
+    ],
+    "search_terms": [
+     "true_values",
+     "false_values"
+    ],
+    "probe": "import click\nfrom click.types import BoolParamType\nb = BoolParamType(true_values=['si', 'oui'], false_values=['non'])\nassert b.convert(' OUI ', None, None) is True\nassert b.convert('non', None, None) is False\nassert b.convert(True, None, None) is True\ntry:\n    b.convert('yes', None, None)\n    raise AssertionError('should fail')\nexcept click.BadParameter as e:\n    assert e.format_message() == \"'yes' is not a valid boolean. Recognized values: non, oui, si\"\nassert click.BOOL.convert('yes', None, None) is True\n",
+    "estimated_lines": 45,
+    "growth_point_id": "cc619d1510c2",
+    "heuristic": "generalisation",
+    "rationale": "BoolParamType.convert and str_to_bool hard-code the class-level bool_states mapping, and the docstring calls a user-configurable mapping future work. Letting each instance carry its own true and false words generalises that fixed mapping and keeps the shared click.BOOL unchanged. Rules: when either list is given, the instance accepts only the listed words. Words are stored lower-cased. A word in both lists raises ValueError. bool inputs pass through. The error lists the instance's words sorted. Both lists appear in to_info_dict."
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": "",
+    "growth point offered": "",
+    "grounded at the growth point": "",
+    "territory": ""
+   }
+  },
+  {
+   "idea": {
+    "title": "Did-you-mean suggestions for invalid Choice values",
+    "category": "parameter_types",
+    "summary": "When a value is not a valid choice, Choice's error message adds a difflib-based \"Did you mean 'green'?\" hint, which can be turned off with Choice(..., suggest=False).",
+    "motivation": "Click already suggests close matches for misspelled options and subcommands, but a typo in a choice value like '--color gren' only gets the full list. Large choice sets such as regions, formats or log levels benefit most from a targeted hint.",
+    "public_api": [
+     "click.Choice(choices, case_sensitive=True, suggest=True)",
+     "Choice.get_invalid_choice_message(value, ctx)",
+     "Choice.to_info_dict()['suggest']"
+    ],
+    "primary_symbol": "click.types.Choice.get_invalid_choice_message",
+    "grounding_symbols": [
+     "click.types.Choice",
+     "click.types.Choice.get_invalid_choice_message",
+     "click.types.Choice.normalize_choice",
+     "click.types.Choice._normalized_mapping",
+     "click.exceptions._format_possibilities",
+     "click.exceptions.NoSuchOption"
+    ],
+    "observed_facts": [
+     "get_invalid_choice_message builds `\", \".join(map(repr, self._normalized_mapping(ctx=ctx).values()))` and returns ngettext('{value!r} is not {choice}.', '{value!r} is not one of {choices}.') with no suggestion",
+     "exceptions._format_possibilities renders 'Did you mean {possibility}?' / '(Did you mean one of: {possibilities}?)' and NoSuchOption/NoSuchCommand use difflib.get_close_matches",
+     "Probe: --color gren with Choice(['red','green','blue']) outputs \"Error: Invalid value for '--color': 'gren' is not one of 'red', 'green', 'blue'.\"",
+     "Probe: Choice(['a'], suggest=False) -> TypeError unexpected keyword argument 'suggest'",
+     "Existing tests use 'meh' against foo/bar/baz, which has no close match"
+    ],
+    "search_terms": [
+     "suggest=",
+     "Choice\\(.*suggest",
+     "get_close_matches\\(.*normed"
+    ],
+    "probe": "import click\nfrom click.testing import CliRunner\n@click.command()\n@click.option('--color', type=click.Choice(['red', 'green', 'blue']))\ndef cli(color):\n    click.echo(color)\nr = CliRunner().invoke(cli, ['--color', 'gren'])\nassert \"'gren' is not one of 'red', 'green', 'blue'. Did you mean 'green'?\" in r.output, r.output\nc = click.Choice(['red', 'green'], suggest=False)\nassert c.get_invalid_choice_message('gren', None) == \"'gren' is not one of 'red', 'green'.\"\nassert c.to_info_dict()['suggest'] is False\n",
+    "estimated_lines": 35,
+    "growth_point_id": "d78b192751c3",
+    "heuristic": "generalisation",
+    "rationale": "get_invalid_choice_message hard-codes a message that only lists every normalized choice, while click's option and command errors already suggest close matches through difflib and _format_possibilities. Adding the same hint here extends that existing message builder and stays overridable through the 8.2 method. Rules: the normalized input is matched against the normalized choices with difflib.get_close_matches at the default cutoff. If there are matches, ' ' plus _format_possibilities(matches) is appended. With no match or suggest=False the message is unchanged. suggest is included in to_info_dict."
+   },
+   "ok": true,
+   "checks": {
+    "size": "",
+    "grounding symbols exist": "",
+    "not in click or upstream": "",
+    "probe fails at base": "",
+    "not a bug fix": "",
+    "not existing or past feature": "",
+    "testable offline": "",
+    "growth point offered": "",
+    "grounded at the growth point": "",
+    "territory": ""
+   }
+  }
+ ]
+}
