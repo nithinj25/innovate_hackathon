@@ -128,3 +128,7 @@ growth_points:
   message_words: 3
   message_only_factor: 0.5
   top_n: 20
+# Occupied territory gate (DISCOVERY_UPGRADE.md Part B).
+territory:
+  enabled: true
+  class_body: true      # also reject ideas centred on a class whose body a task edits

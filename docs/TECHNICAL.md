@@ -215,10 +215,10 @@ spec and tests came from the cache of an interrupted run, so its figure is low.
   quote, for each behaviour, the instruction text that states it; code checks every quote is
   verbatim in instruction.md. 72 of 72 behaviours covered.
 - **Diversity** (`make quality`): 5 distinct categories; no two tasks share a primary
-  function. Two patches share a file (`core.py`, click's main module) and task_03/task_04
-  both add lines directly in the `Command` class body (task_03 the `aliases` parameter,
-  task_04 the `format_options` change); the behaviours tested are unrelated. Word overlap
-  of instructions 0.20-0.29. The check reports this and exits non-zero; we did not loosen it.
+  function or a class body. Three tasks change `core.py`, click's main module, in unrelated
+  places. Word overlap of instructions 0.20-0.29. (A first version reported task_03 and task_04
+  both editing the `Command` class body; Part B showed that task_04's only such line was a
+  blank line. Blank lines no longer count as edits.)
 
 - **Solvability** (`make solvability`, `quality/solvability.py`): a different, smaller model
   (Claude Haiku 5.5; the implementer is Sonnet 5.5) gets only instruction.md and the repo,
@@ -308,3 +308,30 @@ classes (Option 0.95, Command 0.82, CliRunner 0.63, Parameter 0.55). (2) Context
 identical candidate lists because both mapped to `core.py`; the symbol-level mapping fixes it.
 Honest assessment: about a third of the top points look like useful feature sites (composition
 gaps are the cleanest, 6 of 6 real rules); generalisation remains the noisiest heuristic.
+
+## Discovery upgrade, Part B: occupied territory (`make territory`)
+
+`factory/knowledge/territory.py` maps every changed, non-blank line of a patch to its
+innermost class or function (added lines in the patched tree, removed lines in the base
+tree); a line directly in a class body (annotation, class docstring) maps to the class. The
+primary symbol is the one with the most added lines. `cache/run/territory.json` holds all
+accepted tasks and is rebuilt after every acceptance during `make run`.
+`quality/diversity.py` now uses the same mapping instead of its own copy.
+
+Gate `territory_overlap` (config `territory`, default on): an idea is rejected when its primary
+symbol is an accepted task's primary symbol, or a class whose body an accepted task edits.
+It is wired into discovery in Part C.
+
+| task | primary symbol | class bodies edited |
+|---|---|---|
+| task_01 | click.types.Path.convert | Path, PathInfoDict |
+| task_02 | click.core._unique_values | Parameter |
+| task_03 | click.core.Group.add_command | Command |
+| task_04 | click.core.Command.format_options | Option |
+| task_05 | click.termui.style | - |
+
+Finding: the overlap reported earlier ("task_03 and task_04 both edit the Command class
+body") was an artifact. task_04's only line in the Command class body is one blank line between
+two methods (`core.py:1326` after the patch). Blank lines are no longer counted; with that,
+the five tasks share no primary symbol and no class body, and `make quality` passes. No
+threshold was changed: this corrects what counts as an edit.

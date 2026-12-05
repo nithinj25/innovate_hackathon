@@ -94,9 +94,7 @@
    "shared_files": [
     "src/click/core.py"
    ],
-   "shared_symbols": [
-    "click.core.Command"
-   ],
+   "shared_symbols": [],
    "text_similarity": 0.27
   },
   {

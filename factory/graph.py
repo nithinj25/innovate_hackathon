@@ -229,6 +229,9 @@ def run(mode: str, only: list[str]) -> list[TaskRecord]:
                 for final in flow.stream(state, {"recursion_limit": 30}, stream_mode="values"):
                     pass
                 promote(task_id)
+                # Later tasks in this run must see what this one occupies (Part B).
+                from .knowledge.territory import build as build_territory
+                build_territory(repo)
                 patch = final["impl"].patch
                 record.status, record.nop, record.oracle = "accepted", final["nop"], final["oracle"]
                 record.attempts = final["impl"].rounds

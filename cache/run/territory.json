@@ -1,0 +1,130 @@
+{
+ "task_01": {
+  "title": "Allowed file extensions on Path",
+  "primary_symbol": "click.types.Path.convert",
+  "touched_symbols": [
+   "click.types.Path",
+   "click.types.Path.__init__",
+   "click.types.Path._has_allowed_extension",
+   "click.types.Path.convert",
+   "click.types.Path.to_info_dict",
+   "click.types.PathInfoDict"
+  ],
+  "class_bodies": [
+   "click.types.Path",
+   "click.types.PathInfoDict"
+  ],
+  "added_lines": {
+   "click.types.Path": 12,
+   "click.types.Path.__init__": 11,
+   "click.types.Path._has_allowed_extension": 7,
+   "click.types.Path.convert": 15,
+   "click.types.Path.to_info_dict": 4,
+   "click.types.PathInfoDict": 1
+  },
+  "files": [
+   "src/click/types.py"
+  ]
+ },
+ "task_02": {
+  "title": "Deduplicated values for multiple options and variadic arguments",
+  "primary_symbol": "click.core._unique_values",
+  "touched_symbols": [
+   "click.core.Parameter",
+   "click.core.Parameter.__init__",
+   "click.core.Parameter.process_value",
+   "click.core.Parameter.to_info_dict",
+   "click.core._unique_values"
+  ],
+  "class_bodies": [
+   "click.core.Parameter"
+  ],
+  "added_lines": {
+   "click.core.Parameter": 7,
+   "click.core.Parameter.__init__": 4,
+   "click.core.Parameter.process_value": 7,
+   "click.core.Parameter.to_info_dict": 4,
+   "click.core._unique_values": 10
+  },
+  "files": [
+   "src/click/core.py"
+  ]
+ },
+ "task_03": {
+  "title": "Command aliases registered by Group",
+  "primary_symbol": "click.core.Group.add_command",
+  "touched_symbols": [
+   "click.core.Command",
+   "click.core.Command.__init__",
+   "click.core.Group.__init__",
+   "click.core.Group._get_alias_map",
+   "click.core.Group._resolve_alias",
+   "click.core.Group.add_command",
+   "click.core.Group.format_commands",
+   "click.core.Group.get_command",
+   "click.core.Group.resolve_command"
+  ],
+  "class_bodies": [
+   "click.core.Command"
+  ],
+  "added_lines": {
+   "click.core.Command": 6,
+   "click.core.Command.__init__": 5,
+   "click.core.Group.__init__": 2,
+   "click.core.Group._get_alias_map": 9,
+   "click.core.Group._resolve_alias": 8,
+   "click.core.Group.add_command": 16,
+   "click.core.Group.format_commands": 7,
+   "click.core.Group.get_command": 4,
+   "click.core.Group.resolve_command": 9
+  },
+  "files": [
+   "src/click/core.py"
+  ]
+ },
+ "task_04": {
+  "title": "Named option groups in help output",
+  "primary_symbol": "click.core.Command.format_options",
+  "touched_symbols": [
+   "click.core.Command.format_options",
+   "click.core.Option",
+   "click.core.Option.__init__",
+   "click.core.Option.to_info_dict"
+  ],
+  "class_bodies": [
+   "click.core.Option"
+  ],
+  "added_lines": {
+   "click.core.Command.format_options": 16,
+   "click.core.Option": 6,
+   "click.core.Option.__init__": 10,
+   "click.core.Option.to_info_dict": 2
+  },
+  "files": [
+   "src/click/core.py"
+  ]
+ },
+ "task_05": {
+  "title": "Terminal hyperlinks in click.style",
+  "primary_symbol": "click.termui.style",
+  "touched_symbols": [
+   "click._compat",
+   "click._compat.strip_ansi",
+   "click.termui.secho",
+   "click.termui.style",
+   "click.termui.unstyle"
+  ],
+  "class_bodies": [],
+  "added_lines": {
+   "click._compat": 7,
+   "click._compat.strip_ansi": 3,
+   "click.termui.secho": 3,
+   "click.termui.style": 19,
+   "click.termui.unstyle": 3
+  },
+  "files": [
+   "src/click/_compat.py",
+   "src/click/termui.py"
+  ]
+ }
+}

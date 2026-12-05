@@ -4,9 +4,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from ..knowledge.l0_map import CodeMap
 from ..repo import Repo, patch_paths
-from .mutate import added_line_numbers
 
 
 @dataclass
@@ -28,20 +26,10 @@ def jaccard(a: set, b: set) -> float:
 
 
 def touched_symbols(repo: Repo, patch: str) -> set[str]:
-    """Innermost symbols containing an added line, in the patched tree."""
-    repo.apply(patch)
-    try:
-        code = CodeMap(repo.path)
-        found = set()
-        for file, lines in added_line_numbers(patch).items():
-            for n in lines:
-                inside = [s for s in code.symbols.values()
-                          if s.file == file and s.kind != "data" and s.line <= n <= s.end]
-                if inside:
-                    found.add(min(inside, key=lambda s: s.end - s.line).qualname)
-        return found
-    finally:
-        repo.reset()
+    """Symbols a patch changes (added and removed lines); see knowledge.territory."""
+    from ..knowledge.territory import patch_territory
+
+    return set(patch_territory(repo, patch)["touched_symbols"])
 
 
 def compare(tasks: dict[str, dict]) -> list[Pair]:

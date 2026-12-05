@@ -296,6 +296,20 @@ def cmd_growth_points() -> int:
     return 0
 
 
+def cmd_territory() -> int:
+    """Part B: what the accepted tasks already change (cache/run/territory.json)."""
+    from .knowledge import territory as tr
+    from .repo import base_repo
+
+    data = tr.build(base_repo())
+    print(tr.territory_summary(data))
+    found = tr.pairwise_overlaps(data)
+    print("\noverlaps between accepted tasks:" + "".join(f"\n  {o}" for o in found) if found
+          else "\nno overlaps between accepted tasks")
+    print(f"saved {tr.TERRITORY.relative_to(ROOT)}")
+    return 0
+
+
 def cmd_run(mode: str, only: list[str]) -> int:
     from .graph import run
     from .llm import LLM
@@ -318,6 +332,7 @@ def main(argv: list[str] | None = None) -> int:
     v = sub.add_parser("validate")
     v.add_argument("tasks", nargs="*", help="task names; default all")
     sub.add_parser("growth-points")
+    sub.add_parser("territory")
     sv = sub.add_parser("solvability")
     sv.add_argument("tasks", nargs="*")
     q = sub.add_parser("quality")
@@ -335,6 +350,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.cmd == "validate":
         return cmd_validate([Path(t).name for t in args.tasks])
+    if args.cmd == "territory":
+        return cmd_territory()
     if args.cmd == "growth-points":
         return cmd_growth_points()
     if args.cmd == "solvability":

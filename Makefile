@@ -4,7 +4,7 @@ PY ?= .venv/bin/python
 ifneq ($(wildcard .docker/config.json),)
 export DOCKER_CONFIG := $(CURDIR)/.docker
 endif
-.PHONY: growth-points solvability quality setup test check-base kb discover mutate run replay validate lint-tasks images clean-docker docker-build
+.PHONY: territory growth-points solvability quality setup test check-base kb discover mutate run replay validate lint-tasks images clean-docker docker-build
 
 setup:
 ifeq ($(FACTORY_IMAGE),1)
@@ -32,6 +32,10 @@ discover:
 # Mechanical growth points of click (no model): cache/kb, reports/growth_points.md
 growth-points:
 	$(PY) -m factory.main growth-points
+
+# Code each accepted task changes, and overlaps between tasks: cache/run/territory.json
+territory:
+	$(PY) -m factory.main territory
 
 # A different model solves each task from instruction.md alone. TASKS=task_01
 solvability:
