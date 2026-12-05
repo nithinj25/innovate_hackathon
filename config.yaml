@@ -134,3 +134,10 @@ growth_points:
 territory:
   enabled: true
   class_body: true      # also reject ideas centred on a class whose body a task edits
+# Hardened novelty gates (DISCOVERY_UPGRADE.md Part D).
+novelty:
+  literal_min_chars: 12     # D1: new string literals longer than this are searched
+  exclude_paths: [docs/conf.py]   # D1: Sphinx build configuration, not click's API or docs
+  docs_top_k: 5             # D2: docs sections retrieved by BM25 per idea
+  section_chars: 4000       # D2: characters of each section shown to the judge
+  bm25: {k1: 1.5, b: 0.75}

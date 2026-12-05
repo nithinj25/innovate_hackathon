@@ -382,3 +382,42 @@ already covered. Open issue: the composition-gap idea "Clamping for open FloatRa
 was dropped because the novelty grep matched click's own current error message ("Clamping
 is not supported for open bounds"); any idea that lifts an existing restriction will match
 the message that states it. The gate was not changed. Details: `reports/discover_growth/`.
+
+## Discovery upgrade, Part D: hardened novelty gates (`make novelty-recheck`)
+
+`factory/stages/novelty.py`. New gates only; no existing gate was changed.
+
+- **D1, patch terms (after implementation).** Code takes the new public names (classes,
+  functions, new parameters of existing functions) and new string literals (> 12 chars, not
+  docstrings) from the patch and searches `src/`, `docs/` and `CHANGES.md` at the base commit
+  and pinned upstream main. Fixed rule for generic words: names that are code-shaped (contain
+  `_`, CamelCase, or are a new function or class) reject on any whole-word hit; a plain word
+  used as a parameter (`unique`, `extensions`) rejects only on code-shaped hits (`name=`,
+  `.name`, `"name"`); bare-word prose hits and literal hits are warnings. `docs/conf.py`
+  (Sphinx configuration) is excluded: its `extensions = [...]` rejected task_01 on the first
+  run, a false positive.
+- **D2, docs sections (discovery and after implementation).** `docs/*.md` split by heading
+  (fences respected), top 5 sections by BM25 (k1 1.5, b 0.75), a Haiku judge says per section
+  whether it already provides the feature or shows users how to build it, with a quote. Code
+  verifies the quote is verbatim; only a verified "yes" rejects (`documented_or_recipe`).
+- **Recipe overlap (warning, code only).** Methods a patch changes that a docs recipe overrides
+  (the recipe growth points of Part A).
+- **Replay.** The post-implementation gates run in `make run` only for growth-mode candidates
+  (`Factory(hardened=True)`); free mode makes no new model call, so the shipped cache replays.
+
+**Recheck of the submission and the Part C selection (9 Haiku calls, $0.01 notional):**
+
+| item | D1 | D2 | recipe overlap |
+|---|---|---|---|
+| task_01 Path extensions | pass (1 prose warning) | clear | - |
+| task_02 `unique=True` | pass (1 prose warning) | clear | - |
+| task_03 Command aliases | pass (1 prose warning) | **clear** | **yes**: changes `Group.get_command`, `Group.resolve_command`, `Group.__init__`, overridden by recipes in `extending-click.md` and `complex.md` |
+| task_04 `help_group` | pass | clear | - |
+| task_05 `hyperlink` | pass | clear | - |
+| 4 growth-mode ideas | n/a (no patch) | clear | n/a |
+
+Finding: BM25 ranked `extending-click.md#Command Aliases` first for task_03, but the judge
+answered "no": the documented recipe is prefix matching (`pus` → `push`) in a `Group`
+subclass, while task_03 registers explicit aliases; the section's intro mentions `git ci` only
+as motivation. That is a defensible reading, so D2 does not reject task_03; only the code-level
+recipe-overlap warning flags it. The judge prompt was not tuned to force the expected answer.

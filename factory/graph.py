@@ -55,8 +55,12 @@ class State(TypedDict, total=False):
 class Factory:
     """Shared resources for one run: the model, the checkout, a probe container."""
 
-    def __init__(self, llm: LLM, repo: Repo, code: CodeMap, probe: Toolbox, base_passing: list[str]):
+    def __init__(self, llm: LLM, repo: Repo, code: CodeMap, probe: Toolbox, base_passing: list[str],
+                 hardened: bool = False):
+        """*hardened*: run the Part D novelty gates after implementation (growth-mode
+        candidates). Off for the free-mode run, whose replay must stay identical."""
         self.llm, self.repo, self.code, self.probe = llm, repo, code, probe
+        self.hardened = hardened
         self.base_passing = base_passing
         self.image = base_image()
 
@@ -117,6 +121,17 @@ class Factory:
         from .stages.harbor_gate import harbor_gate
 
         task_dir = Path(s["task_dir"])
+        if self.hardened:
+            from .stages import novelty
+
+            spec = s["spec"]
+            terms = novelty.d1(self.repo, s["impl"].patch, load()["repo"]["upstream_commit"])
+            if terms.rejections:
+                raise Rejected("novelty D1:\n" + "\n".join(terms.rejections))
+            docs = novelty.d2(novelty.feature_text(spec["title"], spec["summary"], spec["public_api"]),
+                              novelty.sections(self.repo.path), self.llm)
+            if docs.rejection:
+                raise Rejected(f"novelty D2: {docs.rejection}")
         if errors := lint_task(task_dir, s["spec"]):
             raise Rejected("submission lint:\n" + "\n".join(errors))
         pre = precheck(task_dir)

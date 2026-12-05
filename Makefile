@@ -4,7 +4,7 @@ PY ?= .venv/bin/python
 ifneq ($(wildcard .docker/config.json),)
 export DOCKER_CONFIG := $(CURDIR)/.docker
 endif
-.PHONY: discover-growth territory growth-points solvability quality setup test check-base kb discover mutate run replay validate lint-tasks images clean-docker docker-build
+.PHONY: novelty-recheck discover-growth territory growth-points solvability quality setup test check-base kb discover mutate run replay validate lint-tasks images clean-docker docker-build
 
 setup:
 ifeq ($(FACTORY_IMAGE),1)
@@ -36,6 +36,10 @@ discover-growth:
 # Mechanical growth points of click (no model): cache/kb, reports/growth_points.md
 growth-points:
 	$(PY) -m factory.main growth-points
+
+# Part D novelty gates on the submitted tasks and growth ideas (report only)
+novelty-recheck:
+	$(PY) -m factory.main novelty-recheck
 
 # Code each accepted task changes, and overlaps between tasks: cache/run/territory.json
 territory:

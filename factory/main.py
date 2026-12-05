@@ -196,6 +196,7 @@ def cmd_discover_growth(categories: list[str]) -> int:
     from .llm import LLM
     from .repo import base_repo
     from .schemas import GrowthPoint
+    from .stages import novelty
     from .stages.discover import discover_growth, offered_points
     from .stages.filters import filter_ideas, growth_checks, select_growth
 
@@ -222,8 +223,12 @@ def cmd_discover_growth(categories: list[str]) -> int:
             ideas, info = discover_growth(category, llm, box, offered, territory_summary(territory))
             verdicts = filter_ideas(ideas.ideas, llm, repo, code, box.run_probe)
             by_id = {p.id: p for p in offered}
+            docs = novelty.sections(repo.path)
             for v in verdicts:
                 v.checks.update(growth_checks(v.idea, by_id, code, territory))
+                i = v.idea
+                v.checks["not documented or a recipe (D2)"] = novelty.d2(
+                    novelty.feature_text(i.title, i.summary, i.public_api), docs, llm).rejection
             passing[category] = [v.idea for v in verdicts if v.ok]
             (out / f"{category}.json").write_text(json.dumps({
                 "run": info, "offered": [p.model_dump() for p in offered],
@@ -282,6 +287,72 @@ def growth_summary(categories: list[str], chosen: dict, note: str) -> str:
             lines += ["\nFree mode, same category:\n"]
             lines += [f"- {'PASS' if v['ok'] else 'drop'} {v['idea']['title']}" for v in free["verdicts"]]
     return "\n".join(lines) + "\n"
+
+
+def cmd_novelty_recheck() -> int:
+    """Part D on the submitted tasks (D1 + D2) and the growth-mode selection (D2). Report
+    only: nothing in tasks/ or specs/ is changed."""
+    import json
+
+    import yaml
+
+    from .config import load
+    from .llm import LLM
+    from .repo import base_repo
+    from .stages import novelty
+
+    out = ROOT / "reports" / "novelty"
+    out.mkdir(parents=True, exist_ok=True)
+    llm = LLM(log_file=out / "llm.jsonl")
+    ok, how = have_credentials(llm.backend)
+    if not ok:
+        print(f"novelty-recheck needs a model for D2: {how}")
+        return 1
+    from .knowledge.territory import load_territory
+
+    repo = base_repo()
+    docs = novelty.sections(repo.path)
+    upstream = load()["repo"]["upstream_commit"]
+    recipes = [p for p in json.loads((ROOT / "cache" / "kb" / "growth_points.json").read_text())
+               if p["heuristic"] == "recipe"]
+    territory = load_territory()
+    result, flagged = {"tasks": {}, "growth_ideas": {}}, 0
+    lines = ["# Novelty recheck (Part D)\n",
+             "| item | D1 rejections | D1 warnings | D2 | recipe overlap (warning) |",
+             "|---|---|---|---|---|"]
+    for task in sorted(p for p in (ROOT / "tasks").glob("task_*") if p.is_dir()):
+        spec = yaml.safe_load((ROOT / "specs" / f"{task.name}.yaml").read_text())
+        t = novelty.d1(repo, (task / "solution" / "feature.patch").read_text(), upstream)
+        d = novelty.d2(novelty.feature_text(spec["title"], spec["summary"], spec["public_api"]), docs, llm)
+        flagged += bool(t.rejections or d.rejection)
+        touched = territory.get(task.name, {}).get("touched_symbols", [])
+        recipe = novelty.recipe_overlap(touched, recipes)
+        result["tasks"][task.name] = {"names": t.terms.names, "literals": t.terms.literals,
+                                      "d1_rejections": t.rejections, "d1_warnings": t.warnings,
+                                      "d2": d.rejection, "d2_verdicts": d.verdicts,
+                                      "recipe_overlap": recipe}
+        print(f"{task.name}: D1 {len(t.rejections)} rejection(s), {len(t.warnings)} warning(s); "
+              f"D2 {'FLAGGED: ' + d.rejection[:200] if d.rejection else 'clear'}", flush=True)
+        for x in t.rejections:
+            print(f"    D1: {x[:200]}")
+        for x in recipe:
+            print(f"    recipe overlap (warning): {x[:200]}")
+        lines.append(f"| {task.name} {spec['title']} | {'<br>'.join(t.rejections) or '-'} | "
+                     f"{len(t.warnings)} | {d.rejection or 'clear'} | {'<br>'.join(recipe) or '-'} |")
+    sel = ROOT / "build" / "discover_growth" / "selected.json"
+    for category, i in (json.loads(sel.read_text()) if sel.exists() else {}).items():
+        d = novelty.d2(novelty.feature_text(i["title"], i["summary"], i["public_api"]), docs, llm)
+        result["growth_ideas"][category] = {"title": i["title"], "d2": d.rejection,
+                                            "d2_verdicts": d.verdicts}
+        print(f"growth idea {category}: {i['title']}: D2 "
+              f"{'FLAGGED: ' + d.rejection[:200] if d.rejection else 'clear'}", flush=True)
+        lines.append(f"| growth idea ({category}) {i['title']} | n/a (no patch yet) | - | "
+                     f"{d.rejection or 'clear'} | n/a |")
+    (out / "recheck.json").write_text(json.dumps(result, indent=1))
+    (out / "recheck.md").write_text("\n".join(lines) + "\n")
+    t = llm.total
+    print(f"LLM {t.calls} calls ({t.cached_calls} cached), ${t.cost:.2f} notional")
+    return int(bool(flagged))
 
 
 def cmd_mutate(only: list[str]) -> int:
@@ -433,6 +504,7 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("tasks", nargs="*", help="task names; default all")
     sub.add_parser("growth-points")
     sub.add_parser("territory")
+    sub.add_parser("novelty-recheck")
     sv = sub.add_parser("solvability")
     sv.add_argument("tasks", nargs="*")
     q = sub.add_parser("quality")
@@ -452,6 +524,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.cmd == "validate":
         return cmd_validate([Path(t).name for t in args.tasks])
+    if args.cmd == "novelty-recheck":
+        return cmd_novelty_recheck()
     if args.cmd == "territory":
         return cmd_territory()
     if args.cmd == "growth-points":

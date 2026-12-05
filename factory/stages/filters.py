@@ -164,6 +164,8 @@ def growth_checks(idea, offered: dict, code: CodeMap, territory: dict) -> dict[s
     else:
         checks["growth point offered"] = ""
         idea.heuristic = point.heuristic
+        if point.heuristic == "recipe" and not load()["discovery"]["allow_recipe_points"]:
+            checks["growth point offered"] = "recipe points are a novelty risk, not an idea source"
         site = {point.primary_symbol, *point.related_symbols}
         names = set()
         for n in [idea.primary_symbol, *idea.grounding_symbols]:

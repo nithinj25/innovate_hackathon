@@ -1,0 +1,427 @@
+{
+ "tasks": {
+  "task_01": {
+   "names": {
+    "extensions": "parameter"
+   },
+   "literals": [
+    " must start with '.'.",
+    "'extensions' must not be empty.",
+    "{name} {filename!r} does not have an allowed extension: {extensions}."
+   ],
+   "d1_rejections": [],
+   "d1_warnings": [
+    "word 'extensions' appears in prose (14 hits): base: CHANGES.md:255:  references, C extensions, subprocesses, `faulthandler`) is captured"
+   ],
+   "d2": "",
+   "d2_verdicts": [
+    {
+     "section": "docs/faqs.md#Tab completion during interactive prompts",
+     "line": 160,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/handling-files.md#File Path Arguments",
+     "line": 47,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/testing.md#`capture=\"sys\"` (default)",
+     "line": 231,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/faqs.md#Custom completions show the full value",
+     "line": 215,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/faqs.md#Answer",
+     "line": 186,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    }
+   ],
+   "recipe_overlap": []
+  },
+  "task_02": {
+   "names": {
+    "unique": "parameter"
+   },
+   "literals": [
+    "'unique' is only valid with 'multiple' or nargs=-1."
+   ],
+   "d1_rejections": [],
+   "d1_warnings": [
+    "word 'unique' appears in prose (14 hits): base: docs/extending-click.md:84:command called `push`, it would accept `pus` as an alias (so long as it was unique):"
+   ],
+   "d2": "",
+   "d2_verdicts": [
+    {
+     "section": "docs/parameter-types.md#Choice",
+     "line": 22,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/commands.md#Multi-value parameters",
+     "line": 354,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/options.md#Values from Environment Variables",
+     "line": 646,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/options.md#Multiple Options from Environment Values",
+     "line": 718,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/parameter-types.md#How Click Infers a Type",
+     "line": 158,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    }
+   ],
+   "recipe_overlap": []
+  },
+  "task_03": {
+   "names": {
+    "aliases": "parameter"
+   },
+   "literals": [
+    " conflicts with an existing command or alias."
+   ],
+   "d1_rejections": [],
+   "d1_warnings": [
+    "word 'aliases' appears in prose (29 hits): base: CHANGES.md:1410:- Added support for short aliases for the false flag on toggles."
+   ],
+   "d2": "",
+   "d2_verdicts": [
+    {
+     "section": "docs/extending-click.md#Command Aliases",
+     "line": 73,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/complex.md#Defining the Lazy Group",
+     "line": 241,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/extending-click.md#Custom Groups",
+     "line": 16,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/commands-and-groups.md#Group Invocation Without Command",
+     "line": 133,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/quickstart.md#Registering Commands Later",
+     "line": 137,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    }
+   ],
+   "recipe_overlap": [
+    "changes click.core.Group.__init__, click.core.Group.get_command, click.core.Group.resolve_command, which docs recipes override (docs/complex.md, docs/extending-click.md)"
+   ]
+  },
+  "task_04": {
+   "names": {
+    "help_group": "parameter"
+   },
+   "literals": [
+    "'help_group' must be a string or None, got ",
+    "'help_group' must not be an empty string."
+   ],
+   "d1_rejections": [],
+   "d1_warnings": [],
+   "d2": "",
+   "d2_verdicts": [
+    {
+     "section": "docs/commands-and-groups.md#Group Separation",
+     "line": 162,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/documentation.md#Group Help Page",
+     "line": 53,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/commands-and-groups.md#Basic Group Example",
+     "line": 74,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/documentation.md#Placeholder / Meta Variable",
+     "line": 295,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/exceptions.md#Help Pages and Exit Codes",
+     "line": 114,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    }
+   ],
+   "recipe_overlap": []
+  },
+  "task_05": {
+   "names": {
+    "hyperlink": "parameter"
+   },
+   "literals": [
+    "\\033\\[[0-?]*[ -/]*[@-~]|\\033\\]8;[^;\\033\\007]*;[^\\033\\007]*(?:\\033\\\\|\\007)",
+    "{hyperlink!r} is not a valid hyperlink URL."
+   ],
+   "d1_rejections": [],
+   "d1_warnings": [],
+   "d2": "",
+   "d2_verdicts": [
+    {
+     "section": "docs/utils.md#ANSI Colors",
+     "line": 50,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/support-multiple-versions.md#`ParamType` methods require `ctx`",
+     "line": 24,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/unicode-support.md#Unicode Support",
+     "line": 1,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/quickstart.md#Examples",
+     "line": 16,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/api.md#Utilities",
+     "line": 69,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    }
+   ],
+   "recipe_overlap": []
+  }
+ },
+ "growth_ideas": {
+  "parameter_types": {
+   "title": "Did-you-mean suggestions for invalid Choice values",
+   "d2": "",
+   "d2_verdicts": [
+    {
+     "section": "docs/parameter-types.md#Choice",
+     "line": 22,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/parameter-types.md#Built-in Types Listing",
+     "line": 109,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/options.md#Non-boolean groups",
+     "line": 520,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/parameter-types.md#Built-in Types Examples",
+     "line": 18,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/shell-completion.md#Shell Completion",
+     "line": 3,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    }
+   ]
+  },
+  "options_arguments": {
+   "title": "Automatic environment variables for arguments",
+   "d2": "",
+   "d2_verdicts": [
+    {
+     "section": "docs/arguments.md#Environment Variables",
+     "line": 146,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/options.md#Values from Environment Variables",
+     "line": 646,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/prompts.md#Dynamic Defaults for Prompts",
+     "line": 127,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/advanced.md#Forwarding Unknown Options",
+     "line": 253,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/handling-files.md#File Path Arguments",
+     "line": 47,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    }
+   ]
+  },
+  "commands_context": {
+   "title": "Factory for Context.ensure_object and make_pass_decorator",
+   "d2": "",
+   "d2_verdicts": [
+    {
+     "section": "docs/complex.md#Ensuring Object Creation",
+     "line": 184,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/complex.md#Interleaved Commands",
+     "line": 143,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/commands.md#Nested Handling and Contexts",
+     "line": 48,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/commands.md#Command Pipelines",
+     "line": 177,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/complex.md#The First Child Command",
+     "line": 115,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    }
+   ]
+  },
+  "help_errors": {
+   "title": "Callable show_default that formats the displayed default",
+   "d2": "",
+   "d2_verdicts": [
+    {
+     "section": "docs/prompts.md#Dynamic Defaults for Prompts",
+     "line": 127,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/documentation.md#Showing Defaults",
+     "line": 158,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/parameter-types.md#How Click Infers a Type",
+     "line": 158,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/documentation.md#Group Help Page",
+     "line": 53,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    },
+    {
+     "section": "docs/options.md#Optional Value",
+     "line": 777,
+     "yes": false,
+     "quote": "",
+     "verified": false
+    }
+   ]
+  }
+ }
+}
