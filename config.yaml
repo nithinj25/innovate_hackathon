@@ -76,3 +76,55 @@ test_examples:
 example_chars: 12000          # per example file shown to the test writer
 behaviours: {min: 3, max: 15}
 tool_output_chars: 8000       # test output returned to the implementer per call
+# Feature discovery (DISCOVERY_UPGRADE.md). mode: free reproduces the original discovery.
+discovery:
+  mode: free                     # free | growth_points
+  allow_recipe_points: false
+# Growth points (Part A): mechanical extraction, no model.
+growth_points:
+  # Modules whose literals shape user-visible output or parsing (A2).
+  output_modules: [core, decorators, exceptions, formatting, parser, shell_completion, termui, testing, types, utils]
+  asymmetry_min_siblings: 2      # a name must exist in this many siblings to count as missing elsewhere
+  trivial_numbers: [0, 1, -1]
+  composition_words: [cannot, "can't", not supported, only, mutually, together, not allowed, "not valid with", "is not compatible"]
+  limitation_words: [TODO, FIXME, XXX, not supported, currently, is not possible, cannot, workaround, you have to, limitation, in the future]
+  min_condition_names: 2         # A3: names in the raise's condition
+  # Module -> categories, for trend weight (A6) and category selection (Part C).
+  module_categories:
+    types: [parameter_types]
+    core: [options_arguments, commands_context]
+    parser: [options_arguments]
+    decorators: [options_arguments, commands_context]
+    formatting: [help_errors]
+    exceptions: [help_errors]
+    termui: [terminal_testing]
+    utils: [terminal_testing]
+    testing: [terminal_testing]
+    shell_completion: [options_arguments]
+  # Finer than modules: the longest matching qualname prefix wins over module_categories.
+  symbol_categories:
+    click.core.Parameter: [options_arguments]
+    click.core.Option: [options_arguments]
+    click.core.Argument: [options_arguments]
+    click.core.Command: [commands_context]
+    click.core.Group: [commands_context]
+    click.core.Context: [commands_context]
+    click.core.CommandCollection: [commands_context]
+    click.core.Command.format_: [help_errors]
+    click.core.Command.get_help: [help_errors]
+    click.core.Command.get_usage: [help_errors]
+    click.core.Group.format_: [help_errors]
+    click.core.Option.get_help: [help_errors]
+    click.core.Argument.get_help: [help_errors]
+    click.core.Context.get_help: [help_errors]
+    click.core.Context.get_usage: [help_errors]
+    click.decorators.help_option: [help_errors]
+    click.decorators.version_option: [help_errors]
+  weights: {trend: 0.4, degree: 0.4, evidence: 0.2}
+  # Trend = module share + top-level class share of changelog features naming them.
+  trend_split: {module: 0.5, symbol: 0.5}
+  # A generalisation point whose literals are all messages (>= 3 words) scores less:
+  # a configurable error message is rarely a feature.
+  message_words: 3
+  message_only_factor: 0.5
+  top_n: 20

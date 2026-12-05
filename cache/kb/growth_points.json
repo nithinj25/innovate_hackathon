@@ -1,0 +1,3140 @@
+[
+ {
+  "id": "5661b2f21b96",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.core.Context",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 245,
+    "text": "Click (this currently only affects help"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 262,
+    "text": "and arguments cannot be mixed.  The"
+   }
+  ],
+  "summary": "click.core.Context: Click (this currently only affects help",
+  "trend_weight": 0.95,
+  "interaction_degree": 143,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.8035
+ },
+ {
+  "id": "aa6dedd3a6de",
+  "heuristic": "asymmetry",
+  "primary_symbol": "click.core.Argument",
+  "related_symbols": [
+   "click.core.Option",
+   "click.core.Parameter"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 2995,
+    "text": "allow_from_autoenv: bool = True,"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 2988,
+    "text": "confirmation_prompt: bool | str = False,"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 2994,
+    "text": "count: bool = False,"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 3070,
+    "text": "def flag_activation_value(self) -> t.Any:"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 2992,
+    "text": "flag_value: t.Any = UNSET,"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 3423,
+    "text": "def get_help_extra(self, ctx: Context) -> types.OptionHelpExtra:"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 3367,
+    "text": "def get_help_spec(self, ctx: Context) -> str:"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 2998,
+    "text": "hidden: bool = False,"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 2990,
+    "text": "hide_input: bool = False,"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 3061,
+    "text": "def is_bool_flag(self) -> bool:"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 2991,
+    "text": "is_flag: bool | None = None,"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 2987,
+    "text": "prompt: bool | str = False,"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 3506,
+    "text": "def prompt_for_value(self, ctx: Context) -> t.Any:"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 2989,
+    "text": "prompt_required: bool = True,"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 2999,
+    "text": "show_choices: bool = True,"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 2986,
+    "text": "show_default: bool | str | None = None,"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 3000,
+    "text": "show_envvar: bool = False,"
+   }
+  ],
+  "summary": "Argument lacks allow_from_autoenv, confirmation_prompt, count, flag_activation_value, flag_value, get_help_extra that its siblings Option have",
+  "trend_weight": 0.75,
+  "interaction_degree": 12,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.7064
+ },
+ {
+  "id": "9a1c65de5c6e",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.core.Option",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 2909,
+    "text": "will be the option name capitalized. A deprecated option cannot be"
+   }
+  ],
+  "summary": "click.core.Option: will be the option name capitalized. A deprecated option cannot be",
+  "trend_weight": 0.95,
+  "interaction_degree": 27,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.66
+ },
+ {
+  "id": "bce3afdfd062",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.core.Context.__init__",
+  "related_symbols": [
+   "click.core.Context"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 461,
+    "text": "help_option_names = [\"--help\"]"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 494,
+    "text": "auto_envvar_prefix = auto_envvar_prefix.replace(\"-\", \"_\")"
+   }
+  ],
+  "summary": "core.Context.__init__ hard-codes '--help', '-', '_'",
+  "trend_weight": 0.95,
+  "interaction_degree": 19,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.6446
+ },
+ {
+  "id": "833e30d34973",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.core.Context.__init__",
+  "related_symbols": [
+   "click.core.Context"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 513,
+    "text": "# Tracks whether the option that currently owns each parameter slot in"
+   }
+  ],
+  "summary": "click.core.Context.__init__: # Tracks whether the option that currently owns each parameter slot in",
+  "trend_weight": 0.95,
+  "interaction_degree": 19,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.6329
+ },
+ {
+  "id": "506d1ae731fa",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.core.Parameter",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 2211,
+    "text": ":class:`Option`\\s or :class:`Argument`\\s.  Other subclasses are currently"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 2212,
+    "text": "not supported by design as some of the internals for parsing are"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 2255,
+    "text": "cannot be required, a ValueError will be raised otherwise."
+   }
+  ],
+  "summary": "click.core.Parameter: :class:`Option`\\s or :class:`Argument`\\s.  Other subclasses are currently",
+  "trend_weight": 0.55,
+  "interaction_degree": 73,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.6017
+ },
+ {
+  "id": "3368a373b2ac",
+  "heuristic": "recipe",
+  "primary_symbol": "click.core.Group",
+  "related_symbols": [
+   "click.core.Group.__init__",
+   "click.core.Group.get_command",
+   "click.core.Group.list_commands",
+   "click.core.Group.resolve_command"
+  ],
+  "evidence": [
+   {
+    "source": "docs/complex.md",
+    "line": 252,
+    "text": "class LazyGroup(click.Group):"
+   },
+   {
+    "source": "docs/complex.md",
+    "line": 253,
+    "text": "def __init__(self, *args, lazy_subcommands=None, **kwargs):"
+   },
+   {
+    "source": "docs/complex.md",
+    "line": 261,
+    "text": "def list_commands(self, ctx):"
+   },
+   {
+    "source": "docs/complex.md",
+    "line": 266,
+    "text": "def get_command(self, ctx, cmd_name):"
+   },
+   {
+    "source": "docs/extending-click.md",
+    "line": 30,
+    "text": "class PluginGroup(click.Group):"
+   },
+   {
+    "source": "docs/extending-click.md",
+    "line": 31,
+    "text": "def __init__(self, name=None, plugin_folder=\"commands\", **kwargs):"
+   },
+   {
+    "source": "docs/extending-click.md",
+    "line": 35,
+    "text": "def list_commands(self, ctx):"
+   },
+   {
+    "source": "docs/extending-click.md",
+    "line": 45,
+    "text": "def get_command(self, ctx, name):"
+   },
+   {
+    "source": "docs/extending-click.md",
+    "line": 89,
+    "text": "class AliasedGroup(click.Group):"
+   },
+   {
+    "source": "docs/extending-click.md",
+    "line": 90,
+    "text": "def get_command(self, ctx, cmd_name):"
+   },
+   {
+    "source": "docs/extending-click.md",
+    "line": 109,
+    "text": "def resolve_command(self, ctx, args):"
+   }
+  ],
+  "summary": "docs (docs/complex.md) subclass Group and override __init__, list_commands, get_command",
+  "trend_weight": 0.525,
+  "interaction_degree": 25,
+  "novelty_risk": "high",
+  "message_only": false,
+  "score": 0.6016
+ },
+ {
+  "id": "c3276e895c91",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.core.Option.get_help_extra",
+  "related_symbols": [
+   "click.core.Option"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 3470,
+    "text": "default_string = \", \".join(str(d) for d in default_value)"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 3474,
+    "text": "default_string = _(\"(dynamic)\")"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 3484,
+    "text": "default_string = '\"\"'"
+   }
+  ],
+  "summary": "core.Option.get_help_extra hard-codes ', ', '(dynamic)', '\"\"'",
+  "trend_weight": 0.95,
+  "interaction_degree": 7,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.5827
+ },
+ {
+  "id": "b5cba6184198",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.core.Option.is_bool_flag",
+  "related_symbols": [
+   "click.core.Option"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 3064,
+    "text": "Derived from :attr:`is_flag` and :attr:`type`; computed on access so it cannot"
+   }
+  ],
+  "summary": "click.core.Option.is_bool_flag: Derived from :attr:`is_flag` and :attr:`type`; computed on access so it cannot",
+  "trend_weight": 0.95,
+  "interaction_degree": 8,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.5686
+ },
+ {
+  "id": "735044733c31",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.core.Command.parse_args",
+  "related_symbols": [
+   "click.core.Command"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 1390,
+    "text": "\"Got unexpected extra argument ({args})\","
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 1391,
+    "text": "\"Got unexpected extra arguments ({args})\","
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 1393,
+    "text": ").format(args=\" \".join(map(str, args)))"
+   }
+  ],
+  "summary": "core.Command.parse_args hard-codes 'Got unexpected extra argument ({args})', 'Got unexpected extra arguments ({args})', ' '",
+  "trend_weight": 0.825,
+  "interaction_degree": 9,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.5506
+ },
+ {
+  "id": "96358f549c2a",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.testing.CliRunner.isolation",
+  "related_symbols": [
+   "click.testing.CliRunner"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/testing.py",
+    "line": 438,
+    "text": "formatting.FORCED_WIDTH = 80"
+   },
+   {
+    "source": "src/click/testing.py",
+    "line": 450,
+    "text": "bytes_input, encoding=self.charset, name=\"<stdin>\", mode=\"r\""
+   },
+   {
+    "source": "src/click/testing.py",
+    "line": 461,
+    "text": "name=\"<stdout>\","
+   },
+   {
+    "source": "src/click/testing.py",
+    "line": 462,
+    "text": "mode=\"w\","
+   },
+   {
+    "source": "src/click/testing.py",
+    "line": 468,
+    "text": "name=\"<stderr>\","
+   },
+   {
+    "source": "src/click/testing.py",
+    "line": 469,
+    "text": "mode=\"w\","
+   }
+  ],
+  "summary": "testing.CliRunner.isolation hard-codes 80, '<stdin>', 'r', '<stdout>', 'w'",
+  "trend_weight": 0.6285,
+  "interaction_degree": 15,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.5451
+ },
+ {
+  "id": "70a32d432a34",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.core.Option.get_help_record",
+  "related_symbols": [
+   "click.core.Option"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 3408,
+    "text": "_(\"env var: {var}\").format(var=\", \".join(extra[\"envvars\"]))"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 3411,
+    "text": "extra_items.append(_(\"default: {default}\").format(default=extra[\"default\"]))"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 3418,
+    "text": "extra_str = \"; \".join(extra_items)"
+   }
+  ],
+  "summary": "core.Option.get_help_record hard-codes 'env var: {var}', ', ', 'default: {default}', '; '",
+  "trend_weight": 0.95,
+  "interaction_degree": 4,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.5448
+ },
+ {
+  "id": "61c6dc0d1ea7",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.core.Option.__init__",
+  "related_symbols": [
+   "click.core.Option"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 3019,
+    "text": "prompt_text = self.name.replace(\"_\", \" \").capitalize()"
+   }
+  ],
+  "summary": "core.Option.__init__ hard-codes '_', ' '",
+  "trend_weight": 0.95,
+  "interaction_degree": 5,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.536
+ },
+ {
+  "id": "9855052d7bf8",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.core.Option._resolve_lazy_default",
+  "related_symbols": [
+   "click.core.Option"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 3158,
+    "text": "(the introspection path) so the two views cannot drift apart. Callables are"
+   }
+  ],
+  "summary": "click.core.Option._resolve_lazy_default: (the introspection path) so the two views cannot drift apart. Callables are",
+  "trend_weight": 0.95,
+  "interaction_degree": 5,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.536
+ },
+ {
+  "id": "ee8b2c9e494f",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.testing.CliRunner",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/testing.py",
+    "line": 334,
+    "text": "user code that calls :func:`os.dup2` on ``sys.stdout.fileno()`` cannot"
+   },
+   {
+    "source": "src/click/testing.py",
+    "line": 338,
+    "text": "``fd`` is not supported on Windows."
+   }
+  ],
+  "summary": "click.testing.CliRunner: user code that calls :func:`os.dup2` on ``sys.stdout.fileno()`` cannot",
+  "trend_weight": 0.6285,
+  "interaction_degree": 22,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.5273
+ },
+ {
+  "id": "e542074fff47",
+  "heuristic": "composition_gap",
+  "primary_symbol": "click.core.Option._validate",
+  "related_symbols": [
+   "click.core.Option"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 3186,
+    "text": "if deprecated and prompt:"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 3187,
+    "text": "raise ValueError(\"`deprecated` options cannot use `prompt`.\")"
+   }
+  ],
+  "summary": "core.Option._validate: deprecated, prompt cannot be combined: '`deprecated` options cannot use `prompt`.'",
+  "trend_weight": 0.95,
+  "interaction_degree": 3,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.5151
+ },
+ {
+  "id": "5e2a2d420f08",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.core.Command.format_help_text",
+  "related_symbols": [
+   "click.core.Command"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 1282,
+    "text": "text = inspect.cleandoc(self.help).partition(\"\\f\")[0]"
+   }
+  ],
+  "summary": "core.Command.format_help_text hard-codes '\\x0c'",
+  "trend_weight": 0.825,
+  "interaction_degree": 7,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.5091
+ },
+ {
+  "id": "d021f65d32b6",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.core.Command.format_arguments",
+  "related_symbols": [
+   "click.core.Command"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 1318,
+    "text": "with formatter.section(_(\"Positional arguments\")):"
+   }
+  ],
+  "summary": "core.Command.format_arguments hard-codes 'Positional arguments'",
+  "trend_weight": 0.825,
+  "interaction_degree": 7,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.5091
+ },
+ {
+  "id": "216313ce0f4f",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.core.Option.get_help_spec",
+  "related_symbols": [
+   "click.core.Option"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 3396,
+    "text": "return (\"; \" if any_prefix_is_slash else \" / \").join(rv)"
+   }
+  ],
+  "summary": "core.Option.get_help_spec hard-codes '; ', ' / '",
+  "trend_weight": 0.95,
+  "interaction_degree": 3,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.5033
+ },
+ {
+  "id": "a42079849185",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.core.Command.format_usage",
+  "related_symbols": [
+   "click.core.Command"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 1165,
+    "text": "formatter.write_usage(ctx.command_path, \" \".join(pieces))"
+   }
+  ],
+  "summary": "core.Command.format_usage hard-codes ' '",
+  "trend_weight": 0.825,
+  "interaction_degree": 6,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.4984
+ },
+ {
+  "id": "5dd584863d09",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.testing.CliRunner.invoke",
+  "related_symbols": [
+   "click.testing.CliRunner"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/testing.py",
+    "line": 656,
+    "text": "if self.capture == \"fd\":"
+   },
+   {
+    "source": "src/click/testing.py",
+    "line": 658,
+    "text": "cap_err = _FDCapture(2)"
+   },
+   {
+    "source": "src/click/testing.py",
+    "line": 699,
+    "text": "sys.stdout.write(\"\\n\")"
+   }
+  ],
+  "summary": "testing.CliRunner.invoke hard-codes 'fd', 2, '\\n'",
+  "trend_weight": 0.6285,
+  "interaction_degree": 12,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.4931
+ },
+ {
+  "id": "0fd0ca752ab0",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.core.Command.get_usage",
+  "related_symbols": [
+   "click.core.Command"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 1101,
+    "text": "return formatter.getvalue().rstrip(\"\\n\")"
+   }
+  ],
+  "summary": "core.Command.get_usage hard-codes '\\n'",
+  "trend_weight": 0.825,
+  "interaction_degree": 5,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.486
+ },
+ {
+  "id": "2550790e8121",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.core.Context.find_object",
+  "related_symbols": [
+   "click.core.Context"
+  ],
+  "evidence": [
+   {
+    "source": "docs/complex.md",
+    "line": 193,
+    "text": "which will find the object, and if it cannot find it, will create one and"
+   }
+  ],
+  "summary": "click.core.Context.find_object: which will find the object, and if it cannot find it, will create one and",
+  "trend_weight": 0.95,
+  "interaction_degree": 2,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.4802
+ },
+ {
+  "id": "22b93e65f8b9",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.core.Command.get_help",
+  "related_symbols": [
+   "click.core.Command"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 1241,
+    "text": "return formatter.getvalue().rstrip(\"\\n\")"
+   }
+  ],
+  "summary": "core.Command.get_help hard-codes '\\n'",
+  "trend_weight": 0.825,
+  "interaction_degree": 4,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.4713
+ },
+ {
+  "id": "b60cd34aec49",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.testing.CliRunner.invoke",
+  "related_symbols": [
+   "click.testing.CliRunner"
+  ],
+  "evidence": [
+   {
+    "source": "docs/testing.md",
+    "line": 171,
+    "text": "overwrite each other's state, so the runner cannot be driven from several"
+   }
+  ],
+  "summary": "click.testing.CliRunner.invoke: overwrite each other's state, so the runner cannot be driven from several",
+  "trend_weight": 0.6285,
+  "interaction_degree": 12,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.4696
+ },
+ {
+  "id": "e2b6620a614f",
+  "heuristic": "composition_gap",
+  "primary_symbol": "click.core.Option._parse_decls",
+  "related_symbols": [
+   "click.core.Option"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 3288,
+    "text": "if first == second:"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 3289,
+    "text": "raise ValueError("
+   }
+  ],
+  "summary": "core.Option._parse_decls: first, second cannot be combined: 'Boolean option {decl!r} cannot use the same flag for true/false.'",
+  "trend_weight": 0.95,
+  "interaction_degree": 1,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.4593
+ },
+ {
+  "id": "9ae678df1c47",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.core.Option.get_error_hint",
+  "related_symbols": [
+   "click.core.Option"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 3260,
+    "text": "var_str = \", \".join(f\"'{var}'\" for var in envvars)"
+   }
+  ],
+  "summary": "core.Option.get_error_hint hard-codes ', '",
+  "trend_weight": 0.95,
+  "interaction_degree": 1,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.4476
+ },
+ {
+  "id": "b67aafd07814",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.core.Context.forward",
+  "related_symbols": [
+   "click.core.Context"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 916,
+    "text": "it.  This cannot invoke callbacks directly, only other commands."
+   }
+  ],
+  "summary": "click.core.Context.forward: it.  This cannot invoke callbacks directly, only other commands.",
+  "trend_weight": 0.95,
+  "interaction_degree": 1,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.4476
+ },
+ {
+  "id": "bfa06f00a796",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.core.Parameter.__init__",
+  "related_symbols": [
+   "click.core.Parameter"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 2333,
+    "text": "# XXX The default historically embed two concepts:"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 2338,
+    "text": "# It is confusing and is the source of many issues. In the future, we might"
+   }
+  ],
+  "summary": "click.core.Parameter.__init__: # XXX The default historically embed two concepts:",
+  "trend_weight": 0.55,
+  "interaction_degree": 11,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.4435
+ },
+ {
+  "id": "c5d8fea1332b",
+  "heuristic": "composition_gap",
+  "primary_symbol": "click.core.Parameter.__init__",
+  "related_symbols": [
+   "click.core.Parameter"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 2402,
+    "text": "if required and deprecated:"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 2403,
+    "text": "raise ValueError("
+   }
+  ],
+  "summary": "core.Parameter.__init__: deprecated, required cannot be combined: \"The {} '{}' is deprecated and still required. A deprecated {} cannot be required.\"",
+  "trend_weight": 0.55,
+  "interaction_degree": 11,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.4435
+ },
+ {
+  "id": "e5e69d8d3563",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.core.Argument.get_help_record",
+  "related_symbols": [
+   "click.core.Argument"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 3786,
+    "text": "argument cannot be hidden, so an undocumented one still gets a row, with"
+   }
+  ],
+  "summary": "click.core.Argument.get_help_record: argument cannot be hidden, so an undocumented one still gets a row, with",
+  "trend_weight": 0.75,
+  "interaction_degree": 4,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.4413
+ },
+ {
+  "id": "09d535c18445",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.types.Path.convert",
+  "related_symbols": [
+   "click.types.Path"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/types.py",
+    "line": 1169,
+    "text": "dash = b\"-\" if isinstance(rv, bytes) else \"-\""
+   },
+   {
+    "source": "src/click/types.py",
+    "line": 1182,
+    "text": "_(\"{name} {filename!r} does not exist.\").format("
+   },
+   {
+    "source": "src/click/types.py",
+    "line": 1191,
+    "text": "_(\"{name} {filename!r} is a file.\").format("
+   },
+   {
+    "source": "src/click/types.py",
+    "line": 1199,
+    "text": "_(\"{name} {filename!r} is a directory.\").format("
+   },
+   {
+    "source": "src/click/types.py",
+    "line": 1208,
+    "text": "_(\"{name} {filename!r} is not readable.\").format("
+   },
+   {
+    "source": "src/click/types.py",
+    "line": 1217,
+    "text": "_(\"{name} {filename!r} is not writable.\").format("
+   },
+   {
+    "source": "src/click/types.py",
+    "line": 1226,
+    "text": "_(\"{name} {filename!r} is not executable.\").format("
+   }
+  ],
+  "summary": "types.Path.convert hard-codes '-', '{name} {filename!r} does not exist.', '{name} {filename!r} is a file.', '{name} {filename!r} is a directory.', '{name} {filename!r} is not readable.'",
+  "trend_weight": 0.4892,
+  "interaction_degree": 4,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.4076
+ },
+ {
+  "id": "bf40d98150df",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.core.Group.__init__",
+  "related_symbols": [
+   "click.core.Group"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 1764,
+    "text": "subcommand_metavar = \"[COMMAND1] [ARGS]... [COMMAND2 [ARGS]...]...\""
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 1766,
+    "text": "subcommand_metavar = \"COMMAND1 [ARGS]... [COMMAND2 [ARGS]...]...\""
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 1768,
+    "text": "subcommand_metavar = \"[COMMAND] [ARGS]...\""
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 1770,
+    "text": "subcommand_metavar = \"COMMAND [ARGS]...\""
+   }
+  ],
+  "summary": "core.Group.__init__ hard-codes '[COMMAND1] [ARGS]... [COMMAND2 [ARGS]...]...', 'COMMAND1 [ARGS]... [COMMAND2 [ARGS]...]...', '[COMMAND] [ARGS]...', 'COMMAND [ARGS]...'",
+  "trend_weight": 0.525,
+  "interaction_degree": 5,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.4013
+ },
+ {
+  "id": "62bcaeb003a8",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.core.Argument.make_metavar",
+  "related_symbols": [
+   "click.core.Argument"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 3751,
+    "text": "already_bracketed = var.startswith(\"[\") and var.endswith(\"]\")"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 3753,
+    "text": "var += \"!\""
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 3757,
+    "text": "var += \"...\""
+   }
+  ],
+  "summary": "core.Argument.make_metavar hard-codes '[', ']', '!', '...'",
+  "trend_weight": 0.75,
+  "interaction_degree": 1,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.3911
+ },
+ {
+  "id": "4f7a195ab1ff",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.core.Group.format_commands",
+  "related_symbols": [
+   "click.core.Group"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 1995,
+    "text": "limit = formatter.width - 6 - max(len(cmd[0]) for cmd in commands)"
+   }
+  ],
+  "summary": "core.Group.format_commands hard-codes 6",
+  "trend_weight": 0.525,
+  "interaction_degree": 6,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.3784
+ },
+ {
+  "id": "45cd24961f06",
+  "heuristic": "composition_gap",
+  "primary_symbol": "click.core.Group.__init__",
+  "related_symbols": [
+   "click.core.Group"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 1780,
+    "text": "if isinstance(param, Argument) and not param.required:"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 1781,
+    "text": "raise RuntimeError("
+   }
+  ],
+  "summary": "core.Group.__init__: Argument, param, required cannot be combined: 'A group in chain mode cannot have optional arguments.'",
+  "trend_weight": 0.525,
+  "interaction_degree": 5,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.3777
+ },
+ {
+  "id": "569c9d07abdc",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.types.Choice",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "docs/faqs.md",
+    "line": 201,
+    "text": "Readline completes file names. It knows nothing about the parameter, so it cannot complete other values, such as the choices of a {class}`~click.Choice` parameter. Click embeds no line editor of its own: for completion of such values at a prompt, use one of the [interactive input libraries](contrib.md#interactive-input-libraries)."
+   }
+  ],
+  "summary": "click.types.Choice: Readline completes file names. It knows nothing about the parameter, so it cannot complete other values, such as the cho",
+  "trend_weight": 0.4892,
+  "interaction_degree": 7,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.3748
+ },
+ {
+  "id": "21806e8eeb3c",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.core.Group.invoke",
+  "related_symbols": [
+   "click.core.Group"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 2034,
+    "text": "ctx.fail(_(\"Missing command.\"))"
+   },
+   {
+    "source": "src/click/core.py",
+    "line": 2062,
+    "text": "ctx.invoked_subcommand = \"*\" if args else None"
+   }
+  ],
+  "summary": "core.Group.invoke hard-codes 'Missing command.', '*'",
+  "trend_weight": 0.525,
+  "interaction_degree": 4,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.3631
+ },
+ {
+  "id": "84095720f601",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.core.Parameter.get_error_hint",
+  "related_symbols": [
+   "click.core.Parameter"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 2865,
+    "text": "return \" / \".join(f\"'{x}'\" for x in hint_list)"
+   }
+  ],
+  "summary": "core.Parameter.get_error_hint hard-codes ' / '",
+  "trend_weight": 0.55,
+  "interaction_degree": 4,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.3613
+ },
+ {
+  "id": "6acf3aa70209",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.types.Choice.get_metavar",
+  "related_symbols": [
+   "click.types.Choice"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/types.py",
+    "line": 431,
+    "text": "choices_str = \"|\".join([*dict.fromkeys(choice_metavars)])"
+   },
+   {
+    "source": "src/click/types.py",
+    "line": 433,
+    "text": "choices_str = \"|\".join("
+   }
+  ],
+  "summary": "types.Choice.get_metavar hard-codes '|', '|'",
+  "trend_weight": 0.4892,
+  "interaction_degree": 4,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.3487
+ },
+ {
+  "id": "bd77f8d2f7dd",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.core.Parameter.make_metavar",
+  "related_symbols": [
+   "click.core.Parameter"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 2468,
+    "text": "metavar += \"...\""
+   }
+  ],
+  "summary": "core.Parameter.make_metavar hard-codes '...'",
+  "trend_weight": 0.55,
+  "interaction_degree": 3,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.3433
+ },
+ {
+  "id": "d78b192751c3",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.types.Choice.get_invalid_choice_message",
+  "related_symbols": [
+   "click.types.Choice"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/types.py",
+    "line": 485,
+    "text": "choices_str = \", \".join(map(repr, self._normalized_mapping(ctx=ctx).values()))"
+   },
+   {
+    "source": "src/click/types.py",
+    "line": 487,
+    "text": "\"{value!r} is not {choice}.\","
+   },
+   {
+    "source": "src/click/types.py",
+    "line": 488,
+    "text": "\"{value!r} is not one of {choices}.\","
+   }
+  ],
+  "summary": "types.Choice.get_invalid_choice_message hard-codes ', ', '{value!r} is not {choice}.', '{value!r} is not one of {choices}.'",
+  "trend_weight": 0.4892,
+  "interaction_degree": 3,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.3426
+ },
+ {
+  "id": "5ef527f6eacd",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.types.File",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "docs/handling-files.md",
+    "line": 84,
+    "text": "will be opened immediately. This will give the user direct feedback when a file cannot be opened. Files opened for"
+   }
+  ],
+  "summary": "click.types.File: will be opened immediately. This will give the user direct feedback when a file cannot be opened. Files opened for",
+  "trend_weight": 0.2892,
+  "interaction_degree": 13,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.3399
+ },
+ {
+  "id": "aa63c35c711a",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.termui.prompt",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/termui.py",
+    "line": 256,
+    "text": "confirmation_prompt = _(\"Repeat for confirmation\")"
+   },
+   {
+    "source": "src/click/termui.py",
+    "line": 275,
+    "text": "echo(_(\"Error: {message}\").format(message=message), err=err)"
+   },
+   {
+    "source": "src/click/termui.py",
+    "line": 286,
+    "text": "echo(_(\"Error: The two entered values do not match.\"), err=err)"
+   }
+  ],
+  "summary": "termui.prompt hard-codes 'Repeat for confirmation', 'Error: {message}', 'Error: The two entered values do not match.'",
+  "trend_weight": 0.1321,
+  "interaction_degree": 20,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.3332
+ },
+ {
+  "id": "388a402bec50",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.types.Choice.get_missing_message",
+  "related_symbols": [
+   "click.types.Choice"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/types.py",
+    "line": 450,
+    "text": "return _(\"Choose from:\\n\\t{choices}\").format("
+   },
+   {
+    "source": "src/click/types.py",
+    "line": 451,
+    "text": "choices=\",\\n\\t\".join(self._normalized_mapping(ctx=ctx).values())"
+   }
+  ],
+  "summary": "types.Choice.get_missing_message hard-codes 'Choose from:\\n\\t{choices}', ',\\n\\t'",
+  "trend_weight": 0.4892,
+  "interaction_degree": 3,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.3308
+ },
+ {
+  "id": "d9b7e106e126",
+  "heuristic": "asymmetry",
+  "primary_symbol": "click.exceptions.UsageError",
+  "related_symbols": [
+   "click.exceptions.ClickException",
+   "click.exceptions.FileError"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/exceptions.py",
+    "line": 348,
+    "text": "def __init__(self, filename: str, hint: str | None = None) -> None:"
+   },
+   {
+    "source": "src/click/exceptions.py",
+    "line": 348,
+    "text": "def __init__(self, filename: str, hint: str | None = None) -> None:"
+   }
+  ],
+  "summary": "UsageError lacks filename, hint that its siblings FileError have",
+  "trend_weight": 0.1446,
+  "interaction_degree": 19,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.3225
+ },
+ {
+  "id": "e8a089ee7f4a",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.utils.echo",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "docs/wincmd.md",
+    "line": 45,
+    "text": "- On Windows 7 and below, there is a limitation where at most 64k characters can be written in one call in binary mode."
+   },
+   {
+    "source": "docs/wincmd.md",
+    "line": 46,
+    "text": "In this situation, `sys.stdout` and `sys.stderr` are replaced with wrappers that work around the limitation."
+   }
+  ],
+  "summary": "click.utils.echo: - On Windows 7 and below, there is a limitation where at most 64k characters can be written in one call in binary mode.",
+  "trend_weight": 0.008,
+  "interaction_degree": 33,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.3106
+ },
+ {
+  "id": "25c9ce4c2eab",
+  "heuristic": "asymmetry",
+  "primary_symbol": "click.exceptions.BadParameter",
+  "related_symbols": [
+   "click.exceptions.BadOptionUsage",
+   "click.exceptions.NoSuchCommand",
+   "click.exceptions.NoSuchOption",
+   "click.exceptions.UsageError"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/exceptions.py",
+    "line": 317,
+    "text": "self, option_name: str, message: str, ctx: Context | None = None"
+   },
+   {
+    "source": "src/click/exceptions.py",
+    "line": 281,
+    "text": "possibilities: cabc.Iterable[str] | None = None,"
+   }
+  ],
+  "summary": "BadParameter lacks option_name, possibilities that its siblings BadOptionUsage, NoSuchCommand, NoSuchOption have",
+  "trend_weight": 0.2446,
+  "interaction_degree": 9,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.3067
+ },
+ {
+  "id": "2176bc7339a7",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.types.DateTime.convert",
+  "related_symbols": [
+   "click.types.DateTime"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/types.py",
+    "line": 578,
+    "text": "formats_str = \", \".join(map(repr, self.formats))"
+   },
+   {
+    "source": "src/click/types.py",
+    "line": 581,
+    "text": "\"{value!r} does not match the format {format}.\","
+   },
+   {
+    "source": "src/click/types.py",
+    "line": 582,
+    "text": "\"{value!r} does not match the formats {formats}.\","
+   }
+  ],
+  "summary": "types.DateTime.convert hard-codes ', ', '{value!r} does not match the format {format}.', '{value!r} does not match the formats {formats}.'",
+  "trend_weight": 0.3891,
+  "interaction_degree": 3,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.3025
+ },
+ {
+  "id": "12de704fed29",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.testing.Result.stdout",
+  "related_symbols": [
+   "click.testing.Result"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/testing.py",
+    "line": 298,
+    "text": "\"\\r\\n\", \"\\n\""
+   }
+  ],
+  "summary": "testing.Result.stdout hard-codes '\\r\\n', '\\n'",
+  "trend_weight": 0.1285,
+  "interaction_degree": 18,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.3002
+ },
+ {
+  "id": "8de9730e3ad0",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.utils.echo",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/utils.py",
+    "line": 308,
+    "text": "out += \"\\n\""
+   }
+  ],
+  "summary": "utils.echo hard-codes '\\n'",
+  "trend_weight": 0.008,
+  "interaction_degree": 33,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2988
+ },
+ {
+  "id": "15ce35a489ed",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.formatting.HelpFormatter.write_dl",
+  "related_symbols": [
+   "click.formatting.HelpFormatter"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/formatting.py",
+    "line": 245,
+    "text": "if len(widths) != 2:"
+   },
+   {
+    "source": "src/click/formatting.py",
+    "line": 253,
+    "text": "self.write(\"\\n\")"
+   },
+   {
+    "source": "src/click/formatting.py",
+    "line": 256,
+    "text": "self.write(\" \" * (first_col - term_len(first)))"
+   },
+   {
+    "source": "src/click/formatting.py",
+    "line": 258,
+    "text": "self.write(\"\\n\")"
+   },
+   {
+    "source": "src/click/formatting.py",
+    "line": 259,
+    "text": "self.write(\" \" * (first_col + self.current_indent))"
+   },
+   {
+    "source": "src/click/formatting.py",
+    "line": 261,
+    "text": "text_width = max(self.width - first_col - 2, 10)"
+   },
+   {
+    "source": "src/click/formatting.py",
+    "line": 271,
+    "text": "self.write(\"\\n\")"
+   }
+  ],
+  "summary": "formatting.HelpFormatter.write_dl hard-codes 2, '\\n', ' ', '\\n', ' '",
+  "trend_weight": 0.0723,
+  "interaction_degree": 9,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2966
+ },
+ {
+  "id": "3a25337a0a7c",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.decorators.version_option",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/decorators.py",
+    "line": 480,
+    "text": "message = _(\"%(prog)s, version %(version)s\")"
+   },
+   {
+    "source": "src/click/decorators.py",
+    "line": 497,
+    "text": "package_name = package_name.partition(\".\")[0]"
+   },
+   {
+    "source": "src/click/decorators.py",
+    "line": 549,
+    "text": "param_decls = (\"--version\",)"
+   }
+  ],
+  "summary": "decorators.version_option hard-codes '%(prog)s, version %(version)s', '.', '--version'",
+  "trend_weight": 0.2368,
+  "interaction_degree": 6,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2866
+ },
+ {
+  "id": "4eb68c09ad78",
+  "heuristic": "composition_gap",
+  "primary_symbol": "click.testing.CliRunner.__init__",
+  "related_symbols": [
+   "click.testing.CliRunner"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/testing.py",
+    "line": 371,
+    "text": "if capture == \"fd\" and sys.platform == \"win32\":"
+   },
+   {
+    "source": "src/click/testing.py",
+    "line": 372,
+    "text": "raise ValueError("
+   }
+  ],
+  "summary": "testing.CliRunner.__init__: capture, platform, sys cannot be combined: \"capture={} is not supported on Windows. Use 'sys'.\"",
+  "trend_weight": 0.6285,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2749
+ },
+ {
+  "id": "998fb8a33123",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.testing.CliRunner.__init__",
+  "related_symbols": [
+   "click.testing.CliRunner"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/testing.py",
+    "line": 367,
+    "text": "if capture not in {\"sys\", \"fd\"}:"
+   },
+   {
+    "source": "src/click/testing.py",
+    "line": 371,
+    "text": "if capture == \"fd\" and sys.platform == \"win32\":"
+   }
+  ],
+  "summary": "testing.CliRunner.__init__ hard-codes 'fd', 'fd'",
+  "trend_weight": 0.6285,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2749
+ },
+ {
+  "id": "bf14145afcda",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.formatting.HelpFormatter.write_usage",
+  "related_symbols": [
+   "click.formatting.HelpFormatter"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/formatting.py",
+    "line": 167,
+    "text": "prefix = \"{usage} \".format(usage=_(\"Usage:\"))"
+   },
+   {
+    "source": "src/click/formatting.py",
+    "line": 176,
+    "text": "self.write(usage_prefix.rstrip(\" \"))"
+   },
+   {
+    "source": "src/click/formatting.py",
+    "line": 177,
+    "text": "self.write(\"\\n\")"
+   },
+   {
+    "source": "src/click/formatting.py",
+    "line": 180,
+    "text": "if text_width >= (term_len(usage_prefix) + 20):"
+   },
+   {
+    "source": "src/click/formatting.py",
+    "line": 182,
+    "text": "indent = \" \" * term_len(usage_prefix)"
+   },
+   {
+    "source": "src/click/formatting.py",
+    "line": 194,
+    "text": "self.write(\"\\n\")"
+   },
+   {
+    "source": "src/click/formatting.py",
+    "line": 195,
+    "text": "indent = \" \" * (max(self.current_indent, term_len(prefix)) + 4)"
+   },
+   {
+    "source": "src/click/formatting.py",
+    "line": 202,
+    "text": "self.write(\"\\n\")"
+   }
+  ],
+  "summary": "formatting.HelpFormatter.write_usage hard-codes '{usage} ', 'Usage:', ' ', '\\n', 20",
+  "trend_weight": 0.0723,
+  "interaction_degree": 5,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2672
+ },
+ {
+  "id": "8949059b87c6",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.decorators.help_option",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/decorators.py",
+    "line": 617,
+    "text": "param_decls = (\"--help\",)"
+   }
+  ],
+  "summary": "decorators.help_option hard-codes '--help'",
+  "trend_weight": 0.1867,
+  "interaction_degree": 8,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2633
+ },
+ {
+  "id": "bd15ec38f4ea",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.testing.Result.stderr",
+  "related_symbols": [
+   "click.testing.Result"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/testing.py",
+    "line": 309,
+    "text": "\"\\r\\n\", \"\\n\""
+   }
+  ],
+  "summary": "testing.Result.stderr hard-codes '\\r\\n', '\\n'",
+  "trend_weight": 0.1285,
+  "interaction_degree": 11,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2632
+ },
+ {
+  "id": "515b749b3a81",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.types.FloatRange",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/types.py",
+    "line": 785,
+    "text": "boundary instead of failing. This is not supported if either"
+   }
+  ],
+  "summary": "click.types.FloatRange: boundary instead of failing. This is not supported if either",
+  "trend_weight": 0.3891,
+  "interaction_degree": 2,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2558
+ },
+ {
+  "id": "82aa21c795e3",
+  "heuristic": "asymmetry",
+  "primary_symbol": "click.exceptions.NoSuchCommand",
+  "related_symbols": [
+   "click.exceptions.BadOptionUsage",
+   "click.exceptions.NoSuchOption",
+   "click.exceptions.UsageError"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/exceptions.py",
+    "line": 317,
+    "text": "self, option_name: str, message: str, ctx: Context | None = None"
+   }
+  ],
+  "summary": "NoSuchCommand lacks option_name that its siblings BadOptionUsage, NoSuchOption have",
+  "trend_weight": 0.2446,
+  "interaction_degree": 5,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2538
+ },
+ {
+  "id": "4efd8da65936",
+  "heuristic": "recipe",
+  "primary_symbol": "click.shell_completion.ShellComplete",
+  "related_symbols": [
+   "click.shell_completion.ShellComplete.format_completion",
+   "click.shell_completion.ShellComplete.get_completion_args"
+  ],
+  "evidence": [
+   {
+    "source": "docs/shell-completion.md",
+    "line": 243,
+    "text": "class MyshComplete(ShellComplete):"
+   },
+   {
+    "source": "docs/shell-completion.md",
+    "line": 246,
+    "text": "def get_completion_args(self):"
+   },
+   {
+    "source": "docs/shell-completion.md",
+    "line": 262,
+    "text": "class MyshComplete(ShellComplete):"
+   },
+   {
+    "source": "docs/shell-completion.md",
+    "line": 265,
+    "text": "def format_completion(self, item):"
+   }
+  ],
+  "summary": "docs (docs/shell-completion.md) subclass ShellComplete and override get_completion_args",
+  "trend_weight": 0.0301,
+  "interaction_degree": 10,
+  "novelty_risk": "high",
+  "message_only": false,
+  "score": 0.2521
+ },
+ {
+  "id": "cc619d1510c2",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.types.BoolParamType.convert",
+  "related_symbols": [
+   "click.types.BoolParamType"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/types.py",
+    "line": 877,
+    "text": "\"{value!r} is not a valid boolean. Recognized values: {states}\""
+   },
+   {
+    "source": "src/click/types.py",
+    "line": 878,
+    "text": ").format(value=value, states=\", \".join(sorted(self.bool_states))),"
+   }
+  ],
+  "summary": "types.BoolParamType.convert hard-codes '{value!r} is not a valid boolean. Recognized values: {states}', ', '",
+  "trend_weight": 0.2892,
+  "interaction_degree": 3,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2508
+ },
+ {
+  "id": "6a476cc3877b",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.decorators.custom_version_option",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/decorators.py",
+    "line": 591,
+    "text": "param_decls = (\"--version\",)"
+   }
+  ],
+  "summary": "decorators.custom_version_option hard-codes '--version'",
+  "trend_weight": 0.2368,
+  "interaction_degree": 5,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2507
+ },
+ {
+  "id": "b4aa88a2070f",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.core.Command.invoke",
+  "related_symbols": [
+   "click.core.Command"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 1406,
+    "text": "\"DeprecationWarning: The command {name!r} is deprecated.{extra_message}\""
+   }
+  ],
+  "summary": "core.Command.invoke hard-codes 'DeprecationWarning: The command {name!r} is deprecated.{extra_message}'",
+  "trend_weight": 0.825,
+  "interaction_degree": 6,
+  "novelty_risk": "low",
+  "message_only": true,
+  "score": 0.2492
+ },
+ {
+  "id": "b4543a51d2ae",
+  "heuristic": "asymmetry",
+  "primary_symbol": "click.exceptions.NoArgsIsHelpError",
+  "related_symbols": [
+   "click.exceptions.BadOptionUsage",
+   "click.exceptions.NoSuchCommand",
+   "click.exceptions.NoSuchOption",
+   "click.exceptions.UsageError"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/exceptions.py",
+    "line": 317,
+    "text": "self, option_name: str, message: str, ctx: Context | None = None"
+   },
+   {
+    "source": "src/click/exceptions.py",
+    "line": 281,
+    "text": "possibilities: cabc.Iterable[str] | None = None,"
+   }
+  ],
+  "summary": "NoArgsIsHelpError lacks option_name, possibilities that its siblings BadOptionUsage, NoSuchCommand, NoSuchOption have",
+  "trend_weight": 0.1446,
+  "interaction_degree": 7,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2487
+ },
+ {
+  "id": "c348454d43ab",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.testing.Result.output",
+  "related_symbols": [
+   "click.testing.Result"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/testing.py",
+    "line": 291,
+    "text": "\"\\r\\n\", \"\\n\""
+   }
+  ],
+  "summary": "testing.Result.output hard-codes '\\r\\n', '\\n'",
+  "trend_weight": 0.1285,
+  "interaction_degree": 9,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2485
+ },
+ {
+  "id": "20c30811df1c",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.formatting.wrap_text",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/formatting.py",
+    "line": 101,
+    "text": "with wrapper.extra_indent(\" \" * indent):"
+   },
+   {
+    "source": "src/click/formatting.py",
+    "line": 107,
+    "text": "return \"\\n\\n\".join(rv)"
+   }
+  ],
+  "summary": "formatting.wrap_text hard-codes ' ', '\\n\\n'",
+  "trend_weight": 0.0723,
+  "interaction_degree": 9,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2378
+ },
+ {
+  "id": "cff331bb531a",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.termui.confirm",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/termui.py",
+    "line": 325,
+    "text": "\"y/n\" if default is None else (\"Y/n\" if default else \"y/N\"),"
+   },
+   {
+    "source": "src/click/termui.py",
+    "line": 333,
+    "text": "if value in (\"y\", \"yes\"):"
+   },
+   {
+    "source": "src/click/termui.py",
+    "line": 335,
+    "text": "elif value in (\"n\", \"no\"):"
+   },
+   {
+    "source": "src/click/termui.py",
+    "line": 340,
+    "text": "echo(_(\"Error: invalid input\"), err=err)"
+   }
+  ],
+  "summary": "termui.confirm hard-codes 'y/n', 'Y/n', 'y/N', 'y', 'n'",
+  "trend_weight": 0.0321,
+  "interaction_degree": 8,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2367
+ },
+ {
+  "id": "c98168323594",
+  "heuristic": "asymmetry",
+  "primary_symbol": "click.exceptions.BadOptionUsage",
+  "related_symbols": [
+   "click.exceptions.NoSuchCommand",
+   "click.exceptions.NoSuchOption",
+   "click.exceptions.UsageError"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/exceptions.py",
+    "line": 281,
+    "text": "possibilities: cabc.Iterable[str] | None = None,"
+   }
+  ],
+  "summary": "BadOptionUsage lacks possibilities that its siblings NoSuchCommand, NoSuchOption have",
+  "trend_weight": 0.1946,
+  "interaction_degree": 5,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2338
+ },
+ {
+  "id": "782e93d4322a",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.types.File.resolve_lazy_flag",
+  "related_symbols": [
+   "click.types.File"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/types.py",
+    "line": 978,
+    "text": "if os.fspath(value) == \"-\":"
+   },
+   {
+    "source": "src/click/types.py",
+    "line": 980,
+    "text": "elif \"w\" in self.mode:"
+   }
+  ],
+  "summary": "types.File.resolve_lazy_flag hard-codes '-', 'w'",
+  "trend_weight": 0.2892,
+  "interaction_degree": 2,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2276
+ },
+ {
+  "id": "0775bd44062a",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.exceptions.UsageError.show",
+  "related_symbols": [
+   "click.exceptions.UsageError"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/exceptions.py",
+    "line": 99,
+    "text": "hint = _(\"Try '{command} {option}' for help.\").format("
+   },
+   {
+    "source": "src/click/exceptions.py",
+    "line": 108,
+    "text": "_(\"Error: {message}\").format(message=self.format_message()),"
+   }
+  ],
+  "summary": "exceptions.UsageError.show hard-codes \"Try '{command} {option}' for help.\", 'Error: {message}'",
+  "trend_weight": 0.1446,
+  "interaction_degree": 5,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2256
+ },
+ {
+  "id": "8feeb3e33211",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.decorators.confirmation_option",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/decorators.py",
+    "line": 394,
+    "text": "param_decls = (\"--yes\",)"
+   }
+  ],
+  "summary": "decorators.confirmation_option hard-codes '--yes'",
+  "trend_weight": 0.1867,
+  "interaction_degree": 4,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.216
+ },
+ {
+  "id": "e70453035b90",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.types.ParamType.convert",
+  "related_symbols": [
+   "click.types.ParamType"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/types.py",
+    "line": 192,
+    "text": "If the value cannot be converted, call :meth:`fail` with a"
+   }
+  ],
+  "summary": "click.types.ParamType.convert: If the value cannot be converted, call :meth:`fail` with a",
+  "trend_weight": 0.2892,
+  "interaction_degree": 2,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2159
+ },
+ {
+  "id": "135997332a3d",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.core.Parameter.handle_parse_result",
+  "related_symbols": [
+   "click.core.Parameter"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/core.py",
+    "line": 2800,
+    "text": "\"DeprecationWarning: The {param_type} {name!r} is deprecated.\""
+   }
+  ],
+  "summary": "core.Parameter.handle_parse_result hard-codes 'DeprecationWarning: The {param_type} {name!r} is deprecated.{extra_message}'",
+  "trend_weight": 0.55,
+  "interaction_degree": 10,
+  "novelty_risk": "low",
+  "message_only": true,
+  "score": 0.2124
+ },
+ {
+  "id": "b39b52f759a0",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.types.Choice.__repr__",
+  "related_symbols": [
+   "click.types.Choice"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/types.py",
+    "line": 493,
+    "text": "return _(\"Choice({choices})\").format(choices=list(self.choices))"
+   }
+  ],
+  "summary": "types.Choice.__repr__ hard-codes 'Choice({choices})'",
+  "trend_weight": 0.4892,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.2074
+ },
+ {
+  "id": "0e553c9a5712",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.exceptions.FileError",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/exceptions.py",
+    "line": 343,
+    "text": "\"\"\"Raised if a file cannot be opened.\"\"\""
+   }
+  ],
+  "summary": "click.exceptions.FileError: \"\"\"Raised if a file cannot be opened.\"\"\"",
+  "trend_weight": 0.1446,
+  "interaction_degree": 4,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1991
+ },
+ {
+  "id": "c1a43c261a32",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.exceptions.ClickException.show",
+  "related_symbols": [
+   "click.exceptions.ClickException"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/exceptions.py",
+    "line": 62,
+    "text": "_(\"Error: {message}\").format(message=self.format_message()),"
+   }
+  ],
+  "summary": "exceptions.ClickException.show hard-codes 'Error: {message}'",
+  "trend_weight": 0.1446,
+  "interaction_degree": 4,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1991
+ },
+ {
+  "id": "c1b04d48cb4f",
+  "heuristic": "asymmetry",
+  "primary_symbol": "click.exceptions.FileError",
+  "related_symbols": [
+   "click.exceptions.ClickException",
+   "click.exceptions.UsageError"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/exceptions.py",
+    "line": 82,
+    "text": "def __init__(self, message: str, ctx: Context | None = None) -> None:"
+   }
+  ],
+  "summary": "FileError lacks ctx that its siblings UsageError have",
+  "trend_weight": 0.1446,
+  "interaction_degree": 4,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1991
+ },
+ {
+  "id": "749943d72e41",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.formatting.HelpFormatter.write_text",
+  "related_symbols": [
+   "click.formatting.HelpFormatter"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/formatting.py",
+    "line": 217,
+    "text": "indent = \" \" * self.current_indent"
+   },
+   {
+    "source": "src/click/formatting.py",
+    "line": 227,
+    "text": "self.write(\"\\n\")"
+   }
+  ],
+  "summary": "formatting.HelpFormatter.write_text hard-codes ' ', '\\n'",
+  "trend_weight": 0.0723,
+  "interaction_degree": 5,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1967
+ },
+ {
+  "id": "504a36c00292",
+  "heuristic": "asymmetry",
+  "primary_symbol": "click.exceptions.BadArgumentUsage",
+  "related_symbols": [
+   "click.exceptions.BadOptionUsage",
+   "click.exceptions.NoSuchCommand",
+   "click.exceptions.NoSuchOption",
+   "click.exceptions.UsageError"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/exceptions.py",
+    "line": 317,
+    "text": "self, option_name: str, message: str, ctx: Context | None = None"
+   },
+   {
+    "source": "src/click/exceptions.py",
+    "line": 281,
+    "text": "possibilities: cabc.Iterable[str] | None = None,"
+   }
+  ],
+  "summary": "BadArgumentUsage lacks option_name, possibilities that its siblings BadOptionUsage, NoSuchCommand, NoSuchOption have",
+  "trend_weight": 0.1446,
+  "interaction_degree": 3,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1929
+ },
+ {
+  "id": "b0f6a203a807",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.types.DateTime.__init__",
+  "related_symbols": [
+   "click.types.DateTime"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/types.py",
+    "line": 549,
+    "text": "\"%Y-%m-%d\","
+   },
+   {
+    "source": "src/click/types.py",
+    "line": 550,
+    "text": "\"%Y-%m-%dT%H:%M:%S\","
+   },
+   {
+    "source": "src/click/types.py",
+    "line": 551,
+    "text": "\"%Y-%m-%d %H:%M:%S\","
+   }
+  ],
+  "summary": "types.DateTime.__init__ hard-codes '%Y-%m-%d', '%Y-%m-%dT%H:%M:%S', '%Y-%m-%d %H:%M:%S'",
+  "trend_weight": 0.3891,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1909
+ },
+ {
+  "id": "541bbc155db8",
+  "heuristic": "composition_gap",
+  "primary_symbol": "click.types.FloatRange.__init__",
+  "related_symbols": [
+   "click.types.FloatRange"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/types.py",
+    "line": 806,
+    "text": "if (min_open or max_open) and clamp:"
+   },
+   {
+    "source": "src/click/types.py",
+    "line": 807,
+    "text": "raise TypeError(\"Clamping is not supported for open bounds.\")"
+   }
+  ],
+  "summary": "types.FloatRange.__init__: clamp, max_open, min_open cannot be combined: 'Clamping is not supported for open bounds.'",
+  "trend_weight": 0.3891,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1792
+ },
+ {
+  "id": "62bd901f3619",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.formatting.HelpFormatter.write_paragraph",
+  "related_symbols": [
+   "click.formatting.HelpFormatter"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/formatting.py",
+    "line": 211,
+    "text": "self.write(\"\\n\")"
+   }
+  ],
+  "summary": "formatting.HelpFormatter.write_paragraph hard-codes '\\n'",
+  "trend_weight": 0.0723,
+  "interaction_degree": 4,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1702
+ },
+ {
+  "id": "1632cee262ed",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.formatting.join_options",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/formatting.py",
+    "line": 314,
+    "text": "if prefix == \"/\":"
+   },
+   {
+    "source": "src/click/formatting.py",
+    "line": 320,
+    "text": "return \", \".join(x[1] for x in rv), any_prefix_is_slash"
+   }
+  ],
+  "summary": "formatting.join_options hard-codes '/', ', '",
+  "trend_weight": 0.0723,
+  "interaction_degree": 3,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.164
+ },
+ {
+  "id": "90477d5aed3e",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.exceptions.MissingParameter.format_message",
+  "related_symbols": [
+   "click.exceptions.MissingParameter"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/exceptions.py",
+    "line": 214,
+    "text": "missing = _(\"Missing argument\")"
+   },
+   {
+    "source": "src/click/exceptions.py",
+    "line": 216,
+    "text": "missing = _(\"Missing option\")"
+   },
+   {
+    "source": "src/click/exceptions.py",
+    "line": 218,
+    "text": "missing = _(\"Missing parameter\")"
+   },
+   {
+    "source": "src/click/exceptions.py",
+    "line": 220,
+    "text": "missing = _(\"Missing {param_type}\").format(param_type=param_type)"
+   }
+  ],
+  "summary": "exceptions.MissingParameter.format_message hard-codes 'Missing argument', 'Missing option', 'Missing parameter', 'Missing {param_type}'",
+  "trend_weight": 0.1446,
+  "interaction_degree": 1,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1607
+ },
+ {
+  "id": "a25f4abf155b",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.shell_completion.shell_complete",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/shell_completion.py",
+    "line": 38,
+    "text": "shell, _, instruction = instruction.partition(\"_\")"
+   }
+  ],
+  "summary": "shell_completion.shell_complete hard-codes '_'",
+  "trend_weight": 0.0301,
+  "interaction_degree": 4,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1533
+ },
+ {
+  "id": "4eb08d1158d5",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.decorators.password_option",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/decorators.py",
+    "line": 413,
+    "text": "param_decls = (\"--password\",)"
+   }
+  ],
+  "summary": "decorators.password_option hard-codes '--password'",
+  "trend_weight": 0.1867,
+  "interaction_degree": 1,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1422
+ },
+ {
+  "id": "0889cd2a08fe",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click._termui_impl._tempfilepager",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/_termui_impl.py",
+    "line": 648,
+    "text": "# On Windows, NamedTemporaryFile cannot be opened by another process"
+   }
+  ],
+  "summary": "click._termui_impl._tempfilepager: # On Windows, NamedTemporaryFile cannot be opened by another process",
+  "trend_weight": 0.0,
+  "interaction_degree": 4,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1413
+ },
+ {
+  "id": "87b53da21e1d",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click._termui_impl.Editor",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/_termui_impl.py",
+    "line": 744,
+    "text": "# We cannot know whether or not the type expected is str or bytes when None"
+   }
+  ],
+  "summary": "click._termui_impl.Editor: # We cannot know whether or not the type expected is str or bytes when None",
+  "trend_weight": 0.0,
+  "interaction_degree": 4,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1413
+ },
+ {
+  "id": "40d1ea41e18a",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.types.ParamType.__class_getitem__",
+  "related_symbols": [
+   "click.types.ParamType"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/types.py",
+    "line": 119,
+    "text": "# Checkers cannot see Generic.__class_getitem__ through super()."
+   }
+  ],
+  "summary": "click.types.ParamType.__class_getitem__: # Checkers cannot see Generic.__class_getitem__ through super().",
+  "trend_weight": 0.2892,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1274
+ },
+ {
+  "id": "91b74d018fac",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.types._NumberRangeBase._clamp",
+  "related_symbols": [
+   "click.types._NumberRangeBase"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/types.py",
+    "line": 701,
+    "text": "# Covariant type variables cannot be used in input positions, so we use a"
+   }
+  ],
+  "summary": "click.types._NumberRangeBase._clamp: # Covariant type variables cannot be used in input positions, so we use a",
+  "trend_weight": 0.2892,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1274
+ },
+ {
+  "id": "ed65b588eac8",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.exceptions.FileError.__init__",
+  "related_symbols": [
+   "click.exceptions.FileError"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/exceptions.py",
+    "line": 350,
+    "text": "hint = _(\"unknown error\")"
+   }
+  ],
+  "summary": "exceptions.FileError.__init__ hard-codes 'unknown error'",
+  "trend_weight": 0.1446,
+  "interaction_degree": 1,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1254
+ },
+ {
+  "id": "84e9aa623c93",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.termui.edit",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/termui.py",
+    "line": 867,
+    "text": "If the editor cannot be opened a :exc:`UsageError` is raised."
+   },
+   {
+    "source": "src/click/termui.py",
+    "line": 898,
+    "text": "instead if multiple files cannot be managed at once or"
+   }
+  ],
+  "summary": "click.termui.edit: If the editor cannot be opened a :exc:`UsageError` is raised.",
+  "trend_weight": 0.0321,
+  "interaction_degree": 2,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1248
+ },
+ {
+  "id": "a950d782139f",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.termui.progressbar",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/termui.py",
+    "line": 475,
+    "text": "Note: The progress bar is currently designed for use cases where the"
+   },
+   {
+    "source": "src/click/termui.py",
+    "line": 527,
+    "text": "automatically disabled if the length cannot be"
+   }
+  ],
+  "summary": "click.termui.progressbar: Note: The progress bar is currently designed for use cases where the",
+  "trend_weight": 0.0321,
+  "interaction_degree": 2,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1248
+ },
+ {
+  "id": "e6ef2a4a58c3",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click._termui_impl._pipepager",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/_termui_impl.py",
+    "line": 570,
+    "text": "# ``_pager_contextmanager`` currently routes every Windows invocation"
+   }
+  ],
+  "summary": "click._termui_impl._pipepager: # ``_pager_contextmanager`` currently routes every Windows invocation",
+  "trend_weight": 0.0,
+  "interaction_degree": 3,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1233
+ },
+ {
+  "id": "466b367816a1",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.types.Tuple.convert",
+  "related_symbols": [
+   "click.types.Tuple"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/types.py",
+    "line": 1298,
+    "text": "\"{len_type} values are required, but {len_value} was given.\","
+   },
+   {
+    "source": "src/click/types.py",
+    "line": 1299,
+    "text": "\"{len_type} values are required, but {len_value} were given.\","
+   }
+  ],
+  "summary": "types.Tuple.convert hard-codes '{len_type} values are required, but {len_value} was given.', '{len_type} values are required, but {len_value} were given.'",
+  "trend_weight": 0.2892,
+  "interaction_degree": 2,
+  "novelty_risk": "low",
+  "message_only": true,
+  "score": 0.1138
+ },
+ {
+  "id": "a60d7cbb1191",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.termui.clear",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/termui.py",
+    "line": 613,
+    "text": "echo(\"\\033[2J\\033[1;1H\", nl=False)"
+   }
+  ],
+  "summary": "termui.clear hard-codes '\\x1b[2J\\x1b[1;1H'",
+  "trend_weight": 0.0321,
+  "interaction_degree": 2,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.113
+ },
+ {
+  "id": "8cdf57e6dc00",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.shell_completion.ShellComplete.complete",
+  "related_symbols": [
+   "click.shell_completion.ShellComplete"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/shell_completion.py",
+    "line": 385,
+    "text": "return \"\\n\".join(out)"
+   }
+  ],
+  "summary": "shell_completion.ShellComplete.complete hard-codes '\\n'",
+  "trend_weight": 0.0301,
+  "interaction_degree": 2,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1122
+ },
+ {
+  "id": "c8be184b785f",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.formatting.HelpFormatter.__init__",
+  "related_symbols": [
+   "click.formatting.HelpFormatter"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/formatting.py",
+    "line": 135,
+    "text": "max_width = 80"
+   },
+   {
+    "source": "src/click/formatting.py",
+    "line": 141,
+    "text": "width = max(min(shutil.get_terminal_size().columns, max_width) - 2, 50)"
+   }
+  ],
+  "summary": "formatting.HelpFormatter.__init__ hard-codes 80, 50, 2",
+  "trend_weight": 0.0723,
+  "interaction_degree": 1,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.1082
+ },
+ {
+  "id": "b56afb99404b",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.types.UUIDParameterType.convert",
+  "related_symbols": [
+   "click.types.UUIDParameterType"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/types.py",
+    "line": 903,
+    "text": "_(\"{value!r} is not a valid UUID.\").format(value=value), param, ctx"
+   }
+  ],
+  "summary": "types.UUIDParameterType.convert hard-codes '{value!r} is not a valid UUID.'",
+  "trend_weight": 0.2892,
+  "interaction_degree": 2,
+  "novelty_risk": "low",
+  "message_only": true,
+  "score": 0.1079
+ },
+ {
+  "id": "8a42366630fb",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.exceptions.NoSuchCommand.__init__",
+  "related_symbols": [
+   "click.exceptions.NoSuchCommand"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/exceptions.py",
+    "line": 285,
+    "text": "message = _(\"No such command {name!r}.\").format(name=command_name)"
+   }
+  ],
+  "summary": "exceptions.NoSuchCommand.__init__ hard-codes 'No such command {name!r}.'",
+  "trend_weight": 0.2446,
+  "interaction_degree": 2,
+  "novelty_risk": "low",
+  "message_only": true,
+  "score": 0.099
+ },
+ {
+  "id": "2405ba5be028",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.shell_completion.ZshComplete.format_completion",
+  "related_symbols": [
+   "click.shell_completion.ZshComplete"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/shell_completion.py",
+    "line": 466,
+    "text": "help_ = item.help or \"_\""
+   },
+   {
+    "source": "src/click/shell_completion.py",
+    "line": 475,
+    "text": "value = item.value.replace(\":\", r\"\\:\") if help_ != \"_\" else item.value"
+   }
+  ],
+  "summary": "shell_completion.ZshComplete.format_completion hard-codes '_', '_', ':', '\\\\:'",
+  "trend_weight": 0.0301,
+  "interaction_degree": 1,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.0914
+ },
+ {
+  "id": "a36ab6dbbe3a",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.shell_completion.PowerShellComplete.format_completion",
+  "related_symbols": [
+   "click.shell_completion.PowerShellComplete"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/shell_completion.py",
+    "line": 544,
+    "text": "help_ = item.help.replace(\"\\r\", \" \").replace(\"\\n\", \" \")"
+   },
+   {
+    "source": "src/click/shell_completion.py",
+    "line": 546,
+    "text": "help_ = \"_\""
+   }
+  ],
+  "summary": "shell_completion.PowerShellComplete.format_completion hard-codes '\\n', ' ', '\\r', ' ', '_'",
+  "trend_weight": 0.0301,
+  "interaction_degree": 1,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.0914
+ },
+ {
+  "id": "4fa9a48ca448",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.exceptions.BadParameter.format_message",
+  "related_symbols": [
+   "click.exceptions.BadParameter"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/exceptions.py",
+    "line": 152,
+    "text": "return _(\"Invalid value: {message}\").format(message=self.message)"
+   },
+   {
+    "source": "src/click/exceptions.py",
+    "line": 154,
+    "text": "return _(\"Invalid value for {param_hint}: {message}\").format("
+   }
+  ],
+  "summary": "exceptions.BadParameter.format_message hard-codes 'Invalid value: {message}', 'Invalid value for {param_hint}: {message}'",
+  "trend_weight": 0.2446,
+  "interaction_degree": 1,
+  "novelty_risk": "low",
+  "message_only": true,
+  "score": 0.0886
+ },
+ {
+  "id": "c2fb04715ebe",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.utils.get_app_dir",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/utils.py",
+    "line": 507,
+    "text": "folder = os.path.expanduser(\"~\")"
+   },
+   {
+    "source": "src/click/utils.py",
+    "line": 513,
+    "text": "os.path.expanduser(\"~/Library/Application Support\"), app_name"
+   }
+  ],
+  "summary": "utils.get_app_dir hard-codes '~', '~/Library/Application Support'",
+  "trend_weight": 0.008,
+  "interaction_degree": 1,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.0825
+ },
+ {
+  "id": "545dc31f9787",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.shell_completion.ShellComplete.func_name",
+  "related_symbols": [
+   "click.shell_completion.ShellComplete"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/shell_completion.py",
+    "line": 323,
+    "text": "safe_name = re.sub(r\"\\W*\", \"\", self.prog_name.replace(\"-\", \"_\"), flags=re.ASCII)"
+   }
+  ],
+  "summary": "shell_completion.ShellComplete.func_name hard-codes '\\\\W*', '-', '_'",
+  "trend_weight": 0.0301,
+  "interaction_degree": 1,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.0796
+ },
+ {
+  "id": "ab4aec163021",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.shell_completion.FishComplete.format_completion",
+  "related_symbols": [
+   "click.shell_completion.FishComplete"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/shell_completion.py",
+    "line": 510,
+    "text": "help_ = item.help.replace(\"\\n\", \"\\\\n\").replace(\"\\t\", \" \")"
+   }
+  ],
+  "summary": "shell_completion.FishComplete.format_completion hard-codes '\\t', ' ', '\\n', '\\\\n'",
+  "trend_weight": 0.0301,
+  "interaction_degree": 1,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.0796
+ },
+ {
+  "id": "95201c9db2f6",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.exceptions.NoSuchOption.__init__",
+  "related_symbols": [
+   "click.exceptions.NoSuchOption"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/exceptions.py",
+    "line": 249,
+    "text": "message = _(\"No such option {name!r}.\").format(name=option_name)"
+   }
+  ],
+  "summary": "exceptions.NoSuchOption.__init__ hard-codes 'No such option {name!r}.'",
+  "trend_weight": 0.1946,
+  "interaction_degree": 1,
+  "novelty_risk": "low",
+  "message_only": true,
+  "score": 0.0727
+ },
+ {
+  "id": "c6332ff97ab3",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.termui.pause",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/termui.py",
+    "line": 1013,
+    "text": "info = _(\"Press any key to continue...\")"
+   }
+  ],
+  "summary": "termui.pause hard-codes 'Press any key to continue...'",
+  "trend_weight": 0.0321,
+  "interaction_degree": 2,
+  "novelty_risk": "low",
+  "message_only": true,
+  "score": 0.0565
+ },
+ {
+  "id": "76b18814c9df",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "docs:docs/commands.md",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "docs/commands.md",
+    "line": 169,
+    "text": "- It is not possible to nest groups below a chain group."
+   },
+   {
+    "source": "docs/commands.md",
+    "line": 283,
+    "text": "cannot be accessed in the `processor` functions as the files will already"
+   },
+   {
+    "source": "docs/commands.md",
+    "line": 284,
+    "text": "be closed there.  This limitation is unlikely to change because it would"
+   }
+  ],
+  "summary": "docs:docs/commands.md: - It is not possible to nest groups below a chain group.",
+  "trend_weight": 0.0,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.0353
+ },
+ {
+  "id": "ae3a63ee27db",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "docs:docs/why.md",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "docs/why.md",
+    "line": 55,
+    "text": "strong control over your help page; the downside is that due to this it cannot rewrap your output for the current"
+   },
+   {
+    "source": "docs/why.md",
+    "line": 93,
+    "text": "Click cannot even be implemented on top of it."
+   },
+   {
+    "source": "docs/why.md",
+    "line": 102,
+    "text": "people start relying on automatically modified parameters and someone adds a new parameter in the future, the script"
+   }
+  ],
+  "summary": "docs:docs/why.md: strong control over your help page; the downside is that due to this it cannot rewrap your output for the current",
+  "trend_weight": 0.0,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.0353
+ },
+ {
+  "id": "359a338d7f37",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.exceptions.MissingParameter.__str__",
+  "related_symbols": [
+   "click.exceptions.MissingParameter"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/exceptions.py",
+    "line": 227,
+    "text": "return _(\"Missing parameter: {param_name}\").format(param_name=param_name)"
+   }
+  ],
+  "summary": "exceptions.MissingParameter.__str__ hard-codes 'Missing parameter: {param_name}'",
+  "trend_weight": 0.1446,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": true,
+  "score": 0.0348
+ },
+ {
+  "id": "51ebec48a9e2",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.exceptions.FileError.format_message",
+  "related_symbols": [
+   "click.exceptions.FileError"
+  ],
+  "evidence": [
+   {
+    "source": "src/click/exceptions.py",
+    "line": 357,
+    "text": "return _(\"Could not open file {filename!r}: {message}\").format("
+   }
+  ],
+  "summary": "exceptions.FileError.format_message hard-codes 'Could not open file {filename!r}: {message}'",
+  "trend_weight": 0.1446,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": true,
+  "score": 0.0348
+ },
+ {
+  "id": "66561293754b",
+  "heuristic": "generalisation",
+  "primary_symbol": "click.termui.echo_via_pager",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/termui.py",
+    "line": 394,
+    "text": "for text in itertools.chain(text_generator, \"\\n\"):"
+   }
+  ],
+  "summary": "termui.echo_via_pager hard-codes '\\n'",
+  "trend_weight": 0.0321,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.0246
+ },
+ {
+  "id": "96634184f6d8",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click.termui",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/termui.py",
+    "line": 32,
+    "text": "# The prompt functions to use.  The doc tools currently override these"
+   }
+  ],
+  "summary": "click.termui: # The prompt functions to use.  The doc tools currently override these",
+  "trend_weight": 0.0321,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.0246
+ },
+ {
+  "id": "1efd699b8a06",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "docs:docs/unicode-support.md",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "docs/unicode-support.md",
+    "line": 18,
+    "text": "This is not supported:"
+   },
+   {
+    "source": "docs/unicode-support.md",
+    "line": 61,
+    "text": "because Click cannot know about the state of the system once it's invoked and restore the values before Python's Unicode"
+   }
+  ],
+  "summary": "docs:docs/unicode-support.md: This is not supported:",
+  "trend_weight": 0.0,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.0235
+ },
+ {
+  "id": "85f771f84814",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "docs:docs/faqs.md",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "docs/faqs.md",
+    "line": 92,
+    "text": "This is not a bug in Click. When `<stdout>` is a console, Click relies on the Windows console API, which supports full Unicode rendering. But when `<stdout>` is redirected, it cannot use that API, so Python falls back to encoding the stream with the system's code page (often `cp1252`) and `errors=\"strict\"`. That codec cannot represent every Unicode character, so the write fails."
+   },
+   {
+    "source": "docs/faqs.md",
+    "line": 149,
+    "text": "For an editor with no such flag, a workaround is to point `EDITOR` at a small wrapper script that opens the editor and blocks until it exits."
+   }
+  ],
+  "summary": "docs:docs/faqs.md: This is not a bug in Click. When `<stdout>` is a console, Click relies on the Windows console API, which supports full U",
+  "trend_weight": 0.0,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.0235
+ },
+ {
+  "id": "14884736511e",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "docs:docs/advanced.md",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "docs/advanced.md",
+    "line": 324,
+    "text": "generally end up like that. Note that because the parser cannot know"
+   }
+  ],
+  "summary": "docs:docs/advanced.md: generally end up like that. Note that because the parser cannot know",
+  "trend_weight": 0.0,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.0118
+ },
+ {
+  "id": "193866304ad0",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "click._winconsole",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "src/click/_winconsole.py",
+    "line": 78,
+    "text": "# On PyPy we cannot get buffers so our ability to operate here is"
+   }
+  ],
+  "summary": "click._winconsole: # On PyPy we cannot get buffers so our ability to operate here is",
+  "trend_weight": 0.0,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.0118
+ },
+ {
+  "id": "5673e62f6b2f",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "docs:docs/exceptions.md",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "docs/exceptions.md",
+    "line": 41,
+    "text": "interrupt arriving during this last step cannot change the exit code the"
+   }
+  ],
+  "summary": "docs:docs/exceptions.md: interrupt arriving during this last step cannot change the exit code the",
+  "trend_weight": 0.0,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.0118
+ },
+ {
+  "id": "bf35669bc15c",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "docs:docs/utils.md",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "docs/utils.md",
+    "line": 183,
+    "text": "otherwise, it's too easy to forget about that and to create scripts that cannot be properly exited."
+   }
+  ],
+  "summary": "docs:docs/utils.md: otherwise, it's too easy to forget about that and to create scripts that cannot be properly exited.",
+  "trend_weight": 0.0,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.0118
+ },
+ {
+  "id": "e0737afb1101",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "docs:docs/documentation.md",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "docs/documentation.md",
+    "line": 34,
+    "text": "For subcommands, a short help snippet is generated. By default, it's the first sentence of the docstring. If too long, then it will ellipsize what cannot be fit on a single line with `...`. The short help snippet can also be overridden with `short_help`:"
+   }
+  ],
+  "summary": "docs:docs/documentation.md: For subcommands, a short help snippet is generated. By default, it's the first sentence of the docstring. If too long, t",
+  "trend_weight": 0.0,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.0118
+ },
+ {
+  "id": "f99b7eb1c810",
+  "heuristic": "stated_limitation",
+  "primary_symbol": "docs:docs/wincmd.md",
+  "related_symbols": [],
+  "evidence": [
+   {
+    "source": "docs/wincmd.md",
+    "line": 20,
+    "text": "There is also another limitation with this: if `sys.argv` was modified prior to invoking a click handler, we have to"
+   }
+  ],
+  "summary": "docs:docs/wincmd.md: There is also another limitation with this: if `sys.argv` was modified prior to invoking a click handler, we have to",
+  "trend_weight": 0.0,
+  "interaction_degree": 0,
+  "novelty_risk": "low",
+  "message_only": false,
+  "score": 0.0118
+ }
+]

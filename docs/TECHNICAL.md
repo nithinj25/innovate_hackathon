@@ -272,3 +272,39 @@ spec and tests came from the cache of an interrupted run, so its figure is low.
   passed again, and the resulting package is byte-identical to the live run's
   (`reports/replay_task04.log`). The cache (`cache/llm`, `cache/run`, `cache/kb`, 4.5 MB) is
   shipped; host paths are scrubbed from responses before they are cached.
+
+## Discovery upgrade, Part A: growth points (`make growth-points`)
+
+Mechanical extraction, no model (`factory/knowledge/growth_points.py`, schema `GrowthPoint`).
+Runs in 0.4 s on click; output `cache/kb/growth_points.json`, `reports/growth_points.md`.
+Every point carries verbatim evidence (file, line, text); a unit test re-reads each line.
+
+| heuristic | rule (code) | points on click |
+|---|---|---|
+| asymmetry | a public `__init__` parameter or method that >= 2 siblings (same direct base) have, the target lacks, and the common base does not provide | 8 |
+| generalisation | literals in the body of public functions in output/parsing modules; signature defaults (already configurable), docstrings, raise/assert messages, log calls, dict keys, subscripts, `cast`, platform checks and identifier-like strings are excluded | 71 |
+| composition_gap | a `raise` whose message matches "cannot / not supported / only / ..." inside an `if` on >= 2 names | 6 |
+| stated_limitation | TODO/FIXME/XXX, "not supported", "currently", "workaround"... in comments, docstrings and docs paragraphs (not code fences, not the changelog); docs paragraphs map to the first resolvable API reference | 36 |
+| recipe | a docs code block (fenced Python or `{eval-rst}` `click:example`) that subclasses a click class and overrides its methods; `novelty_risk: high` | 2 (Group: 3 recipes incl. `AliasedGroup`; ShellComplete) |
+
+Score = 0.4 trend + 0.4 log(interaction degree) (normalised) + 0.2 evidence count
+(normalised); generalisation points made only of messages (>= 3 words) are halved.
+Trend weight = 0.5 module share + 0.5 top-level-class share of labelled changelog features
+that name the module's symbols in backticks (41 of 60 do; the rest count for their
+category's modules). Interaction degree: approximate name-based call graph.
+Categories per point (`categories_of`): longest `symbol_categories` prefix (e.g.
+`click.core.Option` -> options_arguments, `click.core.Command.format_` -> help_errors), else
+`module_categories`. Per-category point counts: parameter_types 18, options_arguments 24,
+commands_context 13, help_errors 36, terminal_testing 20.
+
+Finding: the recipe extractor first missed the command-aliases recipe because it lives in an
+`{eval-rst}` block; after the fix it is caught. This is the gap that let task_03 (command
+aliases) pass the original novelty grep; Part D will use recipe points as a novelty gate.
+
+Ranking revisions after the first review (all unit-tested): (1) the first trend weight
+mapped categories to whole modules, so every `core.py` symbol scored 1.0; it now separates
+classes (Option 0.95, Command 0.82, CliRunner 0.63, Parameter 0.55). (2) Context's raw degree
+(143) dominated; degree is now log-scaled. (3) options_arguments and commands_context got
+identical candidate lists because both mapped to `core.py`; the symbol-level mapping fixes it.
+Honest assessment: about a third of the top points look like useful feature sites (composition
+gaps are the cleanest, 6 of 6 real rules); generalisation remains the noisiest heuristic.

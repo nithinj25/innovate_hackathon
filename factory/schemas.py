@@ -112,3 +112,26 @@ class TaskRecord(BaseModel):
     tokens: int = 0
     cost: float = 0.0
     seconds: float = 0.0
+
+
+class EvidenceLine(Strict):
+    source: str  # file path from the repository root
+    line: int
+    text: str    # verbatim
+
+
+class GrowthPoint(Strict):
+    """A place where click is likely to grow, found by code (DISCOVERY_UPGRADE.md Part A)."""
+
+    id: str
+    heuristic: Literal["asymmetry", "generalisation", "composition_gap", "stated_limitation",
+                       "recipe"]
+    primary_symbol: str
+    related_symbols: list[str]
+    evidence: list[EvidenceLine]
+    summary: str
+    trend_weight: float
+    interaction_degree: int
+    novelty_risk: Literal["low", "high"]
+    message_only: bool = False  # generalisation: every literal is a message
+    score: float = 0.0

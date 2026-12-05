@@ -275,6 +275,27 @@ def cmd_solvability(only: list[str]) -> int:
     return 0
 
 
+def cmd_growth_points() -> int:
+    """Part A: mechanical growth points of click at the base commit (no model)."""
+    import json
+    from collections import Counter
+
+    from .knowledge import growth_points as gp
+    from .repo import base_repo
+
+    repo = base_repo()
+    features = gp.load_features(ROOT / "cache" / "kb" / "l3_features.json")
+    points = gp.extract(repo.path, "click", features)
+    out = ROOT / "cache" / "kb" / "growth_points.json"
+    out.write_text(json.dumps([p.model_dump() for p in points], indent=1))
+    (ROOT / "reports").mkdir(exist_ok=True)
+    (ROOT / "reports" / "growth_points.md").write_text(gp.render(points))
+    for h, n in sorted(Counter(p.heuristic for p in points).items()):
+        print(f"{h:18} {n}")
+    print(f"{len(points)} growth points -> cache/kb/growth_points.json, reports/growth_points.md")
+    return 0
+
+
 def cmd_run(mode: str, only: list[str]) -> int:
     from .graph import run
     from .llm import LLM
@@ -296,6 +317,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
     v = sub.add_parser("validate")
     v.add_argument("tasks", nargs="*", help="task names; default all")
+    sub.add_parser("growth-points")
     sv = sub.add_parser("solvability")
     sv.add_argument("tasks", nargs="*")
     q = sub.add_parser("quality")
@@ -313,6 +335,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.cmd == "validate":
         return cmd_validate([Path(t).name for t in args.tasks])
+    if args.cmd == "growth-points":
+        return cmd_growth_points()
     if args.cmd == "solvability":
         return cmd_solvability([Path(t).name for t in args.tasks])
     if args.cmd == "quality":
