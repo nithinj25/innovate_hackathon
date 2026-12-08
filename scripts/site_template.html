@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coding Task Factory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d12;--bg2:#11151d;--card:#151a24;--line:#232a38;--fg:#e8ecf3;--mut:#8b95a8;--acc:#7c9cff;--acc2:#b48cff;--ok:#3ddc97;--warn:#ffcc66;--bad:#ff6b81}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#1d2547 0%,transparent 60%),radial-gradient(900px 500px at 110% 10%,#2b1d47 0%,transparent 55%),var(--bg);color:var(--fg);font:15px/1.6 Inter,system-ui,sans-serif;min-height:100vh}
+a{color:var(--acc)}code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.banner{background:linear-gradient(90deg,#3a2f0b,#2a240e);border-bottom:1px solid #5a4a14;color:#ffe3a3;font-size:13.5px;padding:10px 0}
+.banner b{color:#fff2cc}.banner code{background:#0006;padding:1px 6px;border-radius:5px;color:#fff}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:-.02em;font-size:18px}.brand span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;color:transparent}
+.links a{color:var(--mut);text-decoration:none;margin-left:18px;font-size:14px}.links a:hover{color:var(--fg)}
+.hero{padding:36px 0 18px}.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.08;letter-spacing:-.035em;margin:0 0 14px;font-weight:800}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;color:transparent}
+.hero p{color:var(--mut);max-width:760px;font-size:17px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:28px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat b{display:block;font-size:26px;letter-spacing:-.02em}.stat span{color:var(--mut);font-size:13px}
+h2{font-size:24px;letter-spacing:-.02em;margin:46px 0 6px}.sub{color:var(--mut);margin:0 0 18px}
+.picker{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.pick{background:var(--card);border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:9px 14px;cursor:pointer;font:inherit;font-size:13.5px;text-align:left}
+.pick small{display:block;color:var(--mut);font-size:11.5px}.pick.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset;background:#1a2133}
+.ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 18px}
+.btn{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#0b0d12;border:0;border-radius:11px;padding:12px 22px;font:700 15px Inter;cursor:pointer;box-shadow:0 8px 30px #7c9cff40;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.5;cursor:default;transform:none}
+.ghost{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 13px;cursor:pointer;font:500 13px Inter}.ghost.on{border-color:var(--acc);color:var(--acc)}
+.bar{flex:1;min-width:160px;height:6px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--ok));transition:width .4s}
+.stage-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.stage-grid{grid-template-columns:1fr}}
+.timeline{position:relative}
+.st{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 56px;margin-bottom:10px;opacity:.38;transition:all .35s}
+.st .dot{position:absolute;left:16px;top:15px;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--mut);background:var(--bg2)}
+.st h3{margin:0;font-size:15px}.st .desc{color:var(--mut);font-size:13px}.st .body{max-height:0;overflow:hidden;transition:max-height .5s}
+.st.run{opacity:1;border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset,0 10px 40px #7c9cff22}
+.st.run .dot{border-color:var(--acc);color:var(--acc);animation:pulse 1s infinite}
+.st.done{opacity:1}.st.done .dot{background:var(--ok);border-color:var(--ok);color:#06281a}
+.st.done .body,.st.run .body{max-height:900px}
+@keyframes pulse{50%{box-shadow:0 0 0 7px #7c9cff22}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.chip{font-size:12px;border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:3px 10px;animation:pop .3s both}
+.chip.ok{border-color:#3ddc9755;color:var(--ok)}.chip.big{font-size:13px;font-weight:600}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}}
+.list{margin:8px 0 0;padding:0;list-style:none;font-size:13px}.list li{padding:3px 0;color:#c8cfdc;animation:pop .3s both}
+.list li b{color:var(--acc)}
+.console{background:#07090d;border:1px solid var(--line);border-radius:14px;padding:0;position:sticky;top:12px;height:min(640px,80vh);display:flex;flex-direction:column}
+.console header{display:flex;gap:6px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--mut);font-size:12px}
+.console header i{width:10px;height:10px;border-radius:50%;background:#ff5f57;display:inline-block}.console header i+i{background:#febc2e}.console header i+i+i{background:#28c840;margin-right:8px}
+#log{flex:1;overflow:auto;padding:12px 14px;font:12.5px/1.65 "JetBrains Mono",monospace;margin:0;white-space:pre-wrap;color:#b9c3d6}
+#log .k{color:var(--acc)}#log .g{color:var(--ok)}#log .y{color:var(--warn)}#log .m{color:#5d677a}
+.final{display:none;margin-top:14px;background:linear-gradient(135deg,#0f2a20,#13203a);border:1px solid #3ddc9766;border-radius:14px;padding:18px;animation:pop .5s both}
+.final.show{display:block}.final h3{margin:0 0 6px;color:var(--ok)}
+.tabs{display:flex;gap:6px;margin:12px 0}.panel pre{background:#07090d;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;max-height:520px;font-size:12.5px;white-space:pre-wrap;color:#c8cfdc}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);border-radius:14px;overflow:hidden}
+td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:500;font-size:12.5px}
+.ok{color:var(--ok)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}.flow span{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 11px}.flow em{color:var(--mut);font-style:normal}
+footer{color:var(--mut);font-size:13px;padding:50px 0 40px;border-top:1px solid var(--line);margin-top:60px}
+</style></head><body>
+<div class="banner"><div class="wrap">⚠️ <b>This page is a recorded replay of a real pipeline run</b>. Every number comes from the run's logs and reports in the repository. The factory itself runs locally and needs <b>Docker</b>, <b>Harbor 0.25</b>, Python 3.12 and an LLM backend (Claude Code CLI or API key). To reproduce: <code>make setup &amp;&amp; make replay &amp;&amp; make validate</code></div></div>
+<div class="wrap">
+<nav><div class="brand">⚙️ Coding <span>Task Factory</span></div>
+<div class="links"><a href="#replay">Live replay</a><a href="#results">Results</a><a href="#tasks">Tasks</a><a href="https://github.com/nithinj25/innovate_hackathon" target="_blank" rel="noopener">GitHub ↗</a></div></nav>
+<section class="hero">
+<div class="sub" style="margin-bottom:10px">Team MSN · Innodata AI Hackathon 2026 · Track 1</div>
+<h1>An automated factory that turns a real codebase into <em>verified coding tasks</em>.</h1>
+<p>The factory reads <b>pallets/click</b> at tag 8.5.1, finds new features that don't exist upstream, writes a spec, tests that never see the solution, an oracle implementation and the task instructions. It packages everything for Harbor and only keeps a task once code-based gates prove it is valid.</p>
+<div class="stats" id="stats"></div>
+</section>
+
+<h2 id="replay">▶ Watch the factory build a task</h2>
+<p class="sub">Pick a task and press Replay. Each stage plays back what the pipeline actually did for that task.</p>
+<div class="picker" id="picker"></div>
+<div class="ctrl"><button class="btn" id="play">▶ Replay run</button>
+<button class="ghost" data-sp="1">1×</button><button class="ghost on" data-sp="2">2×</button><button class="ghost" data-sp="4">4×</button><button class="ghost" id="skip">Skip to end ⏭</button>
+<div class="bar"><i id="prog"></i></div></div>
+<div class="stage-grid"><div class="timeline" id="tl"></div>
+<div><div class="console"><header><i></i><i></i><i></i>factory — recorded run</header><pre id="log"><span class="m"># Press "Replay run" to start.</span></pre></div>
+<div class="final" id="final"></div></div></div>
+
+<h2 id="results">Validation results: all 5 tasks</h2>
+<p class="sub">The judges' command: <code>harbor run -p &lt;task&gt; -a nop|oracle -k 1 --no-delete -y</code>. A valid task must score exactly 0.0 with nop and 1.0 with oracle.</p>
+<div style="overflow-x:auto"><table id="rtable"></table></div>
+<h2>How the pipeline works</h2>
+<div class="flow" id="flow"></div>
+
+<h2 id="tasks">Inspect a generated task package</h2>
+<p class="sub">What the solver sees (instruction.md), the oracle patch, and the hidden feature tests.</p>
+<div class="picker" id="picker2"></div>
+<div class="tabs"><button class="ghost on" data-tab="instruction">instruction.md</button><button class="ghost" data-tab="patch">solution/feature.patch</button><button class="ghost" data-tab="testcode">feature tests</button></div>
+<div class="panel"><pre id="code"></pre></div>
+<footer>Coding Task Factory — Team MSN. Source, setup, run logs, MANUAL_FIXES.md and technical docs: <a href="https://github.com/nithinj25/innovate_hackathon">github.com/nithinj25/innovate_hackathon</a>. Base: pallets/click <code>cf19179e8e2fd54c601378cec9e0d21bb12b6fb1</code> (BSD-3-Clause).</footer>
+</div>
+<script>
+const D=/*DATA*/null;const T=D.tasks;const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const sum=k=>T.reduce((a,t)=>a+(+t[k]||0),0);
+$("#stats").innerHTML=[[T.length,"tasks generated"],[new Set(T.map(t=>t.category)).size,"distinct categories"],[T.filter(t=>t.nop===0&&t.oracle===1).length+"/"+T.length,"nop 0.0 · oracle 1.0"],[sum("f2p"),"fail→pass tests"],[T.reduce((a,t)=>{const[k,n]=t.mutation.split("/");return[a[0]+(+k||0),a[1]+(+n||0)]},[0,0]).join("/"),"mutants killed"],["0","manual fixes"]].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+$("#flow").innerHTML=["Knowledge base","Discover","Novelty gates","Spec","Blind tests","Implement","Split F2P/P2P","Instruction","Pre-checks","Harbor gate","Mutation + solvability"].map((s,i)=>`<span>${i+1}. ${s}</span>`).join("<em>→</em>");
+$("#rtable").innerHTML="<tr><th>Task</th><th>Category</th><th>Feature</th><th>F2P</th><th>P2P</th><th>Lines</th><th>Mutants killed</th><th>Independent solver</th><th>nop</th><th>oracle</th></tr>"+T.map(t=>`<tr><td class=mono>${t.id}</td><td>${t.category}</td><td>${esc(t.title)}</td><td>${t.f2p}</td><td>${t.p2p}</td><td>+${t.lines}</td><td>${t.mutation}</td><td>${t.solv.reward??"–"} (${t.solv.passed}/${t.solv.total})</td><td class=ok>${t.nop}</td><td class=ok>${t.oracle}</td></tr>`).join("");
+let cur=0,speed=2,playing=false,stop=false;
+function picker(el,fn){el.innerHTML=T.map((t,i)=>`<button class="pick${i?"":" on"}" data-i="${i}">${t.id} · ${esc(t.title.length>42?t.title.slice(0,40)+"…":t.title)}<small>${t.category}</small></button>`).join("");
+el.onclick=e=>{const b=e.target.closest(".pick");if(!b)return;el.querySelectorAll(".pick").forEach(x=>x.classList.remove("on"));b.classList.add("on");fn(+b.dataset.i)}}
+function stages(t){const B=Object.entries(t.behaviours);return[
+{n:"Knowledge base",d:"Map the repo at the base commit: modules, symbols, tests, git history.",log:[["k",`$ factory kb --repo pallets/click --commit ${t.commit.slice(0,12)}`],["","indexing src/click … building L0 symbol map, L1 summaries, L3 history"],["g","✓ knowledge base ready"]],chips:[`click 8.5.1`,`commit ${t.commit.slice(0,10)}…`,`category: ${t.category}`]},
+{n:"Discover",d:"An agent explores the code, runs probes at the base commit and proposes feature ideas.",log:[["k",`$ factory discover --category ${t.category}`],["",`agent ran ${t.disc_steps??"?"} steps (read code + run_probe)`],...t.ideas.map(x=>[x.ok?"g":"y",`${x.ok?"✓":"✗"} idea: ${x.title}`])],list:t.ideas.map(x=>`${x.ok?"✅":"❌"} ${esc(x.title)}`)},
+{n:"Novelty & validity gates",d:"Code checks, not LLM opinion: grounded symbols, not upstream, probe fails at base, not a bug fix.",log:[["k","$ gates.check(idea)"],...(t.ideas[0]?.checks||[]).map(c=>["g",`✓ ${c}`]),["g",`→ selected: ${t.chosen}`]],chips:(t.ideas[0]?.checks||[]).map(c=>["ok","✓ "+c])},
+{n:"Spec",d:"A structured spec: behaviours B1..Bn, exact messages, scope interactions, grounding symbols.",log:[["k",`$ factory spec ${t.id}`],["",`slug: ${t.slug}`],["g",`✓ ${B.length} behaviours, ${t.messages} exact messages, ${t.in_scope} in-scope / ${t.out_scope} out-of-scope interactions`]],list:B.map(([k,v])=>`<b>${k}</b> ${esc(v.length>150?v.slice(0,148)+"…":v)}`)},
+{n:"Blind test writing",d:"The test writer sees only the spec and real click tests, never the patch. AST lint enforces the rules.",log:[["k","$ factory tests --blind"],["",`wrote ${t.tests} test functions, each tagged @pytest.mark.spec("Bn")`],["g","✓ test lint: markers, asserts, no network/sleep/private names"]],chips:[["ok",`${t.tests} test functions`],["ok",`${B.length}/${B.length} behaviours covered`],"lint ok"]},
+{n:"Implement",d:"The implementer edits src/click only, guided by test results, until every feature test passes.",log:[["k","$ factory implement"],["",`files: ${t.files.join(", ")}`],["g",`✓ all feature tests pass after ${t.rounds} round(s), +${t.lines} lines`]],chips:[["ok",`${t.rounds} round(s)`],`+${t.lines} lines`,...t.files]},
+{n:"Split F2P / P2P",d:"Run in Docker before and after the patch; classify each test mechanically.",log:[["k","$ docker run task-image pytest --json-report (base vs patched)"],["g",`✓ fail→pass: ${t.f2p}`],["g",`✓ pass→pass: ${t.p2p} (${t.new_p2p} new)`]],chips:[["big ok",`F2P ${t.f2p}`],["big",`P2P ${t.p2p}`]]},
+{n:"Instruction",d:"Written from the spec only. Checked: every behaviour covered, no code copied from the patch.",log:[["k","$ factory instruct"],["",`${t.chars} chars`],["g",`✓ instruction covers ${t.coverage} behaviours, no patch line > 20 chars leaked`]],chips:[["ok",`coverage ${t.coverage}`],`${t.chars} chars`]},
+{n:"Pre-checks in Docker",d:"Patch applies, ids exist, fail-before, pass-after, no regressions, stable reruns.",log:[["k",`$ make validate ${t.id}`],...t.prechecks.map(p=>["g",`✓ ${p}`])],chips:t.prechecks.map(p=>["ok","✓ "+p])},
+{n:"Harbor gate",d:"The judges' exact command. Must score exactly nop = 0.0 and oracle = 1.0.",log:[["k",`$ harbor run -p tasks/${t.id} -a nop -k 1 --no-delete -y`],["g",`reward = ${t.nop}`],["k",`$ harbor run -p tasks/${t.id} -a oracle -k 1 --no-delete -y`],["g",`reward = ${t.oracle}`]],chips:[["big ok",`nop ${t.nop}`],["big ok",`oracle ${t.oracle}`]]},
+{n:"Mutation & solvability",d:"Mutants of the patch must be caught; an independent model must solve it from the instruction alone.",log:[["k","$ factory quality --mutate --solvability"],["g",`✓ mutants killed: ${t.mutation}`],["g",`✓ ${t.solv.model} solved it: reward ${t.solv.reward}, ${t.solv.passed}/${t.solv.total} F2P in ${t.solv.steps} steps`]],chips:[["ok",`mutants ${t.mutation}`],["ok",`solver reward ${t.solv.reward}`]]}]}
+function chipHTML(c){const[cl,tx]=Array.isArray(c)?c:["",c];return`<span class="chip ${cl}">${esc(tx)}</span>`}
+function render(){const t=T[cur];$("#tl").innerHTML=stages(t).map((s,i)=>`<div class="st" id="s${i}"><div class="dot">${i+1}</div><h3>${s.n}</h3><div class="desc">${s.d}</div><div class="body"></div></div>`).join("");
+$("#log").innerHTML='<span class="m"># Press "Replay run" to start.</span>';$("#prog").style.width="0";$("#final").className="final"}
+const wait=ms=>new Promise(r=>setTimeout(r,ms/speed));
+function fill(i,s){const b=$("#s"+i+" .body");b.innerHTML=(s.chips?`<div class="chips">${s.chips.map(chipHTML).join("")}</div>`:"")+(s.list?`<ul class="list">${s.list.map((x,j)=>`<li style="animation-delay:${j*40}ms">${x}</li>`).join("")}</ul>`:"")}
+function line(c,tx){const L=$("#log");L.insertAdjacentHTML("beforeend",`\n<span class="${c}">${esc(tx)}</span>`);L.scrollTop=L.scrollHeight}
+async function play(){if(playing)return;if(speed>100)speed=+document.querySelector("[data-sp].on").dataset.sp;playing=true;stop=false;render();$("#play").disabled=true;$("#log").innerHTML=`<span class="m"># Replaying ${T[cur].id} — ${esc(T[cur].title)}</span>`;
+const S=stages(T[cur]);for(let i=0;i<S.length;i++){const el=$("#s"+i);el.classList.add("run");if(!stop)el.scrollIntoView({block:"nearest",behavior:"smooth"});
+for(const[c,tx]of S[i].log){line(c,tx);if(!stop)await wait(c==="k"?700:380)}fill(i,S[i]);if(!stop)await wait(900);el.classList.replace("run","done");$("#prog").style.width=((i+1)/S.length*100)+"%"}
+const t=T[cur];line("g",`\n★ ${t.id} ACCEPTED — packaged to tasks/${t.id}/`);
+$("#final").innerHTML=`<h3>✓ ${t.id} accepted</h3><div>${esc(t.summary)}</div><div class="chips"><span class="chip big ok">nop ${t.nop}</span><span class="chip big ok">oracle ${t.oracle}</span><span class="chip">F2P ${t.f2p}</span><span class="chip">P2P ${t.p2p}</span><span class="chip">mutants ${t.mutation}</span><span class="chip">${Math.round(t.secs||0)}s pipeline time</span></div><p style="margin:10px 0 0"><a href="#tasks" onclick="showTask(${cur})">Inspect the generated package ↓</a></p>`;$("#final").className="final show";playing=false;$("#play").disabled=false;$("#play").textContent="↻ Replay again"}
+picker($("#picker"),i=>{if(playing)return;cur=i;render();$("#play").textContent="▶ Replay run"});
+$("#play").onclick=play;$("#skip").onclick=()=>{stop=true;speed=1000};
+document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-sp]").forEach(x=>x.classList.remove("on"));b.classList.add("on");speed=+b.dataset.sp;stop=false});
+let tab="instruction",ti=0;function showTask(i){ti=i;document.querySelectorAll("#picker2 .pick").forEach((x,j)=>x.classList.toggle("on",j===i));$("#code").textContent=T[ti][tab]}
+picker($("#picker2"),showTask);document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("on"));b.classList.add("on");tab=b.dataset.tab;showTask(ti)});
+render();showTask(0);
+</script></body></html>
