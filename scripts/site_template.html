@@ -8,7 +8,7 @@
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#1d2547 0%,transparent 60%),radial-gradient(900px 500px at 110% 10%,#2b1d47 0%,transparent 55%),var(--bg);color:var(--fg);font:15px/1.6 Inter,system-ui,sans-serif;min-height:100vh}
 a{color:var(--acc)}code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
-.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.wrap{max-width:1480px;margin:0 auto;padding:0 16px}
 .banner{background:linear-gradient(90deg,#3a2f0b,#2a240e);border-bottom:1px solid #5a4a14;color:#ffe3a3;font-size:13.5px;padding:10px 0}
 .banner b{color:#fff2cc}.banner code{background:#0006;padding:1px 6px;border-radius:5px;color:#fff}
 nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:12px;flex-wrap:wrap}
@@ -29,7 +29,7 @@ h2{font-size:24px;letter-spacing:-.02em;margin:46px 0 6px}.sub{color:var(--mut);
 .btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.5;cursor:default;transform:none}
 .ghost{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 13px;cursor:pointer;font:500 13px Inter}.ghost.on{border-color:var(--acc);color:var(--acc)}
 .bar{flex:1;min-width:160px;height:6px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--ok));transition:width .4s}
-.stage-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+.stage-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}.right{position:sticky;top:12px}
 @media(max-width:860px){.stage-grid{grid-template-columns:1fr}}
 .timeline{position:relative}
 .st{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 56px;margin-bottom:10px;opacity:.38;transition:all .35s}
@@ -37,14 +37,14 @@ h2{font-size:24px;letter-spacing:-.02em;margin:46px 0 6px}.sub{color:var(--mut);
 .st h3{margin:0;font-size:15px}.st .desc{color:var(--mut);font-size:13px}.st .body{max-height:0;overflow:hidden;transition:max-height .5s}
 .st.run{opacity:1;border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset,0 10px 40px #7c9cff22}
 .st.run .dot{border-color:var(--acc);color:var(--acc);animation:pulse 1s infinite}
-.st.done{opacity:1}.st.done .dot{background:var(--ok);border-color:var(--ok);color:#06281a}
-.st.done .body,.st.run .body{max-height:900px}
+.st.done{opacity:1;cursor:pointer}.st.done:not(.open) .why{display:none}.st.done:not(.open) .desc{display:none}.st .hint{float:right;font-size:11.5px;color:var(--mut);display:none}.st.done .hint{display:inline}.st.done .dot{background:var(--ok);border-color:var(--ok);color:#06281a}
+.st.done .body,.st.run .body{max-height:1400px}
 @keyframes pulse{50%{box-shadow:0 0 0 7px #7c9cff22}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .chip{font-size:12px;border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:3px 10px;animation:pop .3s both}
 .chip.ok{border-color:#3ddc9755;color:var(--ok)}.chip.big{font-size:13px;font-weight:600}
 @keyframes pop{from{opacity:0;transform:translateY(4px)}}
-.list{margin:8px 0 0;padding:0;list-style:none;font-size:13px}.list li{padding:3px 0;color:#c8cfdc;animation:pop .3s both}
+.list{margin:8px 0 0;padding:0 6px 0 0;list-style:none;font-size:13px;max-height:240px;overflow:auto}.list li{padding:3px 0;color:#c8cfdc;animation:pop .3s both}
 .list li b{color:var(--acc)}
 .why{margin-top:10px;font-size:13.5px;color:#d5dbe7;background:#0f1420;border-left:3px solid var(--acc);border-radius:8px;padding:9px 12px;animation:pop .3s both}
 .why p{margin:0 0 5px}.why p:last-child{margin:0}.why b{color:var(--acc2)}
@@ -52,13 +52,13 @@ h2{font-size:24px;letter-spacing:-.02em;margin:46px 0 6px}.sub{color:var(--mut);
 .explain div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px;color:#c8cfdc}
 .explain h4{margin:0 0 6px;font-size:15px;color:var(--fg)}
 .gloss{font-size:13.5px;color:#c8cfdc;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:14px}.gloss b{color:var(--fg)}
-.console{background:#07090d;border:1px solid var(--line);border-radius:14px;padding:0;position:sticky;top:12px;height:min(640px,80vh);display:flex;flex-direction:column}
+.console{background:#07090d;border:1px solid var(--line);border-radius:14px;padding:0;height:calc(100vh - 24px);max-height:820px;display:flex;flex-direction:column}
 .console header{display:flex;gap:6px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--mut);font-size:12px}
-.console header i{width:10px;height:10px;border-radius:50%;background:#ff5f57;display:inline-block}.console header i+i{background:#febc2e}.console header i+i+i{background:#28c840;margin-right:8px}
+.console header i{width:10px;height:10px;border-radius:50%;background:#ff5f57;display:inline-block}.console header i+i{background:#febc2e}.console header i+i+i{background:#28c840;margin-right:8px}#now{margin-left:auto;background:#1a2133;border:1px solid var(--line);color:var(--acc);border-radius:999px;padding:2px 10px;font-weight:600}
 #log{flex:1;overflow:auto;padding:12px 14px;font:12.5px/1.65 "JetBrains Mono",monospace;margin:0;white-space:pre-wrap;color:#b9c3d6}
 #log .k{color:var(--acc)}#log .g{color:var(--ok)}#log .y{color:var(--warn)}#log .m{color:#5d677a}
 .final{display:none;margin-top:14px;background:linear-gradient(135deg,#0f2a20,#13203a);border:1px solid #3ddc9766;border-radius:14px;padding:18px;animation:pop .5s both}
-.final.show{display:block}.final h3{margin:0 0 6px;color:var(--ok)}
+.final.show{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}@media(max-width:860px){.final.show{grid-template-columns:1fr}}.final h3{margin:0 0 6px;color:var(--ok)}.tiles{display:grid;grid-template-columns:repeat(3,minmax(92px,1fr));gap:8px}.tiles div{background:#0b0d12aa;border:1px solid #3ddc9744;border-radius:10px;padding:10px 12px;text-align:center}.tiles b{display:block;font-size:20px;color:var(--ok)}.tiles span{font-size:11.5px;color:var(--mut)}
 .tabs{display:flex;gap:6px;margin:12px 0}.panel pre{background:#07090d;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;max-height:520px;font-size:12.5px;white-space:pre-wrap;color:#c8cfdc}
 table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);border-radius:14px;overflow:hidden}
 td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:500;font-size:12.5px}
@@ -89,11 +89,11 @@ footer{color:var(--mut);font-size:13px;padding:50px 0 40px;border-top:1px solid 
 <p class="sub">Pick a task and press Replay. On the left, each of the 11 steps lights up with a plain-English explanation of what is happening, why it matters, and the real results for that task. On the right, the terminal shows the matching log lines from the recorded run.</p>
 <div class="picker" id="picker"></div>
 <div class="ctrl"><button class="btn" id="play">▶ Replay run</button>
-<button class="ghost" data-sp="1">1×</button><button class="ghost on" data-sp="2">2×</button><button class="ghost" data-sp="4">4×</button><button class="ghost" id="skip">Skip to end ⏭</button>
+<button class="ghost on" data-sp="1">1×</button><button class="ghost" data-sp="2">2×</button><button class="ghost" data-sp="4">4×</button><button class="ghost" id="skip">Skip to end ⏭</button>
 <div class="bar"><i id="prog"></i></div></div>
 <div class="stage-grid"><div class="timeline" id="tl"></div>
-<div><div class="console"><header><i></i><i></i><i></i>factory — recorded run</header><pre id="log"><span class="m"># Press "Replay run" to start.</span></pre></div>
-<div class="final" id="final"></div></div></div>
+<div class="right"><div class="console"><header><i></i><i></i><i></i>factory — recorded run<span id="now">idle</span></header><pre id="log"><span class="m"># Press "Replay run" to start.</span></pre></div>
+</div></div><div class="final" id="final"></div>
 
 <h2 id="results">Validation results: all 5 tasks</h2>
 <p class="sub">The judges' command: <code>harbor run -p &lt;task&gt; -a nop|oracle -k 1 --no-delete -y</code>. A valid task must score exactly 0.0 with nop and 1.0 with oracle.</p>
@@ -111,11 +111,11 @@ footer{color:var(--mut);font-size:13px;padding:50px 0 40px;border-top:1px solid 
 <script>
 const D=/*DATA*/null;const T=D.tasks;const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-const sum=k=>T.reduce((a,t)=>a+(+t[k]||0),0);
+const f1=v=>v==null?"–":(+v).toFixed(1);const sum=k=>T.reduce((a,t)=>a+(+t[k]||0),0);
 $("#stats").innerHTML=[[T.length,"tasks generated"],[new Set(T.map(t=>t.category)).size,"distinct categories"],[T.filter(t=>t.nop===0&&t.oracle===1).length+"/"+T.length,"nop 0.0 · oracle 1.0"],[sum("f2p"),"fail→pass tests"],[T.reduce((a,t)=>{const[k,n]=t.mutation.split("/");return[a[0]+(+k||0),a[1]+(+n||0)]},[0,0]).join("/"),"mutants killed"],["0","manual fixes"]].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
 $("#flow").innerHTML=["Knowledge base","Discover","Novelty gates","Spec","Blind tests","Implement","Split F2P/P2P","Instruction","Pre-checks","Harbor gate","Mutation + solvability"].map((s,i)=>`<span>${i+1}. ${s}</span>`).join("<em>→</em>");
-$("#rtable").innerHTML="<tr><th>Task</th><th>Category</th><th>Feature</th><th>F2P</th><th>P2P</th><th>Lines</th><th>Mutants killed</th><th>Independent solver</th><th>nop</th><th>oracle</th></tr>"+T.map(t=>`<tr><td class=mono>${t.id}</td><td>${t.category}</td><td>${esc(t.title)}</td><td>${t.f2p}</td><td>${t.p2p}</td><td>+${t.lines}</td><td>${t.mutation}</td><td>${t.solv.reward??"–"} (${t.solv.passed}/${t.solv.total})</td><td class=ok>${t.nop}</td><td class=ok>${t.oracle}</td></tr>`).join("");
-let cur=0,speed=2,playing=false,stop=false;
+$("#rtable").innerHTML="<tr><th>Task</th><th>Category</th><th>Feature</th><th>F2P</th><th>P2P</th><th>Lines</th><th>Mutants killed</th><th>Independent solver</th><th>nop</th><th>oracle</th></tr>"+T.map(t=>`<tr><td class=mono>${t.id}</td><td>${t.category}</td><td>${esc(t.title)}</td><td>${t.f2p}</td><td>${t.p2p}</td><td>+${t.lines}</td><td>${t.mutation}</td><td>${t.solv.reward??"–"} (${t.solv.passed}/${t.solv.total})</td><td class=ok>${f1(t.nop)}</td><td class=ok>${f1(t.oracle)}</td></tr>`).join("");
+let cur=0,speed=1,playing=false,stop=false;
 function picker(el,fn){el.innerHTML=T.map((t,i)=>`<button class="pick${i?"":" on"}" data-i="${i}">${t.id} · ${esc(t.title.length>42?t.title.slice(0,40)+"…":t.title)}<small>${t.category}</small></button>`).join("");
 el.onclick=e=>{const b=e.target.closest(".pick");if(!b)return;el.querySelectorAll(".pick").forEach(x=>x.classList.remove("on"));b.classList.add("on");fn(+b.dataset.i)}}
 function stages(t){const B=Object.entries(t.behaviours);return[
@@ -128,10 +128,10 @@ function stages(t){const B=Object.entries(t.behaviours);return[
 {n:"Split F2P / P2P",d:"Run in Docker before and after the patch; classify each test mechanically.",log:[["k","$ docker run task-image pytest --json-report (base vs patched)"],["g",`✓ fail→pass: ${t.f2p}`],["g",`✓ pass→pass: ${t.p2p} (${t.new_p2p} new)`]],chips:[["big ok",`F2P ${t.f2p}`],["big",`P2P ${t.p2p}`]]},
 {n:"Instruction",d:"Written from the spec only. Checked: every behaviour covered, no code copied from the patch.",log:[["k","$ factory instruct"],["",`${t.chars} chars`],["g",`✓ instruction covers ${t.coverage} behaviours, no patch line > 20 chars leaked`]],chips:[["ok",`coverage ${t.coverage}`],`${t.chars} chars`]},
 {n:"Pre-checks in Docker",d:"Patch applies, ids exist, fail-before, pass-after, no regressions, stable reruns.",log:[["k",`$ make validate ${t.id}`],...t.prechecks.map(p=>["g",`✓ ${p}`])],chips:t.prechecks.map(p=>["ok","✓ "+p])},
-{n:"Harbor gate",d:"The judges' exact command. Must score exactly nop = 0.0 and oracle = 1.0.",log:[["k",`$ harbor run -p tasks/${t.id} -a nop -k 1 --no-delete -y`],["g",`reward = ${t.nop}`],["k",`$ harbor run -p tasks/${t.id} -a oracle -k 1 --no-delete -y`],["g",`reward = ${t.oracle}`]],chips:[["big ok",`nop ${t.nop}`],["big ok",`oracle ${t.oracle}`]]},
+{n:"Harbor gate",d:"The judges' exact command. Must score exactly nop = 0.0 and oracle = 1.0.",log:[["k",`$ harbor run -p tasks/${t.id} -a nop -k 1 --no-delete -y`],["g",`reward = ${f1(t.nop)}`],["k",`$ harbor run -p tasks/${t.id} -a oracle -k 1 --no-delete -y`],["g",`reward = ${f1(t.oracle)}`]],chips:[["big ok",`nop ${f1(t.nop)}`],["big ok",`oracle ${f1(t.oracle)}`]]},
 {n:"Mutation & solvability",d:"Mutants of the patch must be caught; an independent model must solve it from the instruction alone.",log:[["k","$ factory quality --mutate --solvability"],["g",`✓ mutants killed: ${t.mutation}`],["g",`✓ ${t.solv.model} solved it: reward ${t.solv.reward}, ${t.solv.passed}/${t.solv.total} F2P in ${t.solv.steps} steps`]],chips:[["ok",`mutants ${t.mutation}`],["ok",`solver reward ${t.solv.reward}`]]}]}
 function chipHTML(c){const[cl,tx]=Array.isArray(c)?c:["",c];return`<span class="chip ${cl}">${esc(tx)}</span>`}
-function render(){const t=T[cur];$("#tl").innerHTML=stages(t).map((s,i)=>`<div class="st" id="s${i}"><div class="dot">${i+1}</div><h3>${s.n}</h3><div class="desc">${s.d}</div><div class="body"></div></div>`).join("");
+function render(){const t=T[cur];$("#tl").innerHTML=stages(t).map((s,i)=>`<div class="st" id="s${i}"><div class="dot">${i+1}</div><h3>${s.n}<span class="hint">click for explanation</span></h3><div class="desc">${s.d}</div><div class="body"></div></div>`).join("");
 $("#log").innerHTML='<span class="m"># Press "Replay run" to start.</span>';$("#prog").style.width="0";$("#final").className="final"}
 const wait=ms=>new Promise(r=>setTimeout(r,ms/speed));
 const EX=[
@@ -149,14 +149,15 @@ const EX=[
 function fill(i,s){const b=$("#s"+i+" .body");b.innerHTML=`<div class="why"><p><b>What's happening:</b> ${EX[i][0]}</p><p><b>Why it matters:</b> ${EX[i][1]}</p></div>`+(s.chips?`<div class="chips">${s.chips.map(chipHTML).join("")}</div>`:"")+(s.list?`<ul class="list">${s.list.map((x,j)=>`<li style="animation-delay:${j*40}ms">${x}</li>`).join("")}</ul>`:"")}
 function line(c,tx){const L=$("#log");L.insertAdjacentHTML("beforeend",`\n<span class="${c}">${esc(tx)}</span>`);L.scrollTop=L.scrollHeight}
 async function play(){if(playing)return;if(speed>100)speed=+document.querySelector("[data-sp].on").dataset.sp;playing=true;stop=false;render();$("#play").disabled=true;$("#log").innerHTML=`<span class="m"># Replaying ${T[cur].id} — ${esc(T[cur].title)}</span>`;
-const S=stages(T[cur]);for(let i=0;i<S.length;i++){const el=$("#s"+i);el.classList.add("run");if(!stop)el.scrollIntoView({block:"nearest",behavior:"smooth"});
+const S=stages(T[cur]);for(let i=0;i<S.length;i++){const el=$("#s"+i);el.classList.add("run");$("#now").textContent=`Step ${i+1}/${S.length} · ${S[i].n}`;if(!stop)el.scrollIntoView({block:"nearest",behavior:"smooth"});
 line("m",`\n# ── Step ${i+1}: ${S[i].n} ──`);fill(i,S[i]);for(const[c,tx]of S[i].log){line(c,tx);if(!stop)await wait(c==="k"?700:380)}fill(i,S[i]);if(!stop)await wait(900);el.classList.replace("run","done");$("#prog").style.width=((i+1)/S.length*100)+"%"}
-const t=T[cur];line("g",`\n★ ${t.id} ACCEPTED — packaged to tasks/${t.id}/`);
-$("#final").innerHTML=`<h3>✓ ${t.id} accepted</h3><div>${esc(t.summary)}</div><div class="chips"><span class="chip big ok">nop ${t.nop}</span><span class="chip big ok">oracle ${t.oracle}</span><span class="chip">F2P ${t.f2p}</span><span class="chip">P2P ${t.p2p}</span><span class="chip">mutants ${t.mutation}</span><span class="chip">${Math.round(t.secs||0)}s pipeline time</span></div><p style="margin:10px 0 0"><a href="#tasks" onclick="showTask(${cur})">Inspect the generated package ↓</a></p>`;$("#final").className="final show";playing=false;$("#play").disabled=false;$("#play").textContent="↻ Replay again"}
+$("#now").textContent="✓ accepted";const t=T[cur];line("g",`\n★ ${t.id} ACCEPTED — packaged to tasks/${t.id}/`);
+$("#final").innerHTML=`<div><h3>✓ ${t.id} accepted: ${esc(t.title)}</h3><div style="color:#c8cfdc">${esc(t.summary)}</div><p style="margin:10px 0 0"><a href="#tasks" onclick="showTask(${cur})">Inspect the generated package ↓</a> · <a href="#" onclick="event.preventDefault();window.scrollTo({top:document.querySelector('#replay').offsetTop-10,behavior:'smooth'})">Back to top of replay ↑</a></p></div><div class="tiles">${[["nop",f1(t.nop)],["oracle",f1(t.oracle)],["F2P",t.f2p],["P2P",t.p2p],["mutants",t.mutation],["time",Math.round(t.secs||0)+"s"]].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join("")}</div>`;$("#final").className="final show";$("#final").scrollIntoView({block:"nearest",behavior:"smooth"});playing=false;$("#play").disabled=false;$("#play").textContent="↻ Replay again"}
 picker($("#picker"),i=>{if(playing)return;cur=i;render();$("#play").textContent="▶ Replay run"});
 $("#play").onclick=play;$("#skip").onclick=()=>{stop=true;speed=1000};
 document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-sp]").forEach(x=>x.classList.remove("on"));b.classList.add("on");speed=+b.dataset.sp;stop=false});
 let tab="instruction",ti=0;function showTask(i){ti=i;document.querySelectorAll("#picker2 .pick").forEach((x,j)=>x.classList.toggle("on",j===i));$("#code").textContent=T[ti][tab]}
 picker($("#picker2"),showTask);document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("on"));b.classList.add("on");tab=b.dataset.tab;showTask(ti)});
+$("#tl").onclick=e=>{const st=e.target.closest(".st.done");if(st)st.classList.toggle("open")};
 render();showTask(0);
 </script></body></html>
