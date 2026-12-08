@@ -115,6 +115,16 @@ td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}th{c
 @media(max-width:760px){.dt-row{grid-template-columns:1fr}.dt-no{height:22px;width:0;border-top:0;border-left:2px dashed #FF7A7A88;margin:0 0 0 30px}.dt-no span{top:2px;left:10px;transform:none}.dt-no:after{display:none}}
 @media(prefers-reduced-motion:reduce){.dt-q,.dt-yes,.dt-end{transition:none}}
 .subh{font:700 24px "Barlow Condensed",sans-serif;margin:10px 0 12px}
+.gmapw{background:#0B2239cc;border:1px solid var(--line);border-radius:6px;padding:8px;overflow-x:auto}
+#gmap{width:100%;min-width:900px;display:block}
+#gmap .gh{fill:var(--mut);font:700 16px "Barlow Condensed",sans-serif;letter-spacing:.04em}
+#gmap .an{font:700 19px "Barlow Condensed",sans-serif}
+#gmap .wall{fill:#4CD3A033;stroke:#4CD3A0;stroke-width:1.5}#gmap .wl{fill:#4CD3A0;font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.05em}
+#gmap .rp{fill:#2A1A2A;stroke:#FF7A7A88;stroke-width:1.5}#gmap .rt{fill:#F3C6C6;font:500 13.5px "IBM Plex Sans",sans-serif}
+#gmap .gp2{fill:#0F3A3A;stroke:#4CD3A066;stroke-width:1.5}#gmap .gt{fill:#BFEBD8;font:500 13.5px "IBM Plex Sans",sans-serif}
+#gmap .hl{fill:transparent;rx:6}#gmap .grow{cursor:help;outline:none}#gmap .grow:hover .hl,#gmap .grow:focus .hl{fill:#F5C5181a}
+#gmap .grow:hover .rp,#gmap .grow:focus .rp{stroke:#FF7A7A}#gmap .grow:hover .gp2,#gmap .grow:focus .gp2{stroke:#4CD3A0}
+.more{margin-top:12px}.more summary{cursor:pointer;color:var(--acc);font-weight:600;padding:8px 0}.more[open] summary{margin-bottom:10px}
 .repro pre{background:#081A2C;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;color:#c8cfdc;overflow:auto}
 footer{color:var(--mut);font-size:13px;padding:50px 0 40px;border-top:1px solid var(--line);margin-top:60px}
 </style></head><body>
@@ -162,8 +172,8 @@ footer{color:var(--mut);font-size:13px;padding:50px 0 40px;border-top:1px solid 
 <p class="sub">An idea becomes a task only if it answers every check the right way. One wrong answer and it's rejected, automatically, by code. The path lights up as you scroll to it.</p>
 <div class="dtree" id="dtree"></div>
 <h3 class="subh">The traps behind those checks</h3>
-<p class="sub">Twelve ways a task can silently go wrong, grouped by where they happen. Each one hit a real run. Each one is now blocked by pipeline code.</p>
-<div class="guards" id="guards"></div>
+<p class="sub">Twelve ways a task can silently go wrong. Each red arrow is a risk that hit a real run; the green wall is the pipeline code that now stops it. Hover over a row for the full story.</p>
+<div class="gmapw"><svg id="gmap" role="img" aria-label="Flow graph: 12 risks, each blocked by a pipeline guard"></svg></div><details class="more"><summary>Read the full risk and guard for each trap</summary><div class="guards" id="guards"></div></details>
 
 <h2>Who sees what</h2>
 <p class="sub">Every AI role is walled off so it can't cheat or leak the answer. This is why the tests check behaviour and the instruction never contains the solution.</p>
@@ -259,7 +269,21 @@ $("#divnotes").innerHTML=`<div class="big"><b>${mx.toFixed(2)}</b><span>highest 
 ["Pytest pitfalls","#7FC8F8",[["Unknown marker","click turns warnings into errors, so our spec marker crashes the run.","Every call passes -W ignore::pytest.PytestUnknownMarkWarning, keeping click's own stress marker."],["One bad test id","One unknown node id makes pytest run nothing: everything scores 0.","Collect-only pre-check: every F2P/P2P id must exist after the patch."],["Top-level import","Importing the new API at module level breaks the whole file on base.","Test lint: new API only inside test bodies."]]],
 ["Environment","#3ddc97",[["Host ≠ image","Root, locale and terminal differ, so P2P results differ.","P2P is computed inside the task image, run twice on base."],["Width-dependent help","Help text wraps by terminal width.","COLUMNS=80 in every run."],["Missing pager","The slim image has no less: 24 pager tests fail.","The Dockerfile installs less; make check-base proves the suite passes."]]],
 ["Anti-cheat","#ffcc66",[["Editing the tests","A solver could edit tests or pytest settings.","test.sh restores tests/ and pyproject.toml and deletes stray conftest/ini files."],["Future history","A full clone would contain upstream commits.","The Dockerfile fetches only the base commit, depth 1."],["Answer in the prompt","The instruction could leak solution code.","The linter rejects any patch line over 20 chars that appears in instruction.md."]]]];
-$("#guards").innerHTML=G.map(([name,c,L])=>`<section class="gcol" style="--c:${c}"><h3>${name}</h3>${L.map(([t,pb,fx])=>`<article><h4>${t}</h4><p class="gp"><span>Risk</span>${esc(pb)}</p><p class="gf"><span>Guard</span>${esc(fx)}</p></article>`).join("")}</section>`).join("")})();
+$("#guards").innerHTML=G.map(([name,c,L])=>`<section class="gcol" style="--c:${c}"><h3>${name}</h3>${L.map(([t,pb,fx])=>`<article><h4>${t}</h4><p class="gp"><span>Risk</span>${esc(pb)}</p><p class="gf"><span>Guard</span>${esc(fx)}</p></article>`).join("")}</section>`).join("");const SG=["environment_mode = \"shared\"","grade.py writes a reward on every path","score read from the JSON report","-W ignore marker warning on every call","collect-only check of every test id","lint: new API only inside tests","P2P computed inside the task image","COLUMNS=80 in every run","Dockerfile installs less","test.sh restores tests/ before grading","fetch base commit only, depth 1","linter blocks 20+ char patch leaks"];
+const W=1200,rh=42,gap=22,top=64,cR=470,cG=870,wx=670;let y=top,rows=[],areas=[],k=0;
+G.forEach(([name,c,L],gi)=>{const ys=[];L.forEach(l=>{rows.push({y,c,name,t:l[0],risk:l[1],fix:l[2],g:SG[k++]});ys.push(y);y+=rh});areas.push({name,c,y:(ys[0]+ys[ys.length-1])/2,ys});y+=gap});
+const H=y+10,svg=$("#gmap");svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+const E=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+let o=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#FF7A7A"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#4CD3A0"/></marker></defs>`;
+o+=[["Where it happens",130],["What can go wrong",cR],["What blocks it",cG+40]].map(([t,x])=>`<text x="${x}" y="26" text-anchor="middle" class="gh">${t}</text>`).join("");
+o+=`<rect x="${wx-8}" y="${top-26}" width="16" height="${H-top+10}" rx="3" class="wall"/><text x="${wx}" y="${top-34}" text-anchor="middle" class="wl">pipeline guards</text>`;
+areas.forEach(a=>{a.ys.forEach(yy=>{o+=`<path d="M232,${a.y} C300,${a.y} 300,${yy} 352,${yy}" stroke="${a.c}" stroke-width="2" fill="none" opacity=".55"/>`});o+=`<g><rect x="30" y="${a.y-22}" width="200" height="44" rx="6" fill="${a.c}22" stroke="${a.c}" stroke-width="2"/><text x="130" y="${a.y+6}" text-anchor="middle" class="an" fill="${a.c}">${a.name}</text></g>`});
+rows.forEach((r,i)=>{o+=`<g class="grow" tabindex="0"><title>${E(r.t)}\nRisk: ${E(r.risk)}\nGuard: ${E(r.fix)}</title><rect x="20" y="${r.y-rh/2}" width="${W-40}" height="${rh}" class="hl"/>
+<rect x="${cR-118}" y="${r.y-15}" width="236" height="30" rx="15" class="rp"/><text x="${cR}" y="${r.y+5}" text-anchor="middle" class="rt">${E(r.t)}</text>
+<line x1="${cR+120}" y1="${r.y}" x2="${wx-12}" y2="${r.y}" stroke="#FF7A7A" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+<line x1="${wx+10}" y1="${r.y}" x2="${cG-14}" y2="${r.y}" stroke="#4CD3A0" stroke-width="2" marker-end="url(#ag)"/>
+<rect x="${cG-10}" y="${r.y-15}" width="${W-cG-10}" height="30" rx="6" class="gp2"/><text x="${cG+4}" y="${r.y+5}" class="gt">✓ ${E(r.g)}</text></g>`});
+svg.innerHTML=o})();
 (()=>{const rj=D.rejected,find=k=>rj.find(r=>r.reasons[k]);const ex=(k,txt)=>rj.filter(r=>r.reasons[k]).map(r=>`<em>Real rejection: “${esc(r.title)}”, ${txt}</em>`).join("");
 const Q=[["Idea gates (on every discovered idea)"],
 ["Does every function and class the idea names really exist in click?","checked against the knowledge base","The idea is built on a hallucinated API"],
