@@ -85,6 +85,15 @@ td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}th{c
 .legend{display:flex;gap:16px;color:var(--mut);font-size:13px;margin-top:8px}.legend i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;margin-right:4px}
 .score{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.ring{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;text-align:center}.ring svg{width:110px;height:110px}.ring b{display:block}.ring span{color:var(--mut);font-size:12.5px}
 .lim{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.lim div{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:12px;padding:12px 14px}.lim span{font-size:20px}.lim b{display:block;margin:2px 0}.lim small{color:var(--mut)}
+.guards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}@media(max-width:1100px){.guards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.guards{grid-template-columns:1fr}}
+.gcol{border-top:4px solid var(--c);background:#0B2239cc;border-radius:0 0 6px 6px;padding:4px 16px 10px}
+.gcol h3{font:700 24px/1.2 "Barlow Condensed",sans-serif;color:var(--c);margin:12px 0 4px}
+.gcol article{padding:12px 0;border-top:1px dashed var(--line)}.gcol article:first-of-type{border-top:0}
+.gcol h4{margin:0 0 8px;font-size:15px;color:var(--fg)}
+.gp,.gf{margin:0 0 6px;font-size:13.5px;line-height:1.5;display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:baseline}
+.gp,.gf{overflow-wrap:anywhere}.gp{color:#F3C6C6}.gf{color:#BFEBD8}
+.gp span,.gf span{font-size:11px;font-weight:600;text-align:center;border-radius:3px;padding:1px 0}
+.gp span{background:#FF7A7A26;color:var(--bad)}.gf span{background:#4CD3A026;color:var(--ok)}
 .repro pre{background:#081A2C;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;color:#c8cfdc;overflow:auto}
 footer{color:var(--mut);font-size:13px;padding:50px 0 40px;border-top:1px solid var(--line);margin-top:60px}
 </style></head><body>
@@ -129,8 +138,8 @@ footer{color:var(--mut);font-size:13px;padding:50px 0 40px;border-top:1px solid 
 <div class="stage-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="heat" id="heat"></div><div id="divnotes"></div></div>
 
 <h2 id="traps-h">What can break a task, and how we guard it</h2>
-<p class="sub">A map of the failure modes we hit while building the factory. Click any node.</p>
-<div class="mm"><svg id="mm" viewBox="0 0 1100 600" role="img" aria-label="Mind map of failure modes and guards"></svg><div class="mmd" id="mmd"><b>Click a node</b><br><span class="sub">Each one shows the problem and the code that now prevents it.</span></div></div>
+<p class="sub">Twelve ways a task can silently go wrong, grouped by where they happen. Each one hit a real run. Each one is now blocked by pipeline code.</p>
+<div class="guards" id="guards"></div>
 
 <h2>Who sees what</h2>
 <p class="sub">Every AI role is walled off so it can't cheat or leak the answer. This is why the tests check behaviour and the instruction never contains the solution.</p>
@@ -226,14 +235,7 @@ $("#divnotes").innerHTML=`<div class="big"><b>${mx.toFixed(2)}</b><span>highest 
 ["Pytest pitfalls","#7FC8F8",[["Unknown marker","click turns warnings into errors, so our spec marker crashes the run.","Every call passes -W ignore::pytest.PytestUnknownMarkWarning, keeping click's own stress marker."],["One bad test id","One unknown node id makes pytest run nothing: everything scores 0.","Collect-only pre-check: every F2P/P2P id must exist after the patch."],["Top-level import","Importing the new API at module level breaks the whole file on base.","Test lint: new API only inside test bodies."]]],
 ["Environment","#3ddc97",[["Host ≠ image","Root, locale and terminal differ, so P2P results differ.","P2P is computed inside the task image, run twice on base."],["Width-dependent help","Help text wraps by terminal width.","COLUMNS=80 in every run."],["Missing pager","The slim image has no less: 24 pager tests fail.","The Dockerfile installs less; make check-base proves the suite passes."]]],
 ["Anti-cheat","#ffcc66",[["Editing the tests","A solver could edit tests or pytest settings.","test.sh restores tests/ and pyproject.toml and deletes stray conftest/ini files."],["Future history","A full clone would contain upstream commits.","The Dockerfile fetches only the base commit, depth 1."],["Answer in the prompt","The instruction could leak solution code.","The linter rejects any patch line over 20 chars that appears in instruction.md."]]]];
-const cx=550,cy=300,B=[[300,150],[800,150],[300,450],[800,450]];let svg=`<defs><filter id="gl"><feGaussianBlur stdDeviation="6"/></filter></defs>`,nodes=[];
-const pill=(x,y,t,c,id,f)=>{const w=t.length*7.4+26;return`<g class="nd" data-id="${id}" transform="translate(${x-w/2},${y-16})"><rect width="${w}" height="32" rx="16" fill="${f||"#12314F"}" stroke="${c}" stroke-width="1.5"/><text x="${w/2}" y="21" text-anchor="middle" fill="#EAF2FA" font-size="13">${t}</text></g>`};
-G.forEach(([name,c,L],b)=>{const[bx,by]=B[b],side=bx<cx?-1:1;svg+=`<path d="M${cx},${cy} C${(cx+bx)/2},${cy} ${(cx+bx)/2},${by} ${bx},${by}" stroke="${c}" stroke-width="2.5" fill="none" opacity=".7"/>`;
-L.forEach((l,k)=>{const lx=bx+side*200,ly=by+(k-1)*58;svg+=`<path d="M${bx},${by} C${bx+side*100},${by} ${bx+side*100},${ly} ${lx},${ly}" stroke="${c}" stroke-width="1.5" fill="none" opacity=".45"/>`;nodes.push(pill(lx,ly,l[0],c,b+"-"+k))});nodes.push(pill(bx,by,name,c,"g"+b,"#1A3D61"))});
-svg+=`<circle cx="${cx}" cy="${cy}" r="70" fill="#F5C518" opacity=".25" filter="url(#gl)"/><circle cx="${cx}" cy="${cy}" r="62" fill="#0B2239" stroke="#F5C518" stroke-width="2"/><text x="${cx}" y="${cy-4}" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">A valid</text><text x="${cx}" y="${cy+16}" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">task</text>`+nodes.join("");
-$("#mm").innerHTML=svg;$("#mm").onclick=e=>{const n=e.target.closest(".nd");if(!n)return;document.querySelectorAll(".nd").forEach(x=>x.classList.remove("sel"));n.classList.add("sel");const id=n.dataset.id;
-if(id[0]==="g"){const g=G[+id.slice(1)];$("#mmd").innerHTML=`<b style="color:${g[1]}">${g[0]}</b><ul class="list" style="max-height:none">${g[2].map(l=>`<li>${l[0]}</li>`).join("")}</ul>`;return}
-const[b,k]=id.split("-").map(Number),l=G[b][2][k];$("#mmd").innerHTML=`<span class="sub" style="color:${G[b][1]}">${G[b][0]}</span><h4>${l[0]}</h4><div class="pb"><b>Problem</b>${esc(l[1])}</div><div class="pf"><b>Guard</b>${esc(l[2])}</div>`}})();
+$("#guards").innerHTML=G.map(([name,c,L])=>`<section class="gcol" style="--c:${c}"><h3>${name}</h3>${L.map(([t,pb,fx])=>`<article><h4>${t}</h4><p class="gp"><span>Risk</span>${esc(pb)}</p><p class="gf"><span>Guard</span>${esc(fx)}</p></article>`).join("")}</section>`).join("")})();
 (()=>{const cols=["click source","spec","oracle patch","hidden tests","instruction"],Y="y",W="w",N="n",R=[["🔎 Discovery agent","finds the idea",[Y,W,N,N,N]],["🧪 Test writer","writes hidden tests",[N,Y,N,W,N]],["🛠 Implementer","writes the oracle",[Y,N,W,Y,N]],["📝 Instruction writer","writes instruction.md",[N,Y,N,N,W]],["🤖 Solver being tested","the agent judges run",[Y,N,N,N,Y]]],sym={y:"✓",w:"✎",n:"✕"};
 $("#matrix").innerHTML=`<tr><th></th>${cols.map(c=>`<th>${c}</th>`).join("")}</tr>`+R.map(([r,d,v])=>`<tr><td><b>${r}</b><br><span class="sub">${d}</span></td>${v.map(x=>`<td><i class="c-${x}">${sym[x]}</i></td>`).join("")}</tr>`).join("")})();
 (()=>{const mk=T.reduce((a,t)=>{const[k,n]=t.mutation.split("/");return[a[0]+(+k||0),a[1]+(+n||0)]},[0,0]),sv=T.filter(t=>t.solv.reward===1).length;
