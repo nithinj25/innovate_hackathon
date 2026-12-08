@@ -125,6 +125,13 @@ td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}th{c
 #gmap .hl{fill:transparent;rx:6}#gmap .grow{cursor:help;outline:none}#gmap .grow:hover .hl,#gmap .grow:focus .hl{fill:#F5C5181a}
 #gmap .grow:hover .rp,#gmap .grow:focus .rp{stroke:#FF7A7A}#gmap .grow:hover .gp2,#gmap .grow:focus .gp2{stroke:#4CD3A0}
 .more{margin-top:12px}.more summary{cursor:pointer;color:var(--acc);font-weight:600;padding:8px 0}.more[open] summary{margin-bottom:10px}
+#gmap .gtn{fill:#EAF2FA;font:700 19px "Barlow Condensed",sans-serif}#gmap .gc{fill:#4CD3A0;font:600 11.5px "IBM Plex Sans",sans-serif}
+#gmap .gn{cursor:pointer;outline:none}#gmap .gn,#gmap .ge{transition:opacity .2s}
+#gmap .dim{opacity:.14!important}#gmap .ge.lit{opacity:1!important;stroke-width:2.6}
+#gmap .gn.lit .rp{stroke:#FF7A7A}#gmap .gn.lit .gp2{stroke:#4CD3A0}
+.gdet{min-height:84px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:4px 4px 8px;font-size:14px}
+.gdet .gp,.gdet .gf{max-width:900px;margin-top:6px}.crit{font-size:11.5px;color:var(--bad);border:1px solid #FF7A7A66;border-radius:3px;padding:0 6px;margin-left:6px}
+@media(prefers-reduced-motion:reduce){#gmap .gn,#gmap .ge{transition:none}}
 .repro pre{background:#081A2C;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;color:#c8cfdc;overflow:auto}
 footer{color:var(--mut);font-size:13px;padding:50px 0 40px;border-top:1px solid var(--line);margin-top:60px}
 </style></head><body>
@@ -172,8 +179,8 @@ footer{color:var(--mut);font-size:13px;padding:50px 0 40px;border-top:1px solid 
 <p class="sub">An idea becomes a task only if it answers every check the right way. One wrong answer and it's rejected, automatically, by code. The path lights up as you scroll to it.</p>
 <div class="dtree" id="dtree"></div>
 <h3 class="subh">The traps behind those checks</h3>
-<p class="sub">Twelve ways a task can silently go wrong. Each red arrow is a risk that hit a real run; the green wall is the pipeline code that now stops it. Hover over a row for the full story.</p>
-<div class="gmapw"><svg id="gmap" role="img" aria-label="Flow graph: 12 risks, each blocked by a pipeline guard"></svg></div><details class="more"><summary>Read the full risk and guard for each trap</summary><div class="guards" id="guards"></div></details>
+<p class="sub">Twelve ways a task can silently go wrong, and the five pieces of pipeline code that stop all of them. Several risks share one guard, and some risks are blocked twice.</p>
+<div class="gmapw"><div class="gdet" id="gdet"><b>Point at any box</b><p class="sub" style="margin:4px 0 0">Everything else fades, and only the connected path stays lit. <span style="color:#FF7A7A">●</span> marks a risk that would silently corrupt the score.</p></div><svg id="gmap" role="img" aria-label="Flow graph: 12 risks, each blocked by a pipeline guard"></svg></div><details class="more"><summary>Read the full risk and guard for each trap</summary><div class="guards" id="guards"></div></details>
 
 <h2>Who sees what</h2>
 <p class="sub">Every AI role is walled off so it can't cheat or leak the answer. This is why the tests check behaviour and the instruction never contains the solution.</p>
@@ -269,21 +276,29 @@ $("#divnotes").innerHTML=`<div class="big"><b>${mx.toFixed(2)}</b><span>highest 
 ["Pytest pitfalls","#7FC8F8",[["Unknown marker","click turns warnings into errors, so our spec marker crashes the run.","Every call passes -W ignore::pytest.PytestUnknownMarkWarning, keeping click's own stress marker."],["One bad test id","One unknown node id makes pytest run nothing: everything scores 0.","Collect-only pre-check: every F2P/P2P id must exist after the patch."],["Top-level import","Importing the new API at module level breaks the whole file on base.","Test lint: new API only inside test bodies."]]],
 ["Environment","#3ddc97",[["Host ≠ image","Root, locale and terminal differ, so P2P results differ.","P2P is computed inside the task image, run twice on base."],["Width-dependent help","Help text wraps by terminal width.","COLUMNS=80 in every run."],["Missing pager","The slim image has no less: 24 pager tests fail.","The Dockerfile installs less; make check-base proves the suite passes."]]],
 ["Anti-cheat","#ffcc66",[["Editing the tests","A solver could edit tests or pytest settings.","test.sh restores tests/ and pyproject.toml and deletes stray conftest/ini files."],["Future history","A full clone would contain upstream commits.","The Dockerfile fetches only the base commit, depth 1."],["Answer in the prompt","The instruction could leak solution code.","The linter rejects any patch line over 20 chars that appears in instruction.md."]]]];
-$("#guards").innerHTML=G.map(([name,c,L])=>`<section class="gcol" style="--c:${c}"><h3>${name}</h3>${L.map(([t,pb,fx])=>`<article><h4>${t}</h4><p class="gp"><span>Risk</span>${esc(pb)}</p><p class="gf"><span>Guard</span>${esc(fx)}</p></article>`).join("")}</section>`).join("");const SG=["environment_mode = \"shared\"","grade.py writes a reward on every path","score read from the JSON report","-W ignore marker warning on every call","collect-only check of every test id","lint: new API only inside tests","P2P computed inside the task image","COLUMNS=80 in every run","Dockerfile installs less","test.sh restores tests/ before grading","fetch base commit only, depth 1","linter blocks 20+ char patch leaks"];
-const W=1200,rh=42,gap=22,top=64,cR=470,cG=870,wx=670;let y=top,rows=[],areas=[],k=0;
-G.forEach(([name,c,L],gi)=>{const ys=[];L.forEach(l=>{rows.push({y,c,name,t:l[0],risk:l[1],fix:l[2],g:SG[k++]});ys.push(y);y+=rh});areas.push({name,c,y:(ys[0]+ys[ys.length-1])/2,ys});y+=gap});
-const H=y+10,svg=$("#gmap");svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+$("#guards").innerHTML=G.map(([name,c,L])=>`<section class="gcol" style="--c:${c}"><h3>${name}</h3>${L.map(([t,pb,fx])=>`<article><h4>${t}</h4><p class="gp"><span>Risk</span>${esc(pb)}</p><p class="gf"><span>Guard</span>${esc(fx)}</p></article>`).join("")}</section>`).join("");const GD=[["Harbor task template","task.toml + grade.py, generated for every task"],["Docker pre-checks","collect-only, fail-before/pass-after, P2P in the image"],["Linters","AST test lint + submission linter"],["Pinned test runner","test.sh: fixed flags, env and restored files"],["Hermetic Dockerfile","pinned tools, base commit only"]];
+const EDG=[[0,2],[0],[0],[3],[1],[2],[1,4],[3],[4,1],[3],[4],[2]],CRIT=[1,1,1,0,1,0,0,0,0,1,1,1];
+const W=1200,rh=44,gap=20,top=70,cR=455,gx=760,gw=400;let y=top,rows=[],areas=[],k=0;
+G.forEach(([name,c,L],gi)=>{const ys=[];L.forEach(l=>{rows.push({i:k,a:gi,y,c,t:l[0],risk:l[1],fix:l[2],g:EDG[k],crit:CRIT[k]});k++;ys.push(y);y+=rh});areas.push({name,c,y:(ys[0]+ys[ys.length-1])/2});y+=gap});
+const H=y,gh=Math.min(96,(H-top)/GD.length-14),gys=GD.map((_,i)=>top-rh/2+((H-top)/GD.length)*(i+.5)),svg=$("#gmap");svg.setAttribute("viewBox",`0 0 ${W} ${H+10}`);
 const E=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
-let o=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#FF7A7A"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#4CD3A0"/></marker></defs>`;
-o+=[["Where it happens",130],["What can go wrong",cR],["What blocks it",cG+40]].map(([t,x])=>`<text x="${x}" y="26" text-anchor="middle" class="gh">${t}</text>`).join("");
-o+=`<rect x="${wx-8}" y="${top-26}" width="16" height="${H-top+10}" rx="3" class="wall"/><text x="${wx}" y="${top-34}" text-anchor="middle" class="wl">pipeline guards</text>`;
-areas.forEach(a=>{a.ys.forEach(yy=>{o+=`<path d="M232,${a.y} C300,${a.y} 300,${yy} 352,${yy}" stroke="${a.c}" stroke-width="2" fill="none" opacity=".55"/>`});o+=`<g><rect x="30" y="${a.y-22}" width="200" height="44" rx="6" fill="${a.c}22" stroke="${a.c}" stroke-width="2"/><text x="130" y="${a.y+6}" text-anchor="middle" class="an" fill="${a.c}">${a.name}</text></g>`});
-rows.forEach((r,i)=>{o+=`<g class="grow" tabindex="0"><title>${E(r.t)}\nRisk: ${E(r.risk)}\nGuard: ${E(r.fix)}</title><rect x="20" y="${r.y-rh/2}" width="${W-40}" height="${rh}" class="hl"/>
-<rect x="${cR-118}" y="${r.y-15}" width="236" height="30" rx="15" class="rp"/><text x="${cR}" y="${r.y+5}" text-anchor="middle" class="rt">${E(r.t)}</text>
-<line x1="${cR+120}" y1="${r.y}" x2="${wx-12}" y2="${r.y}" stroke="#FF7A7A" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ah)"/>
-<line x1="${wx+10}" y1="${r.y}" x2="${cG-14}" y2="${r.y}" stroke="#4CD3A0" stroke-width="2" marker-end="url(#ag)"/>
-<rect x="${cG-10}" y="${r.y-15}" width="${W-cG-10}" height="30" rx="6" class="gp2"/><text x="${cG+4}" y="${r.y+5}" class="gt">✓ ${E(r.g)}</text></g>`});
-svg.innerHTML=o})();
+let o=[["Where it happens",130],["What can go wrong",cR],["The guard that blocks it",gx+gw/2]].map(([t,x])=>`<text x="${x}" y="30" text-anchor="middle" class="gh">${t}</text>`).join("");
+rows.forEach(r=>{const A=areas[r.a];o+=`<path class="ge" data-a="${r.a}" data-r="${r.i}" d="M232,${A.y} C300,${A.y} 300,${r.y} ${cR-125},${r.y}" stroke="${r.c}" stroke-width="2" fill="none" opacity=".55"/>`;
+r.g.forEach(g=>{o+=`<path class="ge" data-r="${r.i}" data-g="${g}" d="M${cR+125},${r.y} C${(cR+125+gx)/2},${r.y} ${(cR+125+gx)/2},${gys[g]} ${gx},${gys[g]}" stroke="#4CD3A0" stroke-width="2" stroke-dasharray="6 4" fill="none" opacity=".5"/>`})});
+areas.forEach((a,i)=>{o+=`<g class="gn" data-a="${i}" tabindex="0"><rect x="30" y="${a.y-23}" width="202" height="46" rx="6" fill="${a.c}22" stroke="${a.c}" stroke-width="2"/><text x="131" y="${a.y+7}" text-anchor="middle" class="an" fill="${a.c}">${a.name}</text></g>`});
+rows.forEach(r=>{o+=`<g class="gn" data-r="${r.i}" tabindex="0"><rect x="${cR-125}" y="${r.y-16}" width="250" height="32" rx="16" class="rp"/>${r.crit?`<circle cx="${cR-106}" cy="${r.y}" r="5" fill="#FF7A7A"/>`:""}<text x="${cR+(r.crit?6:0)}" y="${r.y+5}" text-anchor="middle" class="rt">${E(r.t)}</text></g>`});
+GD.forEach((g,i)=>{const n=rows.filter(r=>r.g.includes(i)).length,yy=gys[i];o+=`<g class="gn" data-g="${i}" tabindex="0"><rect x="${gx}" y="${yy-gh/2}" width="${gw}" height="${gh}" rx="8" class="gp2"/><rect x="${gx}" y="${yy-gh/2}" width="6" height="${gh}" rx="3" fill="#4CD3A0"/><text x="${gx+22}" y="${yy-4}" class="gtn">${g[0]}</text><text x="${gx+22}" y="${yy+17}" class="gt">${g[1]}</text><g transform="translate(${gx+gw-104},${yy-gh/2+10})"><rect width="92" height="22" rx="11" fill="#4CD3A026"/><text x="46" y="15" text-anchor="middle" class="gc">blocks ${n} risks</text></g></g>`});
+svg.innerHTML=o;const det=$("#gdet"),all=[...svg.querySelectorAll(".gn,.ge")];
+const focus=el=>{const d=el.dataset,R=new Set(),A=new Set(),Gs=new Set();
+if(d.a!=null&&d.r==null){A.add(+d.a);rows.filter(r=>r.a==d.a).forEach(r=>{R.add(r.i);r.g.forEach(g=>Gs.add(g))})}
+else if(d.r!=null){const r=rows[+d.r];R.add(r.i);A.add(r.a);r.g.forEach(g=>Gs.add(g))}
+else{Gs.add(+d.g);rows.filter(r=>r.g.includes(+d.g)).forEach(r=>{R.add(r.i);A.add(r.a)})}
+all.forEach(e=>{const x=e.dataset;let on;if(e.classList.contains("ge"))on=x.g!=null?(R.has(+x.r)&&Gs.has(+x.g)):(R.has(+x.r)&&A.has(+x.a));else on=x.r!=null?R.has(+x.r):x.g!=null?Gs.has(+x.g):A.has(+x.a);e.classList.toggle("dim",!on);e.classList.toggle("lit",on)});
+if(d.r!=null){const r=rows[+d.r];det.innerHTML=`<b>${E(r.t)}</b>${r.crit?' <span class="crit">silently corrupts the score</span>':""}<p class="gp"><span>Risk</span>${E(r.risk)}</p><p class="gf"><span>Guard</span>${E(r.fix)}</p>`}
+else if(d.g!=null){det.innerHTML=`<b>${GD[+d.g][0]}</b><p class="sub" style="margin:4px 0 0">${GD[+d.g][1]}. Blocks: ${rows.filter(r=>r.g.includes(+d.g)).map(r=>E(r.t)).join(", ")}.</p>`}
+else{det.innerHTML=`<b style="color:${G[+d.a][1]}">${G[+d.a][0]}</b><p class="sub" style="margin:4px 0 0">Hover over one of its risks for the full story.</p>`}};
+const clear=()=>{all.forEach(e=>e.classList.remove("dim","lit"));det.innerHTML=det.dataset.idle};det.dataset.idle=det.innerHTML;
+svg.querySelectorAll(".gn").forEach(n=>{n.addEventListener("mouseenter",()=>focus(n));n.addEventListener("focus",()=>focus(n));n.addEventListener("click",()=>focus(n))});svg.addEventListener("mouseleave",clear)})();
 (()=>{const rj=D.rejected,find=k=>rj.find(r=>r.reasons[k]);const ex=(k,txt)=>rj.filter(r=>r.reasons[k]).map(r=>`<em>Real rejection: “${esc(r.title)}”, ${txt}</em>`).join("");
 const Q=[["Idea gates (on every discovered idea)"],
 ["Does every function and class the idea names really exist in click?","checked against the knowledge base","The idea is built on a hallucinated API"],
