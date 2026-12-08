@@ -89,7 +89,7 @@ footer{color:var(--mut);font-size:13px;padding:50px 0 40px;border-top:1px solid 
 <p class="sub">Pick a task and press Replay. On the left, each of the 11 steps lights up with a plain-English explanation of what is happening, why it matters, and the real results for that task. On the right, the terminal shows the matching log lines from the recorded run.</p>
 <div class="picker" id="picker"></div>
 <div class="ctrl"><button class="btn" id="play">▶ Replay run</button><button class="ghost" id="pause">⏸ Pause</button>
-<button class="ghost on" data-sp="1">1×</button><button class="ghost" data-sp="2">2×</button><button class="ghost" data-sp="4">4×</button><button class="ghost" id="skip">Skip to end ⏭</button>
+<button class="ghost" data-sp="1">1×</button><button class="ghost on" data-sp="2">2×</button><button class="ghost" data-sp="4">4×</button><button class="ghost" id="skip">Skip to end ⏭</button>
 <div class="bar"><i id="prog"></i></div></div>
 <div class="stage-grid"><div class="timeline" id="tl"></div>
 <div class="right"><div class="console"><header><i></i><i></i><i></i>factory — recorded run<span id="now">idle</span></header><pre id="log"><span class="m"># Press "Replay run" to start.</span></pre></div>
@@ -115,7 +115,7 @@ const f1=v=>v==null?"–":(+v).toFixed(1);const sum=k=>T.reduce((a,t)=>a+(+t[k]|
 $("#stats").innerHTML=[[T.length,"tasks generated"],[new Set(T.map(t=>t.category)).size,"distinct categories"],[T.filter(t=>t.nop===0&&t.oracle===1).length+"/"+T.length,"nop 0.0 · oracle 1.0"],[sum("f2p"),"fail→pass tests"],[T.reduce((a,t)=>{const[k,n]=t.mutation.split("/");return[a[0]+(+k||0),a[1]+(+n||0)]},[0,0]).join("/"),"mutants killed"],["0","manual fixes"]].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
 $("#flow").innerHTML=["Knowledge base","Discover","Novelty gates","Spec","Blind tests","Implement","Split F2P/P2P","Instruction","Pre-checks","Harbor gate","Mutation + solvability"].map((s,i)=>`<span>${i+1}. ${s}</span>`).join("<em>→</em>");
 $("#rtable").innerHTML="<tr><th>Task</th><th>Category</th><th>Feature</th><th>F2P</th><th>P2P</th><th>Lines</th><th>Mutants killed</th><th>Independent solver</th><th>nop</th><th>oracle</th></tr>"+T.map(t=>`<tr><td class=mono>${t.id}</td><td>${t.category}</td><td>${esc(t.title)}</td><td>${t.f2p}</td><td>${t.p2p}</td><td>+${t.lines}</td><td>${t.mutation}</td><td>${t.solv.reward??"–"} (${t.solv.passed}/${t.solv.total})</td><td class=ok>${f1(t.nop)}</td><td class=ok>${f1(t.oracle)}</td></tr>`).join("");
-let cur=0,speed=1,playing=false,stop=false;
+let cur=0,speed=2,playing=false,stop=false;
 function picker(el,fn){el.innerHTML=T.map((t,i)=>`<button class="pick${i?"":" on"}" data-i="${i}">${t.id} · ${esc(t.title.length>42?t.title.slice(0,40)+"…":t.title)}<small>${t.category}</small></button>`).join("");
 el.onclick=e=>{const b=e.target.closest(".pick");if(!b)return;el.querySelectorAll(".pick").forEach(x=>x.classList.remove("on"));b.classList.add("on");fn(+b.dataset.i)}}
 function stages(t){const B=Object.entries(t.behaviours);return[
