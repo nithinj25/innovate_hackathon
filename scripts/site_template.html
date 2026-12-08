@@ -64,12 +64,19 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card
 td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:500;font-size:12.5px}
 .ok{color:var(--ok)}
 .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}.flow span{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 11px}.flow em{color:var(--mut);font-style:normal}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.cardx{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px;color:#c8cfdc}
+.cardx h4{margin:0 0 6px;color:var(--fg);font-size:15px}.cardx .r{font-family:"JetBrains Mono",monospace;font-size:12px;background:#07090d;border-radius:8px;padding:8px;margin-top:8px;color:var(--warn);word-break:break-word}
+.cardx .fix{color:var(--ok)}.bad{color:var(--bad)}
+.heat{display:grid;gap:4px;max-width:560px}.heat div{border-radius:6px;padding:8px 4px;text-align:center;font-size:12.5px}
+.heat .h{color:var(--mut);background:none}
+.repro pre{background:#07090d;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;color:#c8cfdc;overflow:auto}
 footer{color:var(--mut);font-size:13px;padding:50px 0 40px;border-top:1px solid var(--line);margin-top:60px}
 </style></head><body>
 <div class="banner"><div class="wrap">⚠️ <b>This page is a recorded replay of a real pipeline run</b>. Every number comes from the run's logs and reports in the repository. The factory itself runs locally and needs <b>Docker</b>, <b>Harbor 0.25</b>, Python 3.12 and an LLM backend (Claude Code CLI or API key). To reproduce: <code>make setup &amp;&amp; make replay &amp;&amp; make validate</code></div></div>
 <div class="wrap">
 <nav><div class="brand">⚙️ Coding <span>Task Factory</span></div>
-<div class="links"><a href="#replay">Live replay</a><a href="#results">Results</a><a href="#tasks">Tasks</a><a href="https://github.com/nithinj25/innovate_hackathon" target="_blank" rel="noopener">GitHub ↗</a></div></nav>
+<div class="links"><a href="#replay">Live replay</a><a href="#results">Results</a><a href="#tasks">Tasks</a><a href="#traps-h">Depth</a><a href="https://github.com/nithinj25/innovate_hackathon" target="_blank" rel="noopener">GitHub ↗</a></div></nav>
 <section class="hero">
 <div class="sub" style="margin-bottom:10px">Team MSN · Innodata AI Hackathon 2026 · Track 1</div>
 <h1>An automated factory that turns a real codebase into <em>verified coding tasks</em>.</h1>
@@ -98,6 +105,34 @@ footer{color:var(--mut);font-size:13px;padding:50px 0 40px;border-top:1px solid 
 <h2 id="results">Validation results: all 5 tasks</h2>
 <p class="sub">The judges' command: <code>harbor run -p &lt;task&gt; -a nop|oracle -k 1 --no-delete -y</code>. A valid task must score exactly 0.0 with nop and 1.0 with oracle.</p>
 <div style="overflow-x:auto"><table id="rtable"></table></div>
+<h2>The gates say “no”, and here's the proof</h2>
+<p class="sub">A factory is only as good as what it refuses. These ideas came from the discovery agent and were rejected automatically by code, with the exact reason the gate recorded.</p>
+<div class="cards" id="rejected"></div>
+<p class="sub" style="margin-top:10px">Note the second kind of rejection: the novelty gate searches click's code at the base commit <b>and</b> on upstream main for the feature's keywords, and any hit rejects the idea. That is deliberately conservative: a wrongly rejected idea costs one more discovery round, but a wrongly accepted one would ship a task that already exists upstream, which the rules forbid.</p>
+
+<h2>Are the 5 tasks really different?</h2>
+<p class="sub">The rules say tasks must differ in behaviour, not just wording. The quality stage measures every pair: wording overlap of the instructions (lower = more different), plus shared source files and shared symbols touched.</p>
+<div class="stage-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="heat" id="heat"></div><div class="cardx" id="divnotes"></div></div>
+
+<h2 id="traps-h">Engineering depth: traps we found and built into the factory</h2>
+<p class="sub">Each of these broke a real run at some point. Each one is now handled by pipeline code or templates, not by hand.</p>
+<div class="cards" id="traps"></div>
+
+<h2>Design principles</h2>
+<div class="cards" id="principles"></div>
+
+<h2>Honest limitations</h2>
+<div class="cards" id="limits"></div>
+
+<h2>Reproduce it yourself</h2>
+<div class="repro"><pre>git clone https://github.com/nithinj25/innovate_hackathon && cd innovate_hackathon
+make setup        # install the factory (Python 3.12, Harbor 0.25.*)
+make check-base   # click's own test suite passes in Docker at commit cf19179
+make replay       # re-run the whole factory from the recorded LLM cache, no API key needed
+make validate     # pre-checks + Harbor nop/oracle on every task (the judges' command)
+make lint-tasks   # submission linter</pre>
+<p class="sub">Evidence in the repo: <a href="https://github.com/nithinj25/innovate_hackathon/tree/main/reports">reports/</a> (run, discovery, quality, mutation and validation logs) · <a href="https://github.com/nithinj25/innovate_hackathon/tree/main/out">out/</a> (Harbor nop/oracle results) · <a href="https://github.com/nithinj25/innovate_hackathon/blob/main/MANUAL_FIXES.md">MANUAL_FIXES.md</a> · <a href="https://github.com/nithinj25/innovate_hackathon/blob/main/docs/TECHNICAL.md">docs/TECHNICAL.md</a></p></div>
+
 <h2>How the pipeline works</h2>
 <div class="flow" id="flow"></div>
 
@@ -160,5 +195,31 @@ document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{document.queryS
 let tab="instruction",ti=0;function showTask(i){ti=i;document.querySelectorAll("#picker2 .pick").forEach((x,j)=>x.classList.toggle("on",j===i));$("#code").textContent=T[ti][tab]}
 picker($("#picker2"),showTask);document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("on"));b.classList.add("on");tab=b.dataset.tab;showTask(ti)});
 $("#tl").onclick=e=>{const st=e.target.closest(".st.done");if(st)st.classList.toggle("open")};
+const C=(t,b)=>`<div class="cardx"><h4>${t}</h4>${b}</div>`;
+$("#rejected").innerHTML=D.rejected.map(r=>C(`❌ ${esc(r.title)}`,`<span class="sub">category: ${r.category}</span>`+Object.entries(r.reasons).map(([k,v])=>`<div class="r"><b>gate “${esc(k)}” failed:</b> ${esc(v)}</div>`).join(""))).join("");
+(()=>{const ids=T.map(t=>t.id),M={};D.diversity.forEach(d=>{M[d.a+d.b]=M[d.b+d.a]=d});const n=ids.length;$("#heat").style.gridTemplateColumns=`70px repeat(${n},1fr)`;
+let h=`<div class="h"></div>`+ids.map(i=>`<div class="h">${i.replace("task_","T")}</div>`).join("");
+ids.forEach(a=>{h+=`<div class="h">${a.replace("task_","T")}</div>`;ids.forEach(b=>{if(a===b){h+=`<div style="background:#1a2133;color:var(--mut)">—</div>`;return}const d=M[a+b],v=d?d.text_similarity:0;h+=`<div title="shared files: ${(d?.shared_files||[]).join(", ")||"none"}" style="background:rgba(124,156,255,${(v*1.6).toFixed(2)});color:#fff">${v.toFixed(2)}</div>`})});$("#heat").innerHTML=h;
+const sh=D.diversity.filter(d=>d.shared_files.length||d.shared_symbols.length);const mx=Math.max(...D.diversity.map(d=>d.text_similarity));
+$("#divnotes").innerHTML=`<h4>Reading the grid</h4><p>Highest wording overlap between any two tasks: <b>${mx.toFixed(2)}</b>. No two tasks share a category or a primary function: one each for parameter types, options/arguments, commands/context, help/errors and terminal/testing.</p><p>Pairs that touch the same file (click keeps most classes in <code>core.py</code>):</p><ul class="list" style="max-height:none">${sh.map(d=>`<li>${d.a} ↔ ${d.b}: files ${d.shared_files.join(", ")||"none"}; shared symbols ${d.shared_symbols.join(", ")||"none"}</li>`).join("")}</ul>`})();
+const TR=[["Unknown pytest marker = error","click turns all warnings into errors, so our <code>@pytest.mark.spec</code> tag would crash every run.","Every pytest call adds <code>-W ignore::pytest.PytestUnknownMarkWarning</code>. Overriding markers would have silently dropped click's own <code>stress</code> marker."],
+["Grading the wrong container","<code>harbor init</code> defaults to a separate environment, which grades a container without the agent's changes.","Templates force <code>environment_mode = \"shared\"</code>; the linter rejects any task without it."],
+["One bad test id = score 0","A single unknown node id makes pytest run nothing (exit 4), so every test counts as failed.","Collect-only pre-check: every F2P and P2P id must exist after the patch. The reward never trusts pytest's exit code."],
+["Import of the new API kills the file","A module-level import of the new feature makes the whole test file a collection error on the base commit.","Test lint requires new API to be referenced inside test bodies only."],
+["Solver could cheat the grader","An agent could edit tests or pytest settings to pass.","test.sh restores <code>tests/</code> and <code>pyproject.toml</code> and deletes stray conftest/ini files before grading."],
+["Host ≠ task image","Root user, locale and terminal differ between host and container, so P2P results differ too.","P2P is computed inside the task image, run twice on base; flaky tests are excluded. <code>COLUMNS=80</code> everywhere because help output wraps by width."],
+["Future history leaking","A full git clone in the image would contain the upstream commits that might hold the answer.","The Dockerfile fetches only the base commit at depth 1."],
+["Missing pager breaks 24 tests","The slim Python image has no <code>less</code>, so click's pager tests fail on base.","The Dockerfile installs a pinned <code>less</code>; <code>make check-base</code> proves the full suite passes before any task is built."]];
+$("#traps").innerHTML=TR.map(([a,b,c])=>C(`🪤 ${a}`,`<div>${b}</div><div class="fix" style="margin-top:6px">→ ${c}</div>`)).join("");
+$("#principles").innerHTML=[["🔒 Gates are code, not LLM opinion","Every accept/reject decision is a deterministic check: AST test lint, Docker pre-checks, Harbor rewards. An LLM saying “done” is ignored; everything is re-run."],
+["🙈 Strict role separation","The test writer never sees the patch. The instruction writer sees only the spec. The implementer can only edit <code>src/click</code>. So tests check behaviour and the instruction can't leak the answer."],
+["🔬 Facts come from probes, not memory","Claims about click's current behaviour must come from code actually run at the base commit (“observed facts”), and every symbol a spec names is verified to exist."],
+["🎯 Independent solvability","A different, smaller model (Haiku) solves each task from instruction.md alone. All 5 scored 1.0, so the instructions are clear and complete."],
+["🧬 Tests that bite","Mutation testing plants bugs in each oracle patch; the feature tests must catch them. 99 of 100 mutants were killed."],
+["🔁 Repeatable by design","All tunables live in config.yaml, LLM calls are cached, and <code>make replay</code> rebuilds everything without an API key. MANUAL_FIXES.md records zero hand edits."]].map(([a,b])=>C(a,b)).join("");
+$("#limits").innerHTML=[["One surviving mutant (task_03)",`<div class="r">${esc(D.survived.join("; ")||"none")}</div><div style="margin-top:6px">Removing the alias-map reset in <code>Group.__init__</code> isn't caught, because no test checks that two groups don't share aliases. A test for that would close it.</div>`],
+["Shared file, different functions","Tasks 02, 03 and 04 all edit <code>core.py</code>, because click keeps Parameter, Command and Group there. They change different classes and behaviours, but the file overlap is real."],
+["Conservative novelty gate","The keyword search can reject a genuinely new idea (see “Unique-prefix matching” above: “ambiguous” matched a code comment). We accept that trade-off on purpose."],
+["This page is a replay","The factory needs Docker, Harbor and an LLM, so it can't run inside a static web page. The replay shows recorded results; <code>make replay && make validate</code> reproduces them."]].map(([a,b])=>C(`⚠️ ${a}`,b)).join("");
 render();showTask(0);
 </script></body></html>

@@ -38,7 +38,15 @@ for t in sorted((R / "tasks").glob("task_*")):
         instruction=rd(f"tasks/{tid}/instruction.md"), patch=rd(f"tasks/{tid}/solution/feature.patch"),
         testcode=tf.read_text() if tf else ""))
 div = [d for d in quality.get("diversity", [])]
-data = json.dumps(dict(tasks=tasks, diversity=div)).replace("</", "<\\/")
+rejected = []
+for f in sorted((REP / "discover").glob("*.json")):
+    if f.name == "selected.json": continue
+    for v in json.loads(f.read_text())["verdicts"]:
+        if not v["ok"]:
+            rejected.append(dict(title=v["idea"]["title"], category=f.stem,
+                reasons={k: x.splitlines()[0][:220] for k, x in v["checks"].items() if x}))
+survived = re.findall(r"survived (.+)", logs)
+data = json.dumps(dict(tasks=tasks, diversity=div, rejected=rejected, survived=survived)).replace("</", "<\\/")
 tpl = (R / "scripts/site_template.html").read_text()
 out = R / "site"; out.mkdir(exist_ok=True)
 (out / "index.html").write_text(tpl.replace("/*DATA*/null", data))
