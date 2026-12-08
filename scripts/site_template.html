@@ -37,7 +37,7 @@ h2{font-size:24px;letter-spacing:-.02em;margin:46px 0 6px}.sub{color:var(--mut);
 .st h3{margin:0;font-size:15px}.st .desc{color:var(--mut);font-size:13px}.st .body{max-height:0;overflow:hidden;transition:max-height .5s}
 .st.run{opacity:1;border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset,0 10px 40px #7c9cff22}
 .st.run .dot{border-color:var(--acc);color:var(--acc);animation:pulse 1s infinite}
-.st.done{opacity:1;cursor:pointer}.st.done:not(.open) .why{display:none}.st.done:not(.open) .desc{display:none}.st .hint{float:right;font-size:11.5px;color:var(--mut);display:none}.st.done .hint{display:inline}.st.done .dot{background:var(--ok);border-color:var(--ok);color:#06281a}
+.st.done{opacity:1;cursor:pointer}.st .hint{float:right;font-size:11.5px;color:var(--mut);display:none}.st.done .hint{display:inline}.st.done .dot{background:var(--ok);border-color:var(--ok);color:#06281a}
 .st.done .body,.st.run .body{max-height:1400px}
 @keyframes pulse{50%{box-shadow:0 0 0 7px #7c9cff22}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
@@ -88,7 +88,7 @@ footer{color:var(--mut);font-size:13px;padding:50px 0 40px;border-top:1px solid 
 <h2 id="replay">▶ Watch the factory build a task</h2>
 <p class="sub">Pick a task and press Replay. On the left, each of the 11 steps lights up with a plain-English explanation of what is happening, why it matters, and the real results for that task. On the right, the terminal shows the matching log lines from the recorded run.</p>
 <div class="picker" id="picker"></div>
-<div class="ctrl"><button class="btn" id="play">▶ Replay run</button>
+<div class="ctrl"><button class="btn" id="play">▶ Replay run</button><button class="ghost" id="pause">⏸ Pause</button>
 <button class="ghost on" data-sp="1">1×</button><button class="ghost" data-sp="2">2×</button><button class="ghost" data-sp="4">4×</button><button class="ghost" id="skip">Skip to end ⏭</button>
 <div class="bar"><i id="prog"></i></div></div>
 <div class="stage-grid"><div class="timeline" id="tl"></div>
@@ -131,9 +131,10 @@ function stages(t){const B=Object.entries(t.behaviours);return[
 {n:"Harbor gate",d:"The judges' exact command. Must score exactly nop = 0.0 and oracle = 1.0.",log:[["k",`$ harbor run -p tasks/${t.id} -a nop -k 1 --no-delete -y`],["g",`reward = ${f1(t.nop)}`],["k",`$ harbor run -p tasks/${t.id} -a oracle -k 1 --no-delete -y`],["g",`reward = ${f1(t.oracle)}`]],chips:[["big ok",`nop ${f1(t.nop)}`],["big ok",`oracle ${f1(t.oracle)}`]]},
 {n:"Mutation & solvability",d:"Mutants of the patch must be caught; an independent model must solve it from the instruction alone.",log:[["k","$ factory quality --mutate --solvability"],["g",`✓ mutants killed: ${t.mutation}`],["g",`✓ ${t.solv.model} solved it: reward ${t.solv.reward}, ${t.solv.passed}/${t.solv.total} F2P in ${t.solv.steps} steps`]],chips:[["ok",`mutants ${t.mutation}`],["ok",`solver reward ${t.solv.reward}`]]}]}
 function chipHTML(c){const[cl,tx]=Array.isArray(c)?c:["",c];return`<span class="chip ${cl}">${esc(tx)}</span>`}
-function render(){const t=T[cur];$("#tl").innerHTML=stages(t).map((s,i)=>`<div class="st" id="s${i}"><div class="dot">${i+1}</div><h3>${s.n}<span class="hint">click for explanation</span></h3><div class="desc">${s.d}</div><div class="body"></div></div>`).join("");
+function render(){const t=T[cur];$("#tl").innerHTML=stages(t).map((s,i)=>`<div class="st" id="s${i}"><div class="dot">${i+1}</div><h3>${s.n}</h3><div class="desc">${s.d}</div><div class="body"></div></div>`).join("");
 $("#log").innerHTML='<span class="m"># Press "Replay run" to start.</span>';$("#prog").style.width="0";$("#final").className="final"}
-const wait=ms=>new Promise(r=>setTimeout(r,ms/speed));
+let paused=false;const wait=async ms=>{let left=ms/speed;while(left>0||paused){if(stop)return;await new Promise(r=>setTimeout(r,100));if(!paused)left-=100}};
+const readMs=i=>Math.max(4000,(EX[i][0]+" "+EX[i][1]).split(/\s+/).length*300);
 const EX=[
 ["The factory first “reads” click, the real Python library it builds tasks from. It indexes every module, function and test, plus the project's history.","Every later step must base its claims on real code, not on what an AI remembers."],
 ["An AI agent hunts for gaps: features click users would want that don't exist yet. It must run small experiments (“probes”) on the real code to prove each feature is missing today.","This stops the AI from inventing features click already has. Below: the ideas it proposed for this category."],
@@ -150,11 +151,11 @@ function fill(i,s){const b=$("#s"+i+" .body");b.innerHTML=`<div class="why"><p><
 function line(c,tx){const L=$("#log");L.insertAdjacentHTML("beforeend",`\n<span class="${c}">${esc(tx)}</span>`);L.scrollTop=L.scrollHeight}
 async function play(){if(playing)return;if(speed>100)speed=+document.querySelector("[data-sp].on").dataset.sp;playing=true;stop=false;render();$("#play").disabled=true;$("#log").innerHTML=`<span class="m"># Replaying ${T[cur].id} — ${esc(T[cur].title)}</span>`;
 const S=stages(T[cur]);for(let i=0;i<S.length;i++){const el=$("#s"+i);el.classList.add("run");$("#now").textContent=`Step ${i+1}/${S.length} · ${S[i].n}`;if(!stop)el.scrollIntoView({block:"nearest",behavior:"smooth"});
-line("m",`\n# ── Step ${i+1}: ${S[i].n} ──`);fill(i,S[i]);for(const[c,tx]of S[i].log){line(c,tx);if(!stop)await wait(c==="k"?700:380)}fill(i,S[i]);if(!stop)await wait(900);el.classList.replace("run","done");$("#prog").style.width=((i+1)/S.length*100)+"%"}
+line("m",`\n# ── Step ${i+1}: ${S[i].n} ──`);fill(i,S[i]);if(!stop){$("#now").textContent=`Step ${i+1}/${S.length} · reading…`;await wait(readMs(i));$("#now").textContent=`Step ${i+1}/${S.length} · ${S[i].n}`}for(const[c,tx]of S[i].log){line(c,tx);if(!stop)await wait(c==="k"?700:380)}fill(i,S[i]);if(!stop)await wait(2500);el.classList.replace("run","done");$("#prog").style.width=((i+1)/S.length*100)+"%"}
 $("#now").textContent="✓ accepted";const t=T[cur];line("g",`\n★ ${t.id} ACCEPTED — packaged to tasks/${t.id}/`);
 $("#final").innerHTML=`<div><h3>✓ ${t.id} accepted: ${esc(t.title)}</h3><div style="color:#c8cfdc">${esc(t.summary)}</div><p style="margin:10px 0 0"><a href="#tasks" onclick="showTask(${cur})">Inspect the generated package ↓</a> · <a href="#" onclick="event.preventDefault();window.scrollTo({top:document.querySelector('#replay').offsetTop-10,behavior:'smooth'})">Back to top of replay ↑</a></p></div><div class="tiles">${[["nop",f1(t.nop)],["oracle",f1(t.oracle)],["F2P",t.f2p],["P2P",t.p2p],["mutants",t.mutation],["time",Math.round(t.secs||0)+"s"]].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join("")}</div>`;$("#final").className="final show";$("#final").scrollIntoView({block:"nearest",behavior:"smooth"});playing=false;$("#play").disabled=false;$("#play").textContent="↻ Replay again"}
 picker($("#picker"),i=>{if(playing)return;cur=i;render();$("#play").textContent="▶ Replay run"});
-$("#play").onclick=play;$("#skip").onclick=()=>{stop=true;speed=1000};
+$("#play").onclick=play;$("#pause").onclick=()=>{paused=!paused;$("#pause").textContent=paused?"▶ Resume":"⏸ Pause";$("#pause").classList.toggle("on",paused)};$("#skip").onclick=()=>{stop=true;speed=1000};
 document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-sp]").forEach(x=>x.classList.remove("on"));b.classList.add("on");speed=+b.dataset.sp;stop=false});
 let tab="instruction",ti=0;function showTask(i){ti=i;document.querySelectorAll("#picker2 .pick").forEach((x,j)=>x.classList.toggle("on",j===i));$("#code").textContent=T[ti][tab]}
 picker($("#picker2"),showTask);document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("on"));b.classList.add("on");tab=b.dataset.tab;showTask(ti)});

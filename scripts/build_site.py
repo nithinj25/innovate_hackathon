@@ -16,7 +16,7 @@ for t in sorted((R / "tasks").glob("task_*")):
     g = lambda pat, d="?": (re.search(pat, blk) or [None, d])[1]
     mut = re.findall(rf"{tid}: killed (\d+)/(\d+)", logs)
     cov = re.findall(rf"{tid}: instruction covers (\d+/\d+)", logs)
-    pre = [l.split(None, 2)[2] for l in rd("reports/final_validate.log").splitlines() if l.startswith(tid + " ") and " ok " in l]
+    pre = [l.split(None, 2)[2] for l in rd("reports/final_validate.log").splitlines() if l.startswith(tid + " ") and " ok " in l and not re.match(r"[\d.]+", l.split(None, 2)[2])]
     pre = list(dict.fromkeys(pre))
     tf = next(iter(sorted((t / "tests").glob("test_task*.py"))), None)
     s = solv.get(tid, {})
