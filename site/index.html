@@ -94,6 +94,27 @@ td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}th{c
 .gp,.gf{overflow-wrap:anywhere}.gp{color:#F3C6C6}.gf{color:#BFEBD8}
 .gp span,.gf span{font-size:11px;font-weight:600;text-align:center;border-radius:3px;padding:1px 0}
 .gp span{background:#FF7A7A26;color:var(--bad)}.gf span{background:#4CD3A026;color:var(--ok)}
+.dtree{position:relative;margin:18px 0 34px}
+.dt-group{font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.04em;color:var(--mut);margin:18px 0 6px;padding-left:4px}
+.dt-row{display:grid;grid-template-columns:minmax(0,1fr) 110px minmax(0,1fr);align-items:center}
+.dt-q{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:12px 16px 12px 48px;font-size:14.5px;transition:border-color .3s,background .3s}
+.dt-q b{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--bg2);border:1.5px solid var(--line);color:var(--mut);transition:all .3s}
+.dt-q small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.dt-no{position:relative;height:2px;border-top:2px dashed #FF7A7A88;margin:0 6px}
+.dt-no span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--bad);font-weight:600}
+.dt-no:after{content:"";position:absolute;right:-2px;top:-7px;border:6px solid transparent;border-left:8px solid #FF7A7A88}
+.dt-r{background:#2A1A2A88;border:1.5px solid #FF7A7A55;border-radius:6px;padding:10px 14px;font-size:13.5px;color:#F3C6C6}
+.dt-r strong{color:var(--bad);display:block;font-size:13px}.dt-r em{display:block;font-style:normal;color:#FFD8A8;font-size:12.5px;margin-top:4px}
+.dt-yes{height:30px;margin-left:30px;border-left:2px solid var(--line);position:relative;transition:border-color .3s}
+.dt-yes span{position:absolute;left:10px;top:6px;font-size:12px;color:var(--mut)}
+.dt-end{display:inline-flex;align-items:center;gap:14px;margin-top:4px;background:#0F3A3A;border:2px solid var(--ok);border-radius:6px;padding:14px 20px}
+.dt-end .stamp{margin:0;font-size:26px}
+.dtree.lit .dt-step.on .dt-q{border-color:var(--ok)}.dtree.lit .dt-step.on .dt-q b{background:var(--ok);border-color:var(--ok);color:#06281a}
+.dtree.lit .dt-yes.on{border-color:var(--ok)}
+.dt-end{opacity:.35;transition:opacity .4s}.dtree.lit .dt-end.on{opacity:1}
+@media(max-width:760px){.dt-row{grid-template-columns:1fr}.dt-no{height:22px;width:0;border-top:0;border-left:2px dashed #FF7A7A88;margin:0 0 0 30px}.dt-no span{top:2px;left:10px;transform:none}.dt-no:after{display:none}}
+@media(prefers-reduced-motion:reduce){.dt-q,.dt-yes,.dt-end{transition:none}}
+.subh{font:700 24px "Barlow Condensed",sans-serif;margin:10px 0 12px}
 .repro pre{background:#081A2C;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;color:#c8cfdc;overflow:auto}
 footer{color:var(--mut);font-size:13px;padding:50px 0 40px;border-top:1px solid var(--line);margin-top:60px}
 </style></head><body>
@@ -137,7 +158,10 @@ footer{color:var(--mut);font-size:13px;padding:50px 0 40px;border-top:1px solid 
 <p class="sub">Wording overlap between every pair of instructions (0 = nothing shared, 1 = identical). Hover over a cell to see the source files both tasks touch.</p>
 <div class="stage-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="heat" id="heat"></div><div id="divnotes"></div></div>
 
-<h2 id="traps-h">What can break a task, and how we guard it</h2>
+<h2 id="traps-h">Every task walks this decision tree</h2>
+<p class="sub">An idea becomes a task only if it answers every check the right way. One wrong answer and it's rejected, automatically, by code. The path lights up as you scroll to it.</p>
+<div class="dtree" id="dtree"></div>
+<h3 class="subh">The traps behind those checks</h3>
 <p class="sub">Twelve ways a task can silently go wrong, grouped by where they happen. Each one hit a real run. Each one is now blocked by pipeline code.</p>
 <div class="guards" id="guards"></div>
 
@@ -236,6 +260,28 @@ $("#divnotes").innerHTML=`<div class="big"><b>${mx.toFixed(2)}</b><span>highest 
 ["Environment","#3ddc97",[["Host ≠ image","Root, locale and terminal differ, so P2P results differ.","P2P is computed inside the task image, run twice on base."],["Width-dependent help","Help text wraps by terminal width.","COLUMNS=80 in every run."],["Missing pager","The slim image has no less: 24 pager tests fail.","The Dockerfile installs less; make check-base proves the suite passes."]]],
 ["Anti-cheat","#ffcc66",[["Editing the tests","A solver could edit tests or pytest settings.","test.sh restores tests/ and pyproject.toml and deletes stray conftest/ini files."],["Future history","A full clone would contain upstream commits.","The Dockerfile fetches only the base commit, depth 1."],["Answer in the prompt","The instruction could leak solution code.","The linter rejects any patch line over 20 chars that appears in instruction.md."]]]];
 $("#guards").innerHTML=G.map(([name,c,L])=>`<section class="gcol" style="--c:${c}"><h3>${name}</h3>${L.map(([t,pb,fx])=>`<article><h4>${t}</h4><p class="gp"><span>Risk</span>${esc(pb)}</p><p class="gf"><span>Guard</span>${esc(fx)}</p></article>`).join("")}</section>`).join("")})();
+(()=>{const rj=D.rejected,find=k=>rj.find(r=>r.reasons[k]);const ex=(k,txt)=>rj.filter(r=>r.reasons[k]).map(r=>`<em>Real rejection: “${esc(r.title)}”, ${txt}</em>`).join("");
+const Q=[["Idea gates (on every discovered idea)"],
+["Does every function and class the idea names really exist in click?","checked against the knowledge base","The idea is built on a hallucinated API"],
+["Is the feature absent from click, both at the base commit and on upstream main?","keyword search in both trees","Not novel, the rules forbid features that exist upstream",ex("not in click or upstream","a keyword matched existing click code")],
+["Is it a new feature, not a bug fix, and testable offline?","plus a probe that must fail at the base commit","Out of scope for the hackathon"],
+["Is it 30–150 added lines?","size estimate from the spec","Too small or too big to be a fair task",ex("size","estimated at 25 lines")],
+["Test lint (on the generated tests)"],
+["Is every test tagged with a rule B1..Bn, asserting something, and free of network, sleep, randomness and private names?","AST lint, every rule must have ≥ 1 test","Regenerated: a test that can't fail, or can't be trusted"],
+["Pre-checks in Docker (inside the task image)"],
+["Does the patch apply cleanly and touch only src/click?","git apply --check on a clean checkout","A broken or out-of-bounds oracle"],
+["Does every test id exist after the patch?","collect-only run","One unknown id makes pytest run nothing, so every solver would score 0"],
+["Does every F2P test fail before the patch and pass after it?","the split rule","The test doesn't measure the feature"],
+["Do all of click's existing tests still pass?",`${T[0].p2p.toLocaleString()} pass-to-pass tests`,"The oracle breaks existing behaviour"],
+["Are results identical over repeated runs?","stability runs","Flaky, the grade would depend on luck"],
+["Harbor (the judges' exact command)"],
+["Does the do-nothing agent score exactly 0.0, and the oracle exactly 1.0?","harbor run -a nop / -a oracle -k 1","Already solved, or unsolvable. A null reward means a template bug"]];
+let h="",n=0;Q.forEach((q,i)=>{if(q.length===1){h+=`<div class="dt-group">${q[0]}</div>`;return}n++;const last=!Q.slice(i+1).some(x=>x.length>1);
+h+=`<div class="dt-step"><div class="dt-row"><div class="dt-q"><b>${n}</b>${q[0]}<small>${q[1]}</small></div><div class="dt-no"><span>no</span></div><div class="dt-r"><strong>✕ Reject</strong>${q[2]}${q[3]||""}</div></div><div class="dt-yes"><span>yes</span></div></div>`});
+h+=`<div class="dt-end"><div class="stamp">ACCEPTED</div><div><b>${T.length} of ${T.length} selected tasks</b><br><span class="sub">packaged with instruction, tests, oracle and Dockerfile</span></div></div>`;
+const el=$("#dtree");el.innerHTML=h;const steps=[...el.querySelectorAll(".dt-step")],end=el.querySelector(".dt-end");
+const light=()=>{el.classList.add("lit");const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;steps.forEach((s,i)=>setTimeout(()=>{s.classList.add("on");s.querySelector(".dt-yes").classList.add("on")},rm?0:i*220));setTimeout(()=>end.classList.add("on"),rm?0:steps.length*220)};
+if("IntersectionObserver"in window){const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){light();io.disconnect()}},{threshold:.15});io.observe(el)}else light()})();
 (()=>{const cols=["click source","spec","oracle patch","hidden tests","instruction"],Y="y",W="w",N="n",R=[["🔎 Discovery agent","finds the idea",[Y,W,N,N,N]],["🧪 Test writer","writes hidden tests",[N,Y,N,W,N]],["🛠 Implementer","writes the oracle",[Y,N,W,Y,N]],["📝 Instruction writer","writes instruction.md",[N,Y,N,N,W]],["🤖 Solver being tested","the agent judges run",[Y,N,N,N,Y]]],sym={y:"✓",w:"✎",n:"✕"};
 $("#matrix").innerHTML=`<tr><th></th>${cols.map(c=>`<th>${c}</th>`).join("")}</tr>`+R.map(([r,d,v])=>`<tr><td><b>${r}</b><br><span class="sub">${d}</span></td>${v.map(x=>`<td><i class="c-${x}">${sym[x]}</i></td>`).join("")}</tr>`).join("")})();
 (()=>{const mk=T.reduce((a,t)=>{const[k,n]=t.mutation.split("/");return[a[0]+(+k||0),a[1]+(+n||0)]},[0,0]),sv=T.filter(t=>t.solv.reward===1).length;
