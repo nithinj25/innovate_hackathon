@@ -46,6 +46,12 @@ h2{font-size:24px;letter-spacing:-.02em;margin:46px 0 6px}.sub{color:var(--mut);
 @keyframes pop{from{opacity:0;transform:translateY(4px)}}
 .list{margin:8px 0 0;padding:0;list-style:none;font-size:13px}.list li{padding:3px 0;color:#c8cfdc;animation:pop .3s both}
 .list li b{color:var(--acc)}
+.why{margin-top:10px;font-size:13.5px;color:#d5dbe7;background:#0f1420;border-left:3px solid var(--acc);border-radius:8px;padding:9px 12px;animation:pop .3s both}
+.why p{margin:0 0 5px}.why p:last-child{margin:0}.why b{color:var(--acc2)}
+.explain{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:8px}
+.explain div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px;color:#c8cfdc}
+.explain h4{margin:0 0 6px;font-size:15px;color:var(--fg)}
+.gloss{font-size:13.5px;color:#c8cfdc;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:14px}.gloss b{color:var(--fg)}
 .console{background:#07090d;border:1px solid var(--line);border-radius:14px;padding:0;position:sticky;top:12px;height:min(640px,80vh);display:flex;flex-direction:column}
 .console header{display:flex;gap:6px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--mut);font-size:12px}
 .console header i{width:10px;height:10px;border-radius:50%;background:#ff5f57;display:inline-block}.console header i+i{background:#febc2e}.console header i+i+i{background:#28c840;margin-right:8px}
@@ -69,10 +75,18 @@ footer{color:var(--mut);font-size:13px;padding:50px 0 40px;border-top:1px solid 
 <h1>An automated factory that turns a real codebase into <em>verified coding tasks</em>.</h1>
 <p>The factory reads <b>pallets/click</b> at tag 8.5.1, finds new features that don't exist upstream, writes a spec, tests that never see the solution, an oracle implementation and the task instructions. It packages everything for Harbor and only keeps a task once code-based gates prove it is valid.</p>
 <div class="stats" id="stats"></div>
+<h2 style="margin-top:20px">What is this, in plain words?</h2>
+<div class="explain">
+<div><h4>🧩 The problem</h4>AI coding models are trained and tested on tasks like "add this feature to this real project". Writing those tasks by hand is slow, and hand-made tasks often have vague instructions or tests that let wrong answers through.</div>
+<div><h4>🏭 Our solution</h4>A factory that builds these tasks <b>automatically</b> from a real open-source project (click, a popular Python library for command-line tools) and only keeps a task once automatic checks <b>prove</b> it is valid. No human edits the output.</div>
+<div><h4>📦 What one task contains</h4><b>instruction.md</b>: what to build, the only file the AI solver sees · <b>hidden tests</b> that grade the work · a <b>reference solution</b> that proves it can be done · a <b>Docker environment</b> pinned to an exact version of the code.</div>
+<div><h4>⚖️ How a solution is scored</h4>If the solver breaks any of click's 2,400+ existing tests, it scores <b>0</b>. Otherwise its score is the share of new feature tests it passes. A valid task gives 0.0 when nothing is done and 1.0 with the reference solution.</div>
+</div>
+<div class="gloss"><b>Quick glossary:</b> <b>F2P</b> (fail→pass) = new tests that fail on the original code and pass once the feature exists; they measure the feature. <b>P2P</b> (pass→pass) = tests that must keep passing; they catch breakage. <b>nop</b> = an agent that does nothing (must score 0.0). <b>oracle</b> = the reference solution (must score 1.0). <b>Harbor</b> = the judges' task-running framework. <b>Mutation testing</b> = deliberately planting small bugs to check that the tests catch them.</div>
 </section>
 
 <h2 id="replay">▶ Watch the factory build a task</h2>
-<p class="sub">Pick a task and press Replay. Each stage plays back what the pipeline actually did for that task.</p>
+<p class="sub">Pick a task and press Replay. On the left, each of the 11 steps lights up with a plain-English explanation of what is happening, why it matters, and the real results for that task. On the right, the terminal shows the matching log lines from the recorded run.</p>
 <div class="picker" id="picker"></div>
 <div class="ctrl"><button class="btn" id="play">▶ Replay run</button>
 <button class="ghost" data-sp="1">1×</button><button class="ghost on" data-sp="2">2×</button><button class="ghost" data-sp="4">4×</button><button class="ghost" id="skip">Skip to end ⏭</button>
@@ -120,11 +134,23 @@ function chipHTML(c){const[cl,tx]=Array.isArray(c)?c:["",c];return`<span class="
 function render(){const t=T[cur];$("#tl").innerHTML=stages(t).map((s,i)=>`<div class="st" id="s${i}"><div class="dot">${i+1}</div><h3>${s.n}</h3><div class="desc">${s.d}</div><div class="body"></div></div>`).join("");
 $("#log").innerHTML='<span class="m"># Press "Replay run" to start.</span>';$("#prog").style.width="0";$("#final").className="final"}
 const wait=ms=>new Promise(r=>setTimeout(r,ms/speed));
-function fill(i,s){const b=$("#s"+i+" .body");b.innerHTML=(s.chips?`<div class="chips">${s.chips.map(chipHTML).join("")}</div>`:"")+(s.list?`<ul class="list">${s.list.map((x,j)=>`<li style="animation-delay:${j*40}ms">${x}</li>`).join("")}</ul>`:"")}
+const EX=[
+["The factory first “reads” click, the real Python library it builds tasks from. It indexes every module, function and test, plus the project's history.","Every later step must base its claims on real code, not on what an AI remembers."],
+["An AI agent hunts for gaps: features click users would want that don't exist yet. It must run small experiments (“probes”) on the real code to prove each feature is missing today.","This stops the AI from inventing features click already has. Below: the ideas it proposed for this category."],
+["Each idea goes through automatic yes/no checks written in code: the functions it names really exist, the feature isn't in click already, it isn't a bug fix, and it can be tested offline.","Code decides, not AI opinion, so bad ideas are rejected the same way every time."],
+["The chosen idea becomes a precise contract: numbered rules (B1, B2, …) that say exactly how the feature behaves, including the exact error messages.","Each rule turns into tests, so the task has no ambiguity. Below: the real rules for this task."],
+["A separate AI writes the hidden tests from the spec only. It never sees the solution code. Every test is tagged with the rule it checks, and an automatic linter rejects bad tests (no network, no randomness, no fake asserts).","The tests check the behaviour described, not one particular implementation, so any correct solution passes."],
+["Another AI writes the reference solution (the “oracle”) inside click's source code, and keeps fixing it until every test passes.","This proves the task can be solved, and it gives a known-good answer to check the grading against."],
+["All tests run inside Docker twice: once on the original code, once on the solved code. Tests that fail before and pass after are the feature tests (F2P). Tests that pass both times (P2P) include all of click's existing tests.","This is how scoring works: break any P2P test and you score 0, otherwise your score is the share of F2P tests you pass."],
+["A writer that sees only the spec writes instruction.md, the task description the solver receives. Code then checks that it covers every rule and copies no solution code.","The solver must know exactly what to build without being handed the answer."],
+["In a clean Docker container: the patch applies, every test ID exists, feature tests fail before and pass after, nothing else breaks, and repeated runs give identical results.","This catches flaky or broken tasks before a judge ever sees them."],
+["Finally, the exact command the judges use. An agent that does nothing (nop) must score 0.0. The reference solution (oracle) must score 1.0.","0.0 proves the task isn't already solved. 1.0 proves it can be solved and is graded correctly."],
+["Mutation testing plants small bugs in the solution on purpose; the tests must catch them. Then a different, smaller AI model tries to solve the task from the instruction alone.","This shows the tests are strong and the instruction is clear enough for a real solver."]];
+function fill(i,s){const b=$("#s"+i+" .body");b.innerHTML=`<div class="why"><p><b>What's happening:</b> ${EX[i][0]}</p><p><b>Why it matters:</b> ${EX[i][1]}</p></div>`+(s.chips?`<div class="chips">${s.chips.map(chipHTML).join("")}</div>`:"")+(s.list?`<ul class="list">${s.list.map((x,j)=>`<li style="animation-delay:${j*40}ms">${x}</li>`).join("")}</ul>`:"")}
 function line(c,tx){const L=$("#log");L.insertAdjacentHTML("beforeend",`\n<span class="${c}">${esc(tx)}</span>`);L.scrollTop=L.scrollHeight}
 async function play(){if(playing)return;if(speed>100)speed=+document.querySelector("[data-sp].on").dataset.sp;playing=true;stop=false;render();$("#play").disabled=true;$("#log").innerHTML=`<span class="m"># Replaying ${T[cur].id} — ${esc(T[cur].title)}</span>`;
 const S=stages(T[cur]);for(let i=0;i<S.length;i++){const el=$("#s"+i);el.classList.add("run");if(!stop)el.scrollIntoView({block:"nearest",behavior:"smooth"});
-for(const[c,tx]of S[i].log){line(c,tx);if(!stop)await wait(c==="k"?700:380)}fill(i,S[i]);if(!stop)await wait(900);el.classList.replace("run","done");$("#prog").style.width=((i+1)/S.length*100)+"%"}
+line("m",`\n# ── Step ${i+1}: ${S[i].n} ──`);fill(i,S[i]);for(const[c,tx]of S[i].log){line(c,tx);if(!stop)await wait(c==="k"?700:380)}fill(i,S[i]);if(!stop)await wait(900);el.classList.replace("run","done");$("#prog").style.width=((i+1)/S.length*100)+"%"}
 const t=T[cur];line("g",`\n★ ${t.id} ACCEPTED — packaged to tasks/${t.id}/`);
 $("#final").innerHTML=`<h3>✓ ${t.id} accepted</h3><div>${esc(t.summary)}</div><div class="chips"><span class="chip big ok">nop ${t.nop}</span><span class="chip big ok">oracle ${t.oracle}</span><span class="chip">F2P ${t.f2p}</span><span class="chip">P2P ${t.p2p}</span><span class="chip">mutants ${t.mutation}</span><span class="chip">${Math.round(t.secs||0)}s pipeline time</span></div><p style="margin:10px 0 0"><a href="#tasks" onclick="showTask(${cur})">Inspect the generated package ↓</a></p>`;$("#final").className="final show";playing=false;$("#play").disabled=false;$("#play").textContent="↻ Replay again"}
 picker($("#picker"),i=>{if(playing)return;cur=i;render();$("#play").textContent="▶ Replay run"});
