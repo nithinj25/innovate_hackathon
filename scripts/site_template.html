@@ -70,6 +70,20 @@ td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}th{c
 .cardx .fix{color:var(--ok)}.bad{color:var(--bad)}
 .heat{display:grid;gap:4px;max-width:560px}.heat div{border-radius:6px;padding:8px 4px;text-align:center;font-size:12.5px}
 .heat .h{color:var(--mut);background:none}
+.funnel{display:flex;flex-direction:column;align-items:center;gap:6px}
+.fs{width:var(--w);min-width:260px;text-align:center;background:linear-gradient(90deg,#1b2340,#261d40);border:1px solid #2f3a5a;border-radius:12px;padding:10px 14px}
+.fs b{font-size:24px;margin-right:6px}.fs small{display:block;color:var(--mut);font-size:12px}.fs.ok{background:linear-gradient(90deg,#0f2a20,#13303a);border-color:#3ddc9766}.fs.ok b{color:var(--ok)}
+.rejs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}.rej{border:1px dashed #ff6b8188;color:#ffb3bf;border-radius:999px;padding:5px 12px;font-size:13px;cursor:help}.rej em{color:var(--mut);font-style:normal;margin-left:4px}
+.big{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px}.big b{font-size:28px;display:block;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;color:transparent}.big span{color:var(--mut);font-size:13px}
+.mm{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(240px,1fr);gap:14px;align-items:start}@media(max-width:860px){.mm{grid-template-columns:1fr}}
+#mm{width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px}.nd{cursor:pointer}.nd:hover rect,.nd.sel rect{fill:#26304a}
+.mmd{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;font-size:14px;position:sticky;top:12px}.mmd h4{margin:4px 0 10px;font-size:17px}
+.pb,.pf{border-radius:10px;padding:10px 12px;margin-top:8px;font-size:13.5px}.pb{background:#2a1520;border:1px solid #ff6b8155}.pf{background:#0f2a20;border:1px solid #3ddc9755}.pb b,.pf b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}.pb b{color:var(--bad)}.pf b{color:var(--ok)}
+.matrix td,.matrix th{text-align:center}.matrix td:first-child{text-align:left}.matrix i{font-style:normal;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:700}
+.c-y{background:#3ddc9722;color:var(--ok)}.c-w{background:#7c9cff33;color:var(--acc)}.c-n{background:#ff6b8118;color:#ff6b81aa}
+.legend{display:flex;gap:16px;color:var(--mut);font-size:13px;margin-top:8px}.legend i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;margin-right:4px}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.ring{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}.ring svg{width:110px;height:110px}.ring b{display:block}.ring span{color:var(--mut);font-size:12.5px}
+.lim{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.lim div{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:12px;padding:12px 14px}.lim span{font-size:20px}.lim b{display:block;margin:2px 0}.lim small{color:var(--mut)}
 .repro pre{background:#07090d;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;color:#c8cfdc;overflow:auto}
 footer{color:var(--mut);font-size:13px;padding:50px 0 40px;border-top:1px solid var(--line);margin-top:60px}
 </style></head><body>
@@ -105,24 +119,28 @@ footer{color:var(--mut);font-size:13px;padding:50px 0 40px;border-top:1px solid 
 <h2 id="results">Validation results: all 5 tasks</h2>
 <p class="sub">The judges' command: <code>harbor run -p &lt;task&gt; -a nop|oracle -k 1 --no-delete -y</code>. A valid task must score exactly 0.0 with nop and 1.0 with oracle.</p>
 <div style="overflow-x:auto"><table id="rtable"></table></div>
-<h2>The gates say “no”, and here's the proof</h2>
-<p class="sub">A factory is only as good as what it refuses. These ideas came from the discovery agent and were rejected automatically by code, with the exact reason the gate recorded.</p>
-<div class="cards" id="rejected"></div>
-<p class="sub" style="margin-top:10px">Note the second kind of rejection: the novelty gate searches click's code at the base commit <b>and</b> on upstream main for the feature's keywords, and any hit rejects the idea. That is deliberately conservative: a wrongly rejected idea costs one more discovery round, but a wrongly accepted one would ship a task that already exists upstream, which the rules forbid.</p>
+<h2>From 15 ideas to 5 tasks</h2>
+<p class="sub">Discovery proposes ideas. Code gates filter them. Hover over a rejected idea to see the exact reason the gate recorded.</p>
+<div class="funnel" id="funnel"></div>
 
 <h2>Are the 5 tasks really different?</h2>
-<p class="sub">The rules say tasks must differ in behaviour, not just wording. The quality stage measures every pair: wording overlap of the instructions (lower = more different), plus shared source files and shared symbols touched.</p>
-<div class="stage-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="heat" id="heat"></div><div class="cardx" id="divnotes"></div></div>
+<p class="sub">Wording overlap between every pair of instructions (0 = nothing shared, 1 = identical). Hover over a cell to see the source files both tasks touch.</p>
+<div class="stage-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="heat" id="heat"></div><div id="divnotes"></div></div>
 
-<h2 id="traps-h">Engineering depth: traps we found and built into the factory</h2>
-<p class="sub">Each of these broke a real run at some point. Each one is now handled by pipeline code or templates, not by hand.</p>
-<div class="cards" id="traps"></div>
+<h2 id="traps-h">What can break a task, and how we guard it</h2>
+<p class="sub">A map of the failure modes we hit while building the factory. Click any node.</p>
+<div class="mm"><svg id="mm" viewBox="0 0 1100 600" role="img" aria-label="Mind map of failure modes and guards"></svg><div class="mmd" id="mmd"><b>Click a node</b><br><span class="sub">Each one shows the problem and the code that now prevents it.</span></div></div>
 
-<h2>Design principles</h2>
-<div class="cards" id="principles"></div>
+<h2>Who sees what</h2>
+<p class="sub">Every AI role is walled off so it can't cheat or leak the answer. This is why the tests check behaviour and the instruction never contains the solution.</p>
+<div style="overflow-x:auto"><table class="matrix" id="matrix"></table></div>
+<div class="legend"><span><i class="c-y">✓</i> reads</span><span><i class="c-w">✎</i> writes</span><span><i class="c-n">✕</i> never sees</span></div>
 
-<h2>Honest limitations</h2>
-<div class="cards" id="limits"></div>
+<h2>Scorecard</h2>
+<div class="score" id="score"></div>
+
+<h2>Known limitations</h2>
+<div class="lim" id="limits"></div>
 
 <h2>Reproduce it yourself</h2>
 <div class="repro"><pre>git clone https://github.com/nithinj25/innovate_hackathon && cd innovate_hackathon
@@ -195,31 +213,32 @@ document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{document.queryS
 let tab="instruction",ti=0;function showTask(i){ti=i;document.querySelectorAll("#picker2 .pick").forEach((x,j)=>x.classList.toggle("on",j===i));$("#code").textContent=T[ti][tab]}
 picker($("#picker2"),showTask);document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("on"));b.classList.add("on");tab=b.dataset.tab;showTask(ti)});
 $("#tl").onclick=e=>{const st=e.target.closest(".st.done");if(st)st.classList.toggle("open")};
-const C=(t,b)=>`<div class="cardx"><h4>${t}</h4>${b}</div>`;
-$("#rejected").innerHTML=D.rejected.map(r=>C(`❌ ${esc(r.title)}`,`<span class="sub">category: ${r.category}</span>`+Object.entries(r.reasons).map(([k,v])=>`<div class="r"><b>gate “${esc(k)}” failed:</b> ${esc(v)}</div>`).join(""))).join("");
-(()=>{const ids=T.map(t=>t.id),M={};D.diversity.forEach(d=>{M[d.a+d.b]=M[d.b+d.a]=d});const n=ids.length;$("#heat").style.gridTemplateColumns=`70px repeat(${n},1fr)`;
+(()=>{const all=T.flatMap(t=>t.ideas),ok=all.filter(x=>x.ok).length,lab={"size":"too small","not in click or upstream":"already in click"};
+const rej=D.rejected.map(r=>`<span class="rej" title="${esc(Object.entries(r.reasons).map(([k,v])=>k+": "+v).join("\n"))}">✕ ${esc(r.title)} <em>${Object.keys(r.reasons).map(k=>lab[k]||k).join(" · ")}</em></span>`).join("");
+$("#funnel").innerHTML=`<div class="fs" style="--w:100%"><b>${all.length}</b> ideas proposed<small>across 5 categories, each backed by real probes</small></div><div class="fs" style="--w:78%"><b>${ok}</b> pass all 7 code gates<small>size · symbols exist · not upstream · fails at base · not a bug fix · not past feature · offline</small></div><div class="fs" style="--w:56%"><b>${T.length}</b> selected, one per category<small>spec → tests → oracle → Harbor</small></div><div class="fs ok" style="--w:40%"><b>${T.filter(t=>t.nop===0&&t.oracle===1).length}</b> accepted<small>nop 0.0 · oracle 1.0</small></div><div class="rejs">${rej}</div>`})();
+(()=>{const ids=T.map(t=>t.id),M={};D.diversity.forEach(d=>{M[d.a+d.b]=M[d.b+d.a]=d});$("#heat").style.gridTemplateColumns=`64px repeat(${ids.length},1fr)`;
 let h=`<div class="h"></div>`+ids.map(i=>`<div class="h">${i.replace("task_","T")}</div>`).join("");
-ids.forEach(a=>{h+=`<div class="h">${a.replace("task_","T")}</div>`;ids.forEach(b=>{if(a===b){h+=`<div style="background:#1a2133;color:var(--mut)">—</div>`;return}const d=M[a+b],v=d?d.text_similarity:0;h+=`<div title="shared files: ${(d?.shared_files||[]).join(", ")||"none"}" style="background:rgba(124,156,255,${(v*1.6).toFixed(2)});color:#fff">${v.toFixed(2)}</div>`})});$("#heat").innerHTML=h;
-const sh=D.diversity.filter(d=>d.shared_files.length||d.shared_symbols.length);const mx=Math.max(...D.diversity.map(d=>d.text_similarity));
-$("#divnotes").innerHTML=`<h4>Reading the grid</h4><p>Highest wording overlap between any two tasks: <b>${mx.toFixed(2)}</b>. No two tasks share a category or a primary function: one each for parameter types, options/arguments, commands/context, help/errors and terminal/testing.</p><p>Pairs that touch the same file (click keeps most classes in <code>core.py</code>):</p><ul class="list" style="max-height:none">${sh.map(d=>`<li>${d.a} ↔ ${d.b}: files ${d.shared_files.join(", ")||"none"}; shared symbols ${d.shared_symbols.join(", ")||"none"}</li>`).join("")}</ul>`})();
-const TR=[["Unknown pytest marker = error","click turns all warnings into errors, so our <code>@pytest.mark.spec</code> tag would crash every run.","Every pytest call adds <code>-W ignore::pytest.PytestUnknownMarkWarning</code>. Overriding markers would have silently dropped click's own <code>stress</code> marker."],
-["Grading the wrong container","<code>harbor init</code> defaults to a separate environment, which grades a container without the agent's changes.","Templates force <code>environment_mode = \"shared\"</code>; the linter rejects any task without it."],
-["One bad test id = score 0","A single unknown node id makes pytest run nothing (exit 4), so every test counts as failed.","Collect-only pre-check: every F2P and P2P id must exist after the patch. The reward never trusts pytest's exit code."],
-["Import of the new API kills the file","A module-level import of the new feature makes the whole test file a collection error on the base commit.","Test lint requires new API to be referenced inside test bodies only."],
-["Solver could cheat the grader","An agent could edit tests or pytest settings to pass.","test.sh restores <code>tests/</code> and <code>pyproject.toml</code> and deletes stray conftest/ini files before grading."],
-["Host ≠ task image","Root user, locale and terminal differ between host and container, so P2P results differ too.","P2P is computed inside the task image, run twice on base; flaky tests are excluded. <code>COLUMNS=80</code> everywhere because help output wraps by width."],
-["Future history leaking","A full git clone in the image would contain the upstream commits that might hold the answer.","The Dockerfile fetches only the base commit at depth 1."],
-["Missing pager breaks 24 tests","The slim Python image has no <code>less</code>, so click's pager tests fail on base.","The Dockerfile installs a pinned <code>less</code>; <code>make check-base</code> proves the full suite passes before any task is built."]];
-$("#traps").innerHTML=TR.map(([a,b,c])=>C(`🪤 ${a}`,`<div>${b}</div><div class="fix" style="margin-top:6px">→ ${c}</div>`)).join("");
-$("#principles").innerHTML=[["🔒 Gates are code, not LLM opinion","Every accept/reject decision is a deterministic check: AST test lint, Docker pre-checks, Harbor rewards. An LLM saying “done” is ignored; everything is re-run."],
-["🙈 Strict role separation","The test writer never sees the patch. The instruction writer sees only the spec. The implementer can only edit <code>src/click</code>. So tests check behaviour and the instruction can't leak the answer."],
-["🔬 Facts come from probes, not memory","Claims about click's current behaviour must come from code actually run at the base commit (“observed facts”), and every symbol a spec names is verified to exist."],
-["🎯 Independent solvability","A different, smaller model (Haiku) solves each task from instruction.md alone. All 5 scored 1.0, so the instructions are clear and complete."],
-["🧬 Tests that bite","Mutation testing plants bugs in each oracle patch; the feature tests must catch them. 99 of 100 mutants were killed."],
-["🔁 Repeatable by design","All tunables live in config.yaml, LLM calls are cached, and <code>make replay</code> rebuilds everything without an API key. MANUAL_FIXES.md records zero hand edits."]].map(([a,b])=>C(a,b)).join("");
-$("#limits").innerHTML=[["One surviving mutant (task_03)",`<div class="r">${esc(D.survived.join("; ")||"none")}</div><div style="margin-top:6px">Removing the alias-map reset in <code>Group.__init__</code> isn't caught, because no test checks that two groups don't share aliases. A test for that would close it.</div>`],
-["Shared file, different functions","Tasks 02, 03 and 04 all edit <code>core.py</code>, because click keeps Parameter, Command and Group there. They change different classes and behaviours, but the file overlap is real."],
-["Conservative novelty gate","The keyword search can reject a genuinely new idea (see “Unique-prefix matching” above: “ambiguous” matched a code comment). We accept that trade-off on purpose."],
-["This page is a replay","The factory needs Docker, Harbor and an LLM, so it can't run inside a static web page. The replay shows recorded results; <code>make replay && make validate</code> reproduces them."]].map(([a,b])=>C(`⚠️ ${a}`,b)).join("");
+ids.forEach(a=>{h+=`<div class="h">${a.replace("task_","T")}</div>`;ids.forEach(b=>{if(a===b){h+=`<div style="background:#1a2133;color:var(--mut)">·</div>`;return}const d=M[a+b],v=d?d.text_similarity:0;h+=`<div title="files both touch: ${(d?.shared_files||[]).join(", ")||"none"}" style="background:rgba(124,156,255,${(v*1.7).toFixed(2)});color:#fff">${v.toFixed(2)}</div>`})});$("#heat").innerHTML=h;
+const mx=Math.max(...D.diversity.map(d=>d.text_similarity));
+$("#divnotes").innerHTML=`<div class="big"><b>${mx.toFixed(2)}</b><span>highest overlap between any pair</span></div><div class="big"><b>5 / 5</b><span>different categories</span></div><div class="big"><b>0</b><span>shared primary functions</span></div>`})();
+(()=>{const G=[["Harbor grading","#7c9cff",[["Shared environment","harbor init defaults to a separate container that grades without the agent's changes.","Templates set environment_mode = \"shared\"; the linter rejects any task without it."],["Reward always written","No reward file = null reward = the run counts as a crash.","grade.py writes exactly one float on every path, including errors."],["Exit code ≠ score","pytest's exit code says nothing about partial credit.","Score = share of F2P tests passed, read from the JSON report; any P2P failure gives 0."]]],
+["Pytest pitfalls","#b48cff",[["Unknown marker","click turns warnings into errors, so our spec marker crashes the run.","Every call passes -W ignore::pytest.PytestUnknownMarkWarning, keeping click's own stress marker."],["One bad test id","One unknown node id makes pytest run nothing: everything scores 0.","Collect-only pre-check: every F2P/P2P id must exist after the patch."],["Top-level import","Importing the new API at module level breaks the whole file on base.","Test lint: new API only inside test bodies."]]],
+["Environment","#3ddc97",[["Host ≠ image","Root, locale and terminal differ, so P2P results differ.","P2P is computed inside the task image, run twice on base."],["Width-dependent help","Help text wraps by terminal width.","COLUMNS=80 in every run."],["Missing pager","The slim image has no less: 24 pager tests fail.","The Dockerfile installs less; make check-base proves the suite passes."]]],
+["Anti-cheat","#ffcc66",[["Editing the tests","A solver could edit tests or pytest settings.","test.sh restores tests/ and pyproject.toml and deletes stray conftest/ini files."],["Future history","A full clone would contain upstream commits.","The Dockerfile fetches only the base commit, depth 1."],["Answer in the prompt","The instruction could leak solution code.","The linter rejects any patch line over 20 chars that appears in instruction.md."]]]];
+const cx=550,cy=300,B=[[300,150],[800,150],[300,450],[800,450]];let svg=`<defs><filter id="gl"><feGaussianBlur stdDeviation="6"/></filter></defs>`,nodes=[];
+const pill=(x,y,t,c,id,f)=>{const w=t.length*7.4+26;return`<g class="nd" data-id="${id}" transform="translate(${x-w/2},${y-16})"><rect width="${w}" height="32" rx="16" fill="${f||"#151a24"}" stroke="${c}" stroke-width="1.5"/><text x="${w/2}" y="21" text-anchor="middle" fill="#e8ecf3" font-size="13">${t}</text></g>`};
+G.forEach(([name,c,L],b)=>{const[bx,by]=B[b],side=bx<cx?-1:1;svg+=`<path d="M${cx},${cy} C${(cx+bx)/2},${cy} ${(cx+bx)/2},${by} ${bx},${by}" stroke="${c}" stroke-width="2.5" fill="none" opacity=".7"/>`;
+L.forEach((l,k)=>{const lx=bx+side*200,ly=by+(k-1)*58;svg+=`<path d="M${bx},${by} C${bx+side*100},${by} ${bx+side*100},${ly} ${lx},${ly}" stroke="${c}" stroke-width="1.5" fill="none" opacity=".45"/>`;nodes.push(pill(lx,ly,l[0],c,b+"-"+k))});nodes.push(pill(bx,by,name,c,"g"+b,"#1a2133"))});
+svg+=`<circle cx="${cx}" cy="${cy}" r="70" fill="#7c9cff" opacity=".25" filter="url(#gl)"/><circle cx="${cx}" cy="${cy}" r="62" fill="#11151d" stroke="#7c9cff" stroke-width="2"/><text x="${cx}" y="${cy-4}" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">A valid</text><text x="${cx}" y="${cy+16}" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">task</text>`+nodes.join("");
+$("#mm").innerHTML=svg;$("#mm").onclick=e=>{const n=e.target.closest(".nd");if(!n)return;document.querySelectorAll(".nd").forEach(x=>x.classList.remove("sel"));n.classList.add("sel");const id=n.dataset.id;
+if(id[0]==="g"){const g=G[+id.slice(1)];$("#mmd").innerHTML=`<b style="color:${g[1]}">${g[0]}</b><ul class="list" style="max-height:none">${g[2].map(l=>`<li>${l[0]}</li>`).join("")}</ul>`;return}
+const[b,k]=id.split("-").map(Number),l=G[b][2][k];$("#mmd").innerHTML=`<span class="sub" style="color:${G[b][1]}">${G[b][0]}</span><h4>${l[0]}</h4><div class="pb"><b>Problem</b>${esc(l[1])}</div><div class="pf"><b>Guard</b>${esc(l[2])}</div>`}})();
+(()=>{const cols=["click source","spec","oracle patch","hidden tests","instruction"],Y="y",W="w",N="n",R=[["🔎 Discovery agent","finds the idea",[Y,W,N,N,N]],["🧪 Test writer","writes hidden tests",[N,Y,N,W,N]],["🛠 Implementer","writes the oracle",[Y,N,W,Y,N]],["📝 Instruction writer","writes instruction.md",[N,Y,N,N,W]],["🤖 Solver being tested","the agent judges run",[Y,N,N,N,Y]]],sym={y:"✓",w:"✎",n:"✕"};
+$("#matrix").innerHTML=`<tr><th></th>${cols.map(c=>`<th>${c}</th>`).join("")}</tr>`+R.map(([r,d,v])=>`<tr><td><b>${r}</b><br><span class="sub">${d}</span></td>${v.map(x=>`<td><i class="c-${x}">${sym[x]}</i></td>`).join("")}</tr>`).join("")})();
+(()=>{const mk=T.reduce((a,t)=>{const[k,n]=t.mutation.split("/");return[a[0]+(+k||0),a[1]+(+n||0)]},[0,0]),sv=T.filter(t=>t.solv.reward===1).length;
+const ring=(v,max,lab,sub)=>{const p=max?v/max:0,r=46,c=2*Math.PI*r;return`<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${r}" stroke="#232a38" stroke-width="10" fill="none"/><circle cx="60" cy="60" r="${r}" stroke="url(#rg)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 60 60)"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#7c9cff"/><stop offset="1" stop-color="#3ddc97"/></linearGradient></defs><text x="60" y="58" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${v}/${max}</text><text x="60" y="78" text-anchor="middle" fill="#8b95a8" font-size="10">${Math.round(p*100)}%</text></svg><b>${lab}</b><span>${sub}</span></div>`};
+$("#score").innerHTML=ring(T.filter(t=>t.nop===0&&t.oracle===1).length,T.length,"Harbor gate","nop 0.0 and oracle 1.0")+ring(mk[0],mk[1],"Mutants killed","planted bugs the tests caught")+ring(sv,T.length,"Solved by Haiku","from instruction.md alone")+ring(T.filter(t=>t.coverage.split("/")[0]===t.coverage.split("/")[1]).length,T.length,"Full rule coverage","every Bn in the instruction")+ring(5,5,"Zero manual fixes","MANUAL_FIXES.md is empty of edits")})();
+$("#limits").innerHTML=[["🧬","1 mutant survived","task_03: removing the alias-map reset isn't caught."],["📄","Shared file","Tasks 02–04 edit core.py (different classes)."],["🚧","Strict gate","A keyword hit in a comment rejected one new idea."],["🎞","This is a replay","The live factory needs Docker, Harbor and an LLM."]].map(([i,a,b])=>`<div><span>${i}</span><b>${a}</b><small>${b}</small></div>`).join("");
+if(location.hash)history.replaceState(null,"",location.pathname);if("scrollRestoration"in history)history.scrollRestoration="manual";window.scrollTo(0,0);
 render();showTask(0);
 </script></body></html>
